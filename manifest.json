@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "MNU || 2nd Wave 2023 || Pharmacy Exam Platform",
+  "short_name": "MNU Pharmacy",
+  "description": "Mansoura National University \u2014 Faculty of Pharmacy (Level 4, 2nd Wave 2023). Lectures, Doctor Bank & Final Exams.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07080c",
+  "theme_color": "#07080c",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

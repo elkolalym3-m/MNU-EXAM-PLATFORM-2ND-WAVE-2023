@@ -25,9 +25,13 @@
   <meta name="twitter:title" content="MNU || 2nd Wave 2023 || Pharmacy Exam Platform" />
   <meta name="twitter:description" content="Mansoura National University — Faculty of Pharmacy (Level 4). Lectures, Study Notes, Doctor Bank &amp; Final Exams." />
   <meta name="twitter:image" content="https://mnu-exam-platform-2nd-wave-2023.pages.dev/preview.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />
-  <link rel="apple-touch-icon" sizes="512x512" href="/icon.png" />
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22MNU%20Pharmacy%20%5Cu2014%202nd%20Wave%202023%22%2C%22short_name%22%3A%22MNU%20Pharmacy%22%2C%22start_url%22%3A%22/%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2307080c%22%2C%22theme_color%22%3A%22%2307080c%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A//mnu-exam-platform-2nd-wave-2023.pages.dev/icon.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image/png%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:image:alt" content="MNU || 2nd Wave 2023 || Faculty of Pharmacy Exam Platform" />
+  <meta itemprop="image" content="https://mnu-exam-platform-2nd-wave-2023.pages.dev/preview.png" />
+  <link rel="manifest" href="/manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -192,15 +196,21 @@
         </div>
       </button>
 
-      <!-- Desktop Nav -->
-      <nav class="hidden items-center gap-1.5 md:flex">
+      <div class="flex items-center gap-2">
+        <button id="installAppBtn" type="button" class="hidden items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-400/15 px-3 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25 active:scale-95 sm:px-3.5 sm:py-2 sm:text-sm" aria-label="Install App">
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>Install</span>
+        </button>
+        <!-- Desktop Nav -->
+        <nav class="hidden items-center gap-1.5 md:flex">
         <button id="navHomeBtn" type="button" class="rounded-xl px-3.5 py-2 text-sm font-semibold transition">
           Subjects
         </button>
         <button id="navProgressBtn" type="button" class="rounded-xl px-3.5 py-2 text-sm font-semibold transition">
           My Progress
         </button>
-      </nav>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -10540,6 +10550,63 @@ lectures: []
 
     // Initial Render
     render();
+  
+    // --- PWA Service Worker & Install App Button ---
+    (function initPWA() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+      if (installBtn && isIOS && !isStandalone) {
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn && !isStandalone) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        }
+        if (typeof showToast === 'function') showToast('App installed! Opens directly from your Home Screen.');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (choice && choice.outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+          } else if (isIOS) {
+            if (typeof showToast === 'function') {
+              showToast('On iPhone: Tap Share (↑) then "Add to Home Screen"');
+            } else {
+              alert('On iPhone: Tap the Share button (↑) at the bottom, then choose "Add to Home Screen".');
+            }
+          }
+        });
+      }
+    })();
+
   </script>
 </body>
 </html>
