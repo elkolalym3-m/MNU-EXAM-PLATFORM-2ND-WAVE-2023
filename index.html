@@ -334,6 +334,149 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
 // =========================================================================
     const STORAGE_KEY = 'mnu_2nd_wave_exam_progress_v2';
 
+    // --- Official Level 4 Final Exam Schedule (Egypt Time UTC+2) ---
+    const EXAM_SCHEDULE = [
+      { id: 'micro', name: 'Medical Microbiology', subjectName: 'Medical Microbiology', day: 'Sat', date: '2026-12-26', start: '10:00', end: '12:00', timeLabel: '10:00 – 12:00 PM' },
+      { id: 'clin',  name: 'Clinical Pharmacy Practice', subjectName: 'Clinical Pharmacy Practice', day: 'Wed', date: '2026-12-30', start: '10:00', end: '12:00', timeLabel: '10:00 – 12:00 PM' },
+      { id: 'phrm',  name: 'Pharmacology 3', subjectName: 'Pharmacology 3', day: 'Mon', date: '2027-01-04', start: '10:00', end: '12:00', timeLabel: '10:00 – 12:00 PM' },
+      { id: 'medc',  name: 'Medicinal Chemistry 1', subjectName: 'Medicinal Chemistry 1', day: 'Sat', date: '2027-01-09', start: '10:00', end: '12:00', timeLabel: '10:00 – 12:00 PM' },
+      { id: 'phyto', name: 'Phytotherapy', subjectName: 'Phytotherapy', day: 'Thu', date: '2027-01-14', start: '10:00', end: '12:00', timeLabel: '10:00 – 12:00 PM' },
+      { id: 'food',  name: 'Food Analysis', subjectName: 'Food Analysis', day: 'Sun', date: '2027-01-17', start: '12:30', end: '13:30', timeLabel: '12:30 – 1:30 PM' },
+      { id: 'cosm',  name: 'Cosmetic Preparations', subjectName: null, day: 'Sun', date: '2027-01-17', start: '12:30', end: '13:30', timeLabel: '12:30 – 1:30 PM' },
+      { id: 'adds',  name: 'Advanced Drug Delivery System', subjectName: 'Advanced Drug Delivery System', day: 'Thu', date: '2027-01-21', start: '12:30', end: '14:30', timeLabel: '12:30 – 2:30 PM' }
+    ];
+
+    function getCairoNow(overrideMs) {
+      const nowMs = overrideMs != null ? overrideMs : Date.now();
+      // Egypt standard winter time (Dec-Jan) is UTC+2
+      const cairo = new Date(nowMs + 2 * 3600 * 1000);
+      return {
+        ms: nowMs,
+        y: cairo.getUTCFullYear(),
+        m: cairo.getUTCMonth() + 1,
+        d: cairo.getUTCDate(),
+        hh: cairo.getUTCHours(),
+        mm: cairo.getUTCMinutes()
+      };
+    }
+
+    function getExamStatus(item, overrideMs) {
+      const now = getCairoNow(overrideMs);
+      const [ey, em, ed] = item.date.split('-').map(Number);
+      const [sh, sm] = item.start.split(':').map(Number);
+      const [eh, emm] = item.end.split(':').map(Number);
+
+      const startUtcMs = Date.UTC(ey, em - 1, ed, sh - 2, sm);
+      const endUtcMs = Date.UTC(ey, em - 1, ed, eh - 2, emm);
+
+      if (now.ms >= endUtcMs) {
+        return { status: 'done', label: 'Done ✓', shortLabel: 'Done ✓', daysLeft: 0 };
+      }
+      if (now.ms >= startUtcMs && now.ms < endUtcMs) {
+        return { status: 'live', label: 'Exam Now', shortLabel: 'Exam Now', daysLeft: 0 };
+      }
+
+      const todayUtcMidnight = Date.UTC(now.y, now.m - 1, now.d);
+      const examUtcMidnight = Date.UTC(ey, em - 1, ed);
+      const daysLeft = Math.round((examUtcMidnight - todayUtcMidnight) / 86400000);
+
+      if (daysLeft <= 0) {
+        const hrs = Math.max(0, Math.floor((startUtcMs - now.ms) / 3600000));
+        const mins = Math.max(0, Math.floor(((startUtcMs - now.ms) % 3600000) / 60000));
+        const tStr = hrs > 0 ? `Today • in ${hrs}h ${mins}m` : `Today • in ${mins}m`;
+        return { status: 'today', label: tStr, shortLabel: 'Today', daysLeft: 0 };
+      }
+      if (daysLeft === 1) {
+        return { status: 'tomorrow', label: 'Tomorrow', shortLabel: 'Tomorrow', daysLeft: 1 };
+      }
+      return { status: 'upcoming', label: `${daysLeft} Days Left`, shortLabel: `${daysLeft}d left`, daysLeft };
+    }
+
+    function formatShortDate(isoDate) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return `${d} ${months[m - 1]}`;
+    }
+
+    function renderExamScheduleCard() {
+      const items = EXAM_SCHEDULE.map(it => ({ ...it, st: getExamStatus(it) }));
+      const nextExam = items.find(it => it.st.status !== 'done');
+      const doneCount = items.filter(it => it.st.status === 'done').length;
+      const expanded = !!state.showFullSchedule;
+
+      return `
+        <section class="mt-6">
+          <div class="card-surface rounded-2xl border border-amber-400/25 p-4 sm:p-5">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-start gap-3">
+                <div class="emblem-frame h-14 w-14 shrink-0 overflow-hidden rounded-2xl p-0.5 sm:h-16 sm:w-16">
+                  <img src="data:image/webp;base64,UklGRnYOAABXRUJQVlA4IGoOAAAwOgCdASqgAKAAPmEukkakIqGhKPgJcIAMCWUA0izak0bayEPe+W/Za/3/q7/znpmdF3zAedd6Lv99vnX9a6aX1cf8bQLOZf2t7j+ql/XeQzp3zD+pn7PzV/0nhL8GdQL2Z/rvRI+J7Za0f61+wR7MfWf9h4ZWop37/43uAfqT/vfKo8Ob0X2BfzP/yf7p7sv9l/7P9R6DP0H/J//D/LfAT+tP/W7JBXLh9WC2/C4gLGcyc/We4IlQNPF6LHwleN4C7ueZ+73Zyuy2JOiZ71LMn1ivtBJDYnHSCwcMAsTyK9rZJWWKfXQc464NHyZuyzq9KJIlUEjgSY6B9ijzCJ1hIj7najTKt2WeicHY952Q2Nhtg/DH0IM6pVpOLg93dLG8XhYAPLS/YyuTpO0Vfyr9HZ9AlFQo/+8mP3eZEETrnV0BBS/jzwOXZND6Nf/phHsy5IV6Z69hI+9UWH0pBBuHWRKRbB5jySjFQ78E/9fsPOg2Hi+VLZSlQ1XglzFIqmB/4e+Td8jJ4yo5OxSKp/H3H1FbqWlCE2u2FPT7Hk8wd5b6dfrpfzGrbOjdDLfj9RH/d7AupRV8P1SlZmtsM7rbstOfMbigMeWwCkSF+2u5N3pTF1ypWwCGwMAA/vyjvuyZJbAtCWbkgCRdNL+imKbdWhTZgBqfhg5dGVGI25G6+5OiBgJmycMDKdwgN8YlOdpG8/9fsbrwr3BJNa5IauDBLTm1t5OFdf1Rn/Zmj//4NfwHX9iM08vfa0qWuAwe/mKqTfyY3aB19YGuBh3z8XRXdDxVkp1AdA24t35HrN3J58frlXoWttGwN4reFZG306OfmTcMS2uBqbAwt0WpD4U54p5XHMP/NuVxQUFwAv2Fq/NXrekDb7+CQXZEg54eQVefTzCJ3jahuMIuEgPWy6Bdl0gR7N6vf78qetZjaLv39pMpR/3zzk3ozm5aFVac7eKIX5+5NQaR1mY336GhUds9nK6XOkH9gvccyrmz+2xc4hRoRMWtobM6KwyKIFnvG9aGa06snJfUAAY1AkA/7RhKkuTTeaAQu99PY7qMic3Ecymgyflt1e9qGgMqG4biGOX/X+nZl3zNB3fDLQD3aa7zgId1+ZYC78an+Ymjpg5zrlbcvMsEuOfRc3odZaGdfqc/ms9Jh3aSIgAt/CGZJuEUiMR2Ays3oNJrmsCml3TuS2DSPqravkYn9Zjz8k2aStkYPfor5RMWnwX4JLHQz5c+Khw7TTO4DgY5mInkhxPfY2dLSqAVyKZ+gxRn/8pkVC3+mfgQOAJbiKhm679XPu8mKueSZLZbM5KTkfkU1xwUd2vwHe92j51kJ3bWljJRLSOImB48QB1srgznt11MXuOwT7GgI3olFZy5ckdTOi1uwy7VKT7HmEOD07BsSmWrePvQMpdk9ieGPPMNtYMhC+syY5RNNBFsd+ac3w7tNCNfYyN0RzOt55hpPFyWsO/Z+/l0HLHacqQ0eg98dwjfYISZaHFafsjb+oP9LUX3ynotl7MFjpPS0+EKL/dkCKSP0Skbu0svKuGUqmG8aX3ze+K33FN7bOiItPyq1II7RPVbRhUz+ZcaNMAG5pGfeSlpVXnMKOng2EaNc88ABs0jsSRt0r28B2/nQbaZMoiOZab0Xm/I4ZeFK6BHCL0gTrTW99v6xSf7orOTobDYibXvf7fb7xaOp8Y+l/0yNVrm78t5LUea2oxvssR7DT+uCpfrgJ7qPGUyMww/KWKJ5HPciUk8y4OLxNtrw3AyJFMwq0LJm+XbcoetgCI9HUhTSMO9/BP5kbhllSUWLE/FRIE/7k2ldpdzuHJ392Ho7laQSAiHMQewqpPRmxYG/zEMdTRGkE7zQH17/wy8+rPiGCPeh23FtiSOg8M31ENXf7lFi+xHYchhSQUrgmPF5t1cWvwCbW0y+HL8yWVOJRb7oXX57ssuLoS5qCLIXf3IdKhlk6vadv/vapkt7yBDt/82fLYQHMKWdMSd0nd5O7KhCVlxM/046trwcUymmBPncLWk6jXe8IFy7rgFAv1qRppYJ9uximpuPUECY2dGMUPDbEBYhVTJ6S44vGMM28wbooqJ8He+crh3eV4slOxQPn41AlQyuKm69FYRl0RkiXcHKC8iopzOIjhWs1TkJXgFeMMtTuOSyeLrrhbljFIY/CG80Xi8BfAeeAp44avRN3EdySDXk7txIL1Rz/LR6k3PpVfMJUVlT2BJ0oRhIWsn4mH+ZdwZCWIY1K4Bt99+DF7GX4HEhf9fbZaOWcGu+fPhU2Q/GKc3GO/ncpxv3D2X80H9nz6NdKqPsdyMGgV/7JVLPdv4dqQoMFkosTSjaKSWAYZ+9j2uvVoI5K/BiZwIIAA032SDbHzMf5nvoukQXGWpuqUoVffM5H3bWtgVdSt331Uqs2E/f6i31vJeQMgy25qK8aa1zUwvs9XV9f4xCsmcPe5s6aAs94VgFJkJbhDKILd5wRlsvuV71WxN2P3zTMht2KrTng3j4HV5kZjY7zg5bUTcjhKSIRjFrLLIgiQtRF4ttJSa4bt1ph2IyLGVTa7oBK5HvpaO1lrjRDJGfdUXPGhhROR3cEPJHg2rLGEE4N+TZC3870R4gnf/N7gB8NrbzQdN6TFVIEcG+nSwRgQd3VVjpdk18CnYvPlspLw1Zz7tV0XMbDxNsosR/5ig2zifpyQK0mo/mQOFaSveyLcbdkdagomiMzkvlRrYfI0SCeQTxwLil93ACL1D2VP976qq7gbcXbzjHUiHha0F3dq/drG+45Lhb5vWVZiwndB6xRaPZeadnYNaCpUw+5nByqCbIPIp0qiUsNjTRkHheiWaMeQI8SL7mR5z6tqHB72lLnVuFUqtyhlji00NnNOJ96mSlD+SWmvXsWMILaQ9pgzQl59i2f/4ztlZ9iAnF37Qhh3pYGs0AGLPcq1SJYm3A6caOb+oI+1c4k1ZBm6pp3VSHpLWSkdq3luB4jNz4/5yo+VbhycUuAVkP5nEy1OV/HY0d/0yk4sAhUJ8yIiu1JJgNkqumUqzqwyAVj9i+p5yeVX3GmfviVLcsQ1qKoaz8m9Gm2HCEr4m7ZDULT2r/fEeeuos4qCHool5e/M0byZ1/98OPpcH0t5ESybvGh6qjBch7x1t6l+KOBt+ws4uj8G0HQfne2dlGYIHcf0QJTKpG/Ucm30MUFRoJc2m3yNSm2wDUgGo2WrO0xXMhfg9s4wCVzP+R9auN/Pb5Yw/VC9ULlnIXjEsTOGnpobNNA0v2vuakmFvc3JDygavxP+14ybW11ZAVyGG2O0nuq4avhewZjdkSzUkEWQybr41mSgxg6p7tnrSAWEZ5D5IfI9rXbAEpcBLjl/WT0TjN3+SHIIXLpNh0zrUyaJwHr/H5//gLGzyOlEz3pyzgy9TrIGatc+vybgmk/YBObgx5UuyVEkgPy+eMKHkbqs5MMJ8UDkr1w+Eq+DouHiGIfTaCXmzFaeOfpDjByVbGV1+/vmqMB5D9nYEpOqbCEUQyAz+gaqj4jSfwQOpJEsqQt0uQnVhl9GqrxGHdbnUx5DQiEqZ3UtwPKQwu+zXrCYPNRL8AE34MRLaBtdkWANzYkDqBRuvHK1wR3HqV/N98fiM2iL3G0Ql9jnMChPfoKH443tWi1L9HtNiRJUEBFqmwFM2ZlYGvWh6W/IpTrloWLmzYF3b0tTkyIINrJvBX/yc107C/489oWYcDWUu1tjOwo4igTZS+i2fPn2iScNrbkyD2G330ayPAVmOjeKfhDFTPyt32XwgLH9kWJa1KVLqe1XmrEvi2NQWQMctJwljRfZEhYQFz4HnFvo3USuVNS6dU+XexMrWuODHh7S6ytRDogfQz2XRyiKIcl99DCrLrezYTWGJ41FDmrfj17iVDoUC0zrLcVa5NekI29UGuTkMROuIUIofLmuK8m6PvZoDPlHCbwHqjaRCeRxUTP2z+To/Sx6AaBYPHZDJsG4hv9Bji53NVi+A4ssny2YT6aq95M5RH1BHxHc3/mD3BFF+MRxdaiqTg0zG3nouLb6akhHJmPwKwQDmBBLUL2CQ8Hr8va1r0qkJmwSsCSSMZv6lz46VYfVnKUFw/o6AZb7E4P/YE/1oH7y5SBhH783DxU5ls9EAdfk90J0KyxFL/wWkCyYiRbmRchuJuWpIGE91TplsepK23vpuaR0gUMdLfyOd6sVll8+79ugYeDn9bkbQfmXQZ71/vUHAw80W1GybwwvI5Atlp7FKR3awGb2LUXzKDrthxw6h9zsfvaY4B0Myfh6curoxLXQuN+O92JHDG/xmavWDMM6sGRHfIH/ftxsjAc9cH5BCEcBBAk6Vu3J2UYK6PYZ+J9v0dIGB4qI9ftlD/yM7HOZmTw/rhwfw7uYALQlZq4Hgf+EYybthiCEbf/LPLXzSDnn3wcQ76y57faKlZjN3rcxRRO9uHPtRhlhGfAykMwuwHxZfjGEP+1CVOU73iyzZkRGiR3lqthmScjnuRTNkiTBZEMQPOBs+4uU9u+KPC33wk7MapBDMsN98xmEA9IQvSHqNGg1RVtPg5zf2/qtIQWICRZ1FYw0Tt/s+Es5t198+NgJjJkdmaaXCp6m0/1MOHKx+ez5z6u+rodz+XFZFLpI08QSq34svwiV5u+F3FPI+VLe7YgI+chkQE7mG4fknMlbF9cr9qzhsqp+shchvxgF9SnERdU0JCe4mClcRF/sgo6e4CAjn76QXcfbUxDH1rqHsDp6uyyVBjXlViodVYjYFxHFMx7AqXcmcp4L0YmF2ygyWJF+8ZuNNhS8kHTdSdZKcqbHDmADovs2LBXomxNTBzcIfmIeLqBrYStf/EXapf9/rtYbQNuASaRCCNO0/vyT2ru6jWTRKGiaByPnVTDya7kiAN+YfV0sH5p/u3AHtzwKc1A+aX+QAzus4KRhDD5e0AAA=" alt="Final Exam Schedule Emblem" decoding="async" class="h-full w-full rounded-[14px] object-cover" />
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                      ${nextExam ? 'Next Final Exam' : 'Final Exams Completed'}
+                    </span>
+                    <span class="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                      ${doneCount}/${items.length} Done
+                    </span>
+                  </div>
+                  ${nextExam ? `
+                    <h2 class="mt-0.5 text-base font-extrabold text-white sm:text-lg">${escapeHtml(nextExam.name)}</h2>
+                    <p class="mt-0.5 text-xs text-slate-400">${nextExam.day}, ${formatShortDate(nextExam.date)} • ${nextExam.timeLabel}</p>
+                  ` : `
+                    <h2 class="mt-0.5 text-base font-extrabold text-emerald-300 sm:text-lg">All Level 4 Final Exams Finished ✓</h2>
+                    <p class="mt-0.5 text-xs text-slate-400">Best of luck with your results, 2nd Wave 2023!</p>
+                  `}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2.5 sm:justify-end">
+                ${nextExam ? `
+                  <span class="inline-flex items-center rounded-xl border ${nextExam.st.status === 'today' || nextExam.st.status === 'live' ? 'border-rose-400/45 bg-rose-500/15 text-rose-200' : 'border-amber-400/45 bg-amber-400/15 text-amber-200'} px-3.5 py-2 text-xs font-extrabold sm:text-sm">
+                    ${nextExam.st.label}
+                  </span>
+                ` : `
+                  <span class="inline-flex items-center rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-extrabold text-emerald-300 sm:text-sm">
+                    Done ✓
+                  </span>
+                `}
+                <button id="toggleScheduleBtn" type="button" class="min-h-[38px] rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">
+                  ${expanded ? 'Hide Schedule ▲' : 'Full Schedule ▼'}
+                </button>
+              </div>
+            </div>
+
+            ${expanded ? `
+              <div class="mt-4 grid grid-cols-1 gap-2 border-t border-white/10 pt-4 sm:grid-cols-2">
+                ${items.map(it => {
+                  const isDone = it.st.status === 'done';
+                  const isNow = it.st.status === 'today' || it.st.status === 'live';
+                  const pillCls = isDone
+                    ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+                    : isNow
+                      ? 'border-rose-400/40 bg-rose-500/15 text-rose-200'
+                      : 'border-amber-400/35 bg-amber-400/10 text-amber-200';
+                  return `
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-white/5 ${isDone ? 'bg-white/[0.015] opacity-65' : 'bg-white/[0.03]'} px-3 py-2.5">
+                      <div class="min-w-0">
+                        <div class="truncate text-xs font-bold ${isDone ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(it.name)}</div>
+                        <div class="text-[11px] text-slate-400">${it.day}, ${formatShortDate(it.date)} • ${it.timeLabel}</div>
+                      </div>
+                      <span class="shrink-0 rounded-lg border px-2 py-1 text-[11px] font-bold ${pillCls}">
+                        ${it.st.shortLabel}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+
     function loadProgress() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -364,7 +507,8 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       },
       quiz: null,
       reviewFilter: 'all', // 'all' | 'wrong' | 'flagged'
-      showNavGrid: false
+      showNavGrid: false,
+      showFullSchedule: false
     };
 
     // =========================================================================
@@ -584,12 +728,14 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       const filtered = SUBJECTS
         .filter(s => s.name.toLowerCase().includes(state.searchQuery.trim().toLowerCase()))
         .sort((a, b) => {
-          const aActive = a.lectures.length > 0 ? 1 : 0;
-          const bActive = b.lectures.length > 0 ? 1 : 0;
-          if (bActive !== aActive) return bActive - aActive;
-          const aTime = a.updatedAt ? Date.parse(a.updatedAt) : 0;
-          const bTime = b.updatedAt ? Date.parse(b.updatedAt) : 0;
-          if (bTime !== aTime) return bTime - aTime;
+          const sa = EXAM_SCHEDULE.find(e => e.subjectName === a.name);
+          const sb = EXAM_SCHEDULE.find(e => e.subjectName === b.name);
+          const aDone = sa ? (getExamStatus(sa).status === 'done' ? 1 : 0) : 1;
+          const bDone = sb ? (getExamStatus(sb).status === 'done' ? 1 : 0) : 1;
+          if (aDone !== bDone) return aDone - bDone;
+          if (sa && sb && sa.date !== sb.date) return sa.date.localeCompare(sb.date);
+          if (sa && !sb) return -1;
+          if (!sa && sb) return 1;
           return a.name.localeCompare(b.name);
         });
 
@@ -639,6 +785,8 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
             </div>
           </div>
         </section>
+
+        ${renderExamScheduleCard()}
 
         <!-- Subjects Grid -->
         <section id="subjectsSection" class="mt-8 scroll-mt-20">
@@ -691,6 +839,17 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                     </div>
 
                     <h3 class="mt-4 text-base font-bold text-white leading-snug">${escapeHtml(sub.name)}</h3>
+                    ${(() => {
+                      const sched = EXAM_SCHEDULE.find(e => e.subjectName === sub.name);
+                      if (!sched) return '';
+                      const st = getExamStatus(sched);
+                      const cls = st.status === 'done'
+                        ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
+                        : (st.status === 'today' || st.status === 'live')
+                          ? 'border-rose-400/40 bg-rose-500/15 text-rose-200'
+                          : 'border-amber-400/30 bg-amber-400/10 text-amber-200';
+                      return `<div class="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border ${cls} px-2 py-0.5 text-[11px] font-semibold"><span>${sched.day} ${formatShortDate(sched.date)}</span><span>•</span><span>${st.shortLabel}</span></div>`;
+                    })()}
                     <p class="mt-1.5 text-xs leading-relaxed text-slate-400">${escapeHtml(sub.description)}</p>
                   </div>
 
@@ -1198,13 +1357,19 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                   </span>
                 </div>
 
-                <button id="flagBtn" type="button" class="min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition ${
+                <div class="flex items-center gap-1.5">
+                  <button id="waShareQBtn" type="button" title="Share question on WhatsApp" class="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95">
+                    <svg class="h-3.5 w-3.5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0012.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.85 11.85 0 005.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43zm-8.47 18.31h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.46-4.44 9.9-9.87 9.9zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+                    <span>Share</span>
+                  </button>
+                  <button id="flagBtn" type="button" class="min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition ${
                   isFlagged
                     ? 'border-amber-400 bg-amber-400/15 text-amber-300'
                     : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
                 }">
                   ${isFlagged ? '★ Flagged' : '☆ Flag'}
                 </button>
+                </div>
               </div>
 
               <h2 class="mt-4 text-base font-bold leading-relaxed text-white sm:mt-5 sm:text-lg">
@@ -1519,7 +1684,15 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       }
 
 
-      const searchInput = document.getElementById('subjectSearchInput');
+      const toggleScheduleBtn = document.getElementById('toggleScheduleBtn');
+        if (toggleScheduleBtn) {
+          toggleScheduleBtn.addEventListener('click', () => {
+            state.showFullSchedule = !state.showFullSchedule;
+            render();
+          });
+        }
+
+        const searchInput = document.getElementById('subjectSearchInput');
       if (searchInput) {
         searchInput.addEventListener('input', e => {
           state.searchQuery = e.target.value;
@@ -1689,7 +1862,29 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       if (exitBtn) exitBtn.addEventListener('click', () => navigateWithGuard(state.quiz.returnView || 'home', state.quiz.returnSubjectId));
       const navToggle = document.getElementById('toggleNavGridBtn');
       if (navToggle) navToggle.addEventListener('click', () => { state.showNavGrid = !state.showNavGrid; render(); });
-      const flagBtn = document.getElementById('flagBtn');
+      const waShareQBtn = document.getElementById('waShareQBtn');
+        if (waShareQBtn) {
+          waShareQBtn.addEventListener('click', () => {
+            const qz = state.quiz;
+            if (!qz) return;
+            const q = qz.questions[qz.currentIndex];
+            const L = ['A', 'B', 'C', 'D'];
+            const optsText = q.options.map((o, i) => `${L[i]}) ${o}`).join('\n');
+            const msg = [
+              '*MNU || 2nd Wave 2023 — Exam Platform*',
+              `📌 ${qz.title} (Q ${qz.currentIndex + 1}/${qz.questions.length})`,
+              '',
+              `*Question:*\n${q.q}`,
+              '',
+              optsText,
+              '',
+              '🔗 https://mnu-exam-platform-2nd-wave-2023.pages.dev/'
+            ].join('\n');
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+          });
+        }
+
+        const flagBtn = document.getElementById('flagBtn');
       if (flagBtn) flagBtn.addEventListener('click', () => { state.quiz.flagged[state.quiz.currentIndex] = !state.quiz.flagged[state.quiz.currentIndex]; render(); });
 
       document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
