@@ -174,9 +174,80 @@
     ::-webkit-scrollbar-track { background: #0a0b10; }
     ::-webkit-scrollbar-thumb { background: #262b3d; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3b425c; }
+
+    /* Native App Splash Screen */
+    #appSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16) 0%, rgba(12, 14, 22, 0.98) 46%, #07080c 100%);
+      transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #appSplash.splash-hide {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      position: relative;
+      animation: splashPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .splash-logo-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(245, 216, 122, 0.32) 0%, transparent 70%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+    @keyframes splashPop {
+      from { opacity: 0; transform: scale(0.84) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .splash-text-fade {
+      animation: splashText 0.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes splashText {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .splash-bar-fill {
+      animation: splashFill 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashFill {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #appSplash { display: none !important; }
+    }
   </style>
 </head>
 <body class="antialiased pb-20 md:pb-6 selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Native App Splash Screen -->
+  <div id="appSplash" role="status" aria-label="Loading MNU Exam Platform">
+    <div class="splash-logo-wrap flex flex-col items-center">
+      <div class="relative rounded-full p-1" style="background: linear-gradient(135deg, #f5d87a, #b88a1e, #f5d87a); box-shadow: 0 0 36px rgba(212,175,55,0.38);">
+        <img id="splashLogoImg" src="" alt="MNU Logo" class="h-28 w-28 rounded-full bg-[#07080c] object-cover sm:h-32 sm:w-32" />
+      </div>
+    </div>
+    <div class="splash-text-fade mt-5 text-center px-6">
+      <div class="gold-gradient-text text-xl font-extrabold tracking-wide sm:text-2xl">MNU || 2nd Wave 2023</div>
+      <div class="mt-2 inline-flex items-center rounded-full border border-amber-400/35 bg-amber-400/10 px-4 py-1 text-[11px] font-extrabold uppercase tracking-[0.26em] text-amber-200 sm:text-xs">
+        Exam Platform
+      </div>
+      <p class="mt-2 text-xs font-medium text-slate-400">Faculty of Pharmacy • Level 4</p>
+      <div class="mx-auto mt-5 h-[2px] w-36 overflow-hidden rounded-full bg-white/10">
+        <div class="splash-bar-fill h-full w-full origin-left rounded-full bg-gradient-to-r from-amber-500 via-yellow-200 to-amber-400"></div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- Top Navigation Bar -->
   <header class="relative border-b border-white/10 bg-[#07080c]/90 backdrop-blur-xl">
@@ -1205,6 +1276,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                   </button>
                 `}
               </div>
+              <p class="mt-3 text-center text-[11px] font-medium text-slate-500 md:hidden">← Swipe left or right to switch questions →</p>
             </div>
           </div>
 
@@ -1797,6 +1869,51 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
           }
         });
       }
+    })();
+
+  
+    // --- Native App Splash Screen & Mobile Swipe Navigation ---
+    (function initNativeAppFeel() {
+      const splash = document.getElementById('appSplash');
+      const splashImg = document.getElementById('splashLogoImg');
+      const navLogoImg = document.querySelector('#navLogoBtn img');
+      if (splashImg && navLogoImg && navLogoImg.src) {
+        splashImg.src = navLogoImg.src;
+      }
+      if (splash) {
+        setTimeout(() => {
+          splash.classList.add('splash-hide');
+          setTimeout(() => { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 380);
+        }, 1300);
+      }
+
+      // Smooth horizontal swipe between questions on mobile (never blocks vertical scroll)
+      let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (state.view !== 'quiz' || !e.touches || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (state.view !== 'quiz' || !state.quiz || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dt = Date.now() - touchStartTime;
+        if (dt > 650) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+        const qz = state.quiz;
+        if (dx < 0 && qz.currentIndex < qz.questions.length - 1) {
+          qz.currentIndex++;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (dx > 0 && qz.currentIndex > 0) {
+          qz.currentIndex--;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, { passive: true });
     })();
 
   </script>
