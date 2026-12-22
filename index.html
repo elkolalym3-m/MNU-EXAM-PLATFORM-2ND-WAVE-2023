@@ -32,201 +32,15 @@
   <meta property="og:image:alt" content="MNU || 2nd Wave 2023 || Faculty of Pharmacy Exam Platform" />
   <meta itemprop="image" content="https://mnu-exam-platform-2nd-wave-2023.pages.dev/preview.png" />
   <link rel="manifest" href="/manifest.json" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-base: #07080c;
-      --bg-card: #10121b;
-      --bg-elevated: #161926;
-      --gold: #d4af37;
-      --gold-light: #f5d87a;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    button, a, input, select { touch-action: manipulation; }
-    .review-card-perf { content-visibility: auto; contain-intrinsic-size: auto 150px; }
-    .view-fade { animation: viewFade 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
-    @keyframes viewFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .emerald-top-accent { position: relative; overflow: hidden; }
-    .emerald-top-accent::before {
-      content: ''; position: absolute; inset: 0 0 auto 0; height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.85), transparent);
-      pointer-events: none;
-    }
-    .active-subject-card {
-      background: linear-gradient(155deg, rgba(28, 25, 18, 0.96) 0%, rgba(16, 18, 28, 0.98) 60%, rgba(12, 14, 21, 0.98) 100%);
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      box-shadow: 0 12px 32px -12px rgba(212, 175, 55, 0.22), inset 0 1px 0 rgba(245, 216, 122, 0.16);
-    }
-    .active-subject-card:hover {
-      border-color: rgba(245, 216, 122, 0.72);
-      box-shadow: 0 18px 40px -12px rgba(212, 175, 55, 0.34), inset 0 1px 0 rgba(245, 216, 122, 0.24);
-    }
-    .lec-badge {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.06) 100%);
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      box-shadow: inset 0 1px 0 rgba(245, 216, 122, 0.2);
-    }
-    .safe-bottom-nav { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-base);
-      color: #f3f4f6;
-      min-height: 100vh;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 175, 55, 0.14) 0%, transparent 65%),
-        radial-gradient(circle at 90% 25%, rgba(212, 175, 55, 0.05) 0%, transparent 40%);
-    }
-    .gold-gradient-text {
-      background: linear-gradient(135deg, #fae7a5 0%, #d4af37 52%, #b08219 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .gold-btn {
-      background: linear-gradient(135deg, #ebd073 0%, #c89a25 100%);
-      color: #090a0f;
-      font-weight: 700;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
-    }
-    .gold-btn:hover:not(:disabled) {
-      filter: brightness(1.06);
-      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
-      transform: translateY(-1px);
-    }
-    .gold-btn:active:not(:disabled) { transform: scale(0.985); }
-    .card-surface {
-      background: linear-gradient(180deg, rgba(21, 24, 37, 0.94) 0%, rgba(13, 15, 23, 0.98) 100%);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
-    }
-    .card-interactive:hover {
-      border-color: rgba(212, 175, 55, 0.48);
-      transform: translateY(-3px);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 55, 0.12);
-    }
-    .gold-top-accent {
-      position: relative;
-      overflow: hidden;
-    }
-    .gold-top-accent::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.8), transparent);
-      pointer-events: none;
-    }
-    .emblem-frame {
-      background: radial-gradient(circle at 50% 45%, #191610 0%, #050507 80%);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      box-shadow: inset 0 0 16px rgba(212, 175, 55, 0.1), 0 6px 18px rgba(0, 0, 0, 0.5);
-    }
-    .option-btn {
-      background: #131622;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: all 0.15s ease;
-    }
-    .option-btn:hover:not(:disabled) {
-      border-color: rgba(212, 175, 55, 0.55);
-      background: #191d2d;
-    }
-    .option-selected {
-      border-color: #d4af37 !important;
-      background: rgba(212, 175, 55, 0.15) !important;
-    }
-    .option-correct {
-      border-color: #10b981 !important;
-      background: rgba(16, 185, 129, 0.14) !important;
-    }
-    .option-wrong {
-      border-color: #f43f5e !important;
-      background: rgba(244, 63, 94, 0.14) !important;
-    }
-    .study-table th {
-      background: rgba(212, 175, 55, 0.12);
-      color: #f5d87a;
-      font-weight: 700;
-      text-align: left;
-      padding: 10px 12px;
-      font-size: 12px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-    }
-    .study-table td {
-      padding: 10px 12px;
-      font-size: 13px;
-      color: #e5e7eb;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      vertical-align: top;
-    }
-    .study-table tr:last-child td { border-bottom: none; }
-    .toast-enter { animation: toastSlide 0.24s ease forwards; }
-    @keyframes toastSlide {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #0a0b10; }
-    ::-webkit-scrollbar-thumb { background: #262b3d; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3b425c; }
-
-    /* Native App Splash Screen */
-    #appSplash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16) 0%, rgba(12, 14, 22, 0.98) 46%, #07080c 100%);
-      transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    #appSplash.splash-hide {
-      opacity: 0;
-      transform: scale(1.03);
-      pointer-events: none;
-    }
-    .splash-logo-wrap {
-      position: relative;
-      animation: splashPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .splash-logo-wrap::before {
-      content: '';
-      position: absolute;
-      inset: -10px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(245, 216, 122, 0.32) 0%, transparent 70%);
-      filter: blur(10px);
-      pointer-events: none;
-    }
-    @keyframes splashPop {
-      from { opacity: 0; transform: scale(0.84) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .splash-text-fade {
-      animation: splashText 0.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    @keyframes splashText {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .splash-bar-fill {
-      animation: splashFill 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes splashFill {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #appSplash { display: none !important; }
-    }
-  </style>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <style>:root{--bg-base:#07080c;--bg-card:#10121b;--bg-elevated:#161926;--gold:#d4af37;--gold-light:#f5d87a;--border-subtle:rgba(255,255,255,0.08)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,a,input,select{touch-action:manipulation}.review-card-perf{content-visibility:auto;contain-intrinsic-size:auto 220px}.view-fade{animation:viewFade 0.2s cubic-bezier(0.16,1,0.3,1)}@keyframes viewFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.emerald-top-accent{position:relative;overflow:hidden}.emerald-top-accent::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,rgba(52,211,153,0.85),transparent);pointer-events:none}.rose-top-accent{position:relative;overflow:hidden}.rose-top-accent::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,rgba(251,113,133,0.85),transparent);pointer-events:none}.active-subject-card{background:linear-gradient(155deg,rgba(28,25,18,0.96) 0%,rgba(16,18,28,0.98) 60%,rgba(12,14,21,0.98) 100%);border:1px solid rgba(212,175,55,0.42);box-shadow:0 12px 32px -12px rgba(212,175,55,0.22),inset 0 1px 0 rgba(245,216,122,0.16)}.active-subject-card:hover{border-color:rgba(245,216,122,0.72);box-shadow:0 18px 40px -12px rgba(212,175,55,0.34),inset 0 1px 0 rgba(245,216,122,0.24)}.lec-badge{background:linear-gradient(135deg,rgba(212,175,55,0.18) 0%,rgba(212,175,55,0.06) 100%);border:1px solid rgba(212,175,55,0.42);box-shadow:inset 0 1px 0 rgba(245,216,122,0.2)}.safe-bottom-nav{padding-bottom:max(0.5rem,env(safe-area-inset-bottom))}html{scroll-behavior:smooth}body{font-family:'Inter',system-ui,-apple-system,sans-serif;background-color:var(--bg-base);color:#f3f4f6;min-height:100vh;overflow-x:hidden;background-image:radial-gradient(ellipse 80% 45% at 50% -10%,rgba(212,175,55,0.14) 0%,transparent 65%),radial-gradient(circle at 90% 25%,rgba(212,175,55,0.05) 0%,transparent 40%)}.gold-gradient-text{background:linear-gradient(135deg,#fae7a5 0%,#d4af37 52%,#b08219 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.gold-btn{background:linear-gradient(135deg,#ebd073 0%,#c89a25 100%);color:#090a0f;font-weight:700;transition:transform 0.15s ease,box-shadow 0.2s ease,filter 0.2s ease}.gold-btn:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 8px 24px rgba(212,175,55,0.28);transform:translateY(-1px)}.gold-btn:active:not(:disabled){transform:scale(0.985)}.card-surface{background:linear-gradient(180deg,rgba(21,24,37,0.94) 0%,rgba(13,15,23,0.98) 100%);border:1px solid var(--border-subtle);box-shadow:0 10px 28px -12px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.05);transition:border-color 0.22s ease,transform 0.22s ease,box-shadow 0.22s ease;contain:layout style}.card-interactive:hover{border-color:rgba(212,175,55,0.48);transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,0.55),0 0 0 1px rgba(212,175,55,0.12)}.gold-top-accent{position:relative;overflow:hidden}.gold-top-accent::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.8),transparent);pointer-events:none}.emblem-frame{background:radial-gradient(circle at 50% 45%,#191610 0%,#050507 80%);border:1px solid rgba(212,175,55,0.35);box-shadow:inset 0 0 16px rgba(212,175,55,0.1),0 6px 18px rgba(0,0,0,0.5)}.option-btn{background:#131622;border:1px solid rgba(255,255,255,0.09);transition:all 0.15s ease}.option-btn:hover:not(:disabled){border-color:rgba(212,175,55,0.55);background:#191d2d}.option-selected{border-color:#d4af37 !important;background:rgba(212,175,55,0.15) !important}.option-correct{border-color:#10b981 !important;background:rgba(16,185,129,0.14) !important}.option-wrong{border-color:#f43f5e !important;background:rgba(244,63,94,0.14) !important}.study-table th{background:rgba(212,175,55,0.12);color:#f5d87a;font-weight:700;text-align:left;padding:10px 12px;font-size:12px;border-bottom:1px solid rgba(212,175,55,0.25)}.study-table td{padding:10px 12px;font-size:13px;color:#e5e7eb;border-bottom:1px solid rgba(255,255,255,0.06);vertical-align:top}.study-table tr:last-child td{border-bottom:none}.toast-enter{animation:toastSlide 0.24s ease forwards}@keyframes toastSlide{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:#0a0b10}::-webkit-scrollbar-thumb{background:#262b3d;border-radius:999px}::-webkit-scrollbar-thumb:hover{background:#3b425c}#appSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(212,175,55,0.16) 0%,rgba(12,14,22,0.98) 46%,#07080c 100%);transition:opacity 0.36s cubic-bezier(0.16,1,0.3,1),transform 0.36s cubic-bezier(0.16,1,0.3,1)}#appSplash.splash-hide{opacity:0;transform:scale(1.03);pointer-events:none}.splash-logo-wrap{position:relative;animation:splashPop 0.55s cubic-bezier(0.16,1,0.3,1) forwards}.splash-logo-wrap::before{content:'';position:absolute;inset:-10px;border-radius:9999px;background:radial-gradient(circle,rgba(245,216,122,0.32) 0%,transparent 70%);filter:blur(10px);pointer-events:none}@keyframes splashPop{from{opacity:0;transform:scale(0.84) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}.splash-text-fade{animation:splashText 0.5s 0.1s cubic-bezier(0.16,1,0.3,1) both}@keyframes splashText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.splash-bar-fill{animation:splashFill 1.25s cubic-bezier(0.22,1,0.36,1) forwards}@keyframes splashFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion:reduce){#appSplash{display:none !important}}</style>
 </head>
 <body class="antialiased pb-20 md:pb-6 selection:bg-amber-400/30 selection:text-amber-100">
   <!-- Native App Splash Screen -->
@@ -250,7 +64,7 @@
 
 
   <!-- Top Navigation Bar -->
-  <header class="relative border-b border-white/10 bg-[#07080c]/90 backdrop-blur-xl">
+  <header class="relative border-b border-white/10 bg-[#07080c]/95 md:backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <button id="navLogoBtn" type="button" class="flex items-center gap-3 text-left focus:outline-none">
         <img
@@ -294,7 +108,7 @@
   </footer>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav id="mobileBottomNav" class="safe-bottom-nav fixed bottom-0 inset-x-0 z-40 border-t border-amber-400/15 bg-[#090b12]/95 px-3 pt-2 backdrop-blur-xl md:hidden">
+  <nav id="mobileBottomNav" class="safe-bottom-nav fixed bottom-0 inset-x-0 z-40 border-t border-amber-400/15 bg-[#090b12]/[0.98] px-3 pt-2 md:hidden">
     <div class="mx-auto grid max-w-md grid-cols-2 gap-2">
       <button id="mobHomeBtn" type="button" class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold transition">
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -477,12 +291,59 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
     }
 
 
+    const MISTAKES_ICON_URI = "data:image/webp;base64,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";
+
     function loadProgress() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.attempts) parsed.attempts = {};
+          if (!parsed.history) parsed.history = [];
+          if (!parsed.mistakes) parsed.mistakes = {};
+          return parsed;
+        }
       } catch (e) {}
-      return { attempts: {}, history: [] };
+      return { attempts: {}, history: [], mistakes: {} };
+    }
+
+    function recordMistakeState(subjectId, questionId, isCorrect) {
+      if (!subjectId || !questionId) return;
+      if (!progress.mistakes) progress.mistakes = {};
+      const list = Array.isArray(progress.mistakes[subjectId]) ? progress.mistakes[subjectId] : [];
+      const idx = list.indexOf(questionId);
+      if (!isCorrect) {
+        if (idx === -1) {
+          list.push(questionId);
+          progress.mistakes[subjectId] = list;
+          saveProgress(progress);
+        }
+      } else if (idx !== -1) {
+        list.splice(idx, 1);
+        progress.mistakes[subjectId] = list;
+        saveProgress(progress);
+      }
+    }
+
+    function getSubjectMistakeQuestions(sub) {
+      if (!sub || !progress.mistakes || !Array.isArray(progress.mistakes[sub.id])) return [];
+      const wanted = new Set(progress.mistakes[sub.id]);
+      if (wanted.size === 0) return [];
+      const seen = new Set();
+      const pool = [];
+      const addFrom = (arr) => {
+        if (!Array.isArray(arr)) return;
+        for (const q of arr) {
+          if (wanted.has(q.id) && !seen.has(q.id)) {
+            seen.add(q.id);
+            pool.push(q);
+          }
+        }
+      };
+      for (const l of (sub.lectures || [])) addFrom(l.questions);
+      if (sub.doctorBank) addFrom(sub.doctorBank.questions);
+      if (sub.finalExam) addFrom(sub.finalExam.questions);
+      return pool;
     }
 
     function saveProgress(data) {
@@ -725,8 +586,8 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         ? Math.round(progress.history.reduce((s, h) => s + h.pct, 0) / completedCount)
         : 0;
 
-      const filtered = SUBJECTS
-        .filter(s => s.name.toLowerCase().includes(state.searchQuery.trim().toLowerCase()))
+      const searchQ = state.searchQuery.trim().toLowerCase();
+      const filtered = [...SUBJECTS]
         .sort((a, b) => {
           const sa = EXAM_SCHEDULE.find(e => e.subjectName === a.name);
           const sb = EXAM_SCHEDULE.find(e => e.subjectName === b.name);
@@ -820,7 +681,8 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                 <button
                   type="button"
                   data-subject-id="${sub.id}"
-                  class="subject-card card-surface card-interactive ${isActive ? 'gold-top-accent border-amber-400/35' : ''} flex flex-col justify-between rounded-2xl p-4 sm:p-5 text-left"
+                  data-subject-search="${escapeHtml((sub.name + ' ' + sub.description).toLowerCase())}"
+                  class="subject-card card-surface card-interactive ${isActive ? 'gold-top-accent border-amber-400/35' : ''} ${(searchQ && !(sub.name + ' ' + sub.description).toLowerCase().includes(searchQ)) ? 'hidden' : ''} flex flex-col justify-between rounded-2xl p-4 sm:p-5 text-left"
                 >
                   <div>
                     <div class="flex items-start justify-between gap-3">
@@ -926,7 +788,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                 <h2 class="text-base font-extrabold text-white sm:text-lg">Featured Assessments</h2>
                 <span class="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">High-Yield</span>
               </div>
-              <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 ${sub.finalExam ? (() => {
                   const feStat = progress.attempts[sub.finalExam.id];
                   return `
@@ -996,6 +858,57 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                     </div>
                   `;
                 })() : ''}
+
+                ${(() => {
+                  const mistakeQs = getSubjectMistakeQuestions(sub);
+                  const mCount = mistakeQs.length;
+                  return `
+                    <div class="rose-top-accent card-surface flex flex-col justify-between rounded-2xl border border-rose-400/35 bg-gradient-to-br from-[#1f1318] via-[#151420] to-[#120d14] p-5 transition hover:border-rose-400/60">
+                      <div class="flex items-start gap-4">
+                        <div class="emblem-frame h-16 w-16 shrink-0 overflow-hidden rounded-2xl p-0.5 sm:h-[72px] sm:w-[72px]">
+                          <img src="${MISTAKES_ICON_URI}" alt="My Mistakes emblem" decoding="async" class="h-full w-full rounded-[14px] object-cover" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-block rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-rose-300">
+                              SMART REVIEW
+                            </span>
+                            <span class="rounded-full border ${mCount > 0 ? 'border-rose-400/35 bg-rose-500/15 text-rose-200' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'} px-2 py-0.5 text-[10px] font-bold">
+                              ${mCount > 0 ? mCount + ' Missed' : '0 Mistakes ✓'}
+                            </span>
+                          </div>
+                          <h3 class="mt-1.5 text-lg font-extrabold text-white sm:text-xl">My Mistakes</h3>
+                          <p class="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                            ${mCount > 0
+                              ? `You have ${mCount} missed ${mCount === 1 ? 'question' : 'questions'} saved from your exams. Answer correctly to clear them automatically.`
+                              : 'All clear! Any question you miss in exams is automatically saved here for focused review.'}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="mt-5 flex items-center gap-2">
+                        <button
+                          id="startMistakesBtn"
+                          type="button"
+                          ${mCount === 0 ? 'disabled' : ''}
+                          class="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-rose-400/45 bg-rose-500/15 px-4 py-2.5 text-sm font-extrabold text-rose-200 transition hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          <span>${mCount > 0 ? `Review Mistakes (${mCount})` : 'No Mistakes Yet'}</span>
+                          ${mCount > 0 ? '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>' : ''}
+                        </button>
+                        ${mCount > 0 ? `
+                          <button
+                            id="clearMistakesBtn"
+                            type="button"
+                            title="Clear all saved mistakes for this subject"
+                            class="min-h-[46px] rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
+                          >
+                            Clear
+                          </button>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `;
+                })()}
               </div>
             </div>
           ` : ''}
@@ -1008,7 +921,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                 const stat = progress.attempts[lec.id];
                 const hasNotes = lec.studyNotes && lec.studyNotes.length > 0;
                 return `
-                  <div class="card-surface rounded-2xl p-4 sm:p-6">
+                  <div class="review-card-perf card-surface rounded-2xl p-4 sm:p-6">
                     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                       <div class="flex items-start gap-3.5">
                         <div class="lec-badge flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold text-amber-300">
@@ -1600,7 +1513,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
             ` : reviewItems.map(({ q, idx, userAns, flagged }) => {
               const isRight = userAns === q.ans;
               return `
-                <div class="card-surface rounded-2xl p-4 sm:p-5 border-l-4 ${isRight ? 'border-l-emerald-500' : 'border-l-rose-500'}">
+                <div class="review-card-perf card-surface rounded-2xl p-4 sm:p-5 border-l-4 ${isRight ? 'border-l-emerald-500' : 'border-l-rose-500'}">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="text-xs font-bold text-slate-400">Q${idx + 1}</span>
@@ -1696,13 +1609,11 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       if (searchInput) {
         searchInput.addEventListener('input', e => {
           state.searchQuery = e.target.value;
-          const pos = e.target.selectionStart;
-          render();
-          const newInput = document.getElementById('subjectSearchInput');
-          if (newInput) {
-            newInput.focus();
-            newInput.setSelectionRange(pos, pos);
-          }
+          const q = state.searchQuery.trim().toLowerCase();
+          document.querySelectorAll('.subject-card').forEach(card => {
+            const hay = card.getAttribute('data-subject-search') || '';
+            card.classList.toggle('hidden', !!q && !hay.includes(q));
+          });
         });
       }
 
@@ -1772,6 +1683,53 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
             returnView: 'subject',
             returnSubjectId: sub.id
           });
+        });
+      }
+
+      const startMistakesBtn = document.getElementById('startMistakesBtn');
+      if (startMistakesBtn) {
+        startMistakesBtn.addEventListener('click', () => {
+          const sub = SUBJECTS.find(s => s.id === state.selectedSubjectId);
+          if (!sub) return;
+          const mQs = getSubjectMistakeQuestions(sub);
+          if (mQs.length === 0) {
+            showToast('No mistakes saved yet — great job!');
+            return;
+          }
+          startQuizSession({
+            title: `${sub.name} — My Mistakes`,
+            subtitle: 'Focused review of your missed questions. Correct answers clear automatically.',
+            quizKey: `${sub.id}-mistakes`,
+            questions: prepareQuestions(mQs, true, false),
+            mode: 'practice',
+            returnView: 'subject',
+            returnSubjectId: sub.id
+          });
+        });
+      }
+
+      const clearMistakesBtn = document.getElementById('clearMistakesBtn');
+      if (clearMistakesBtn) {
+        clearMistakesBtn.addEventListener('click', () => {
+          const sub = SUBJECTS.find(s => s.id === state.selectedSubjectId);
+          if (!sub) return;
+          openModal(
+            'Clear Saved Mistakes?',
+            `This will empty your My Mistakes list for ${sub.name}.`,
+            [
+              { label: 'Cancel', primary: false },
+              {
+                label: 'Clear List',
+                danger: true,
+                onClick: () => {
+                  if (progress.mistakes) progress.mistakes[sub.id] = [];
+                  saveProgress(progress);
+                  showToast('My Mistakes list cleared.');
+                  render();
+                }
+              }
+            ]
+          );
         });
       }
 
@@ -1846,7 +1804,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                 label: 'Reset All',
                 danger: true,
                 onClick: () => {
-                  progress = { attempts: {}, history: [] };
+                  progress = { attempts: {}, history: [], mistakes: {} };
                   saveProgress(progress);
                   showToast('Progress cleared.');
                   render();
@@ -1893,6 +1851,11 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
           const qIdx = state.quiz.currentIndex;
           if (state.quiz.mode === 'practice' && state.quiz.answers[qIdx] !== undefined) return;
           state.quiz.answers[qIdx] = optIdx;
+          const curQ = state.quiz.questions[qIdx];
+          const subId = state.quiz.returnSubjectId || state.selectedSubjectId;
+          if (curQ && subId) {
+            recordMistakeState(subId, curQ.id, optIdx === curQ.ans);
+          }
           render();
         });
       });
@@ -2003,6 +1966,9 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         const qIdx = state.quiz.currentIndex;
         if (state.quiz.mode === 'practice' && state.quiz.answers[qIdx] !== undefined) return;
         state.quiz.answers[qIdx] = optIdx;
+        const curQ = state.quiz.questions[qIdx];
+        const subId = state.quiz.returnSubjectId || state.selectedSubjectId;
+        if (curQ && subId) recordMistakeState(subId, curQ.id, optIdx === curQ.ans);
         render();
       }
     });
@@ -2102,11 +2068,11 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         if (dx < 0 && qz.currentIndex < qz.questions.length - 1) {
           qz.currentIndex++;
           render();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo(0, 0);
         } else if (dx > 0 && qz.currentIndex > 0) {
           qz.currentIndex--;
           render();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo(0, 0);
         }
       }, { passive: true });
     })();
