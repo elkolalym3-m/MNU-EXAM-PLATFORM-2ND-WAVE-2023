@@ -301,10 +301,11 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
           if (!parsed.attempts) parsed.attempts = {};
           if (!parsed.history) parsed.history = [];
           if (!parsed.mistakes) parsed.mistakes = {};
+          if (!parsed.inProgress) parsed.inProgress = {};
           return parsed;
         }
       } catch (e) {}
-      return { attempts: {}, history: [], mistakes: {} };
+      return { attempts: {}, history: [], mistakes: {}, inProgress: {} };
     }
 
     function recordMistakeState(subjectId, questionId, isCorrect) {
@@ -465,16 +466,56 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       return list;
     }
 
-    function startQuizSession({ title, subtitle, quizKey, questions, mode, returnView, returnSubjectId }) {
+    function canAutoSaveKey(quizKey) {
+      return !!quizKey && !quizKey.endsWith('-mistakes') && quizKey !== 'comprehensive-global';
+    }
+
+    function getSavedQuiz(quizKey, expectedTotal) {
+      if (!canAutoSaveKey(quizKey) || !progress.inProgress) return null;
+      const saved = progress.inProgress[quizKey];
+      if (!saved || saved.total !== expectedTotal) return null;
+      const ansCount = saved.answers ? Object.keys(saved.answers).length : 0;
+      if (ansCount === 0 && (!saved.currentIndex || saved.currentIndex === 0)) return null;
+      return saved;
+    }
+
+    function saveActiveQuizState() {
+      const qz = state.quiz;
+      if (!qz || qz.finished || !canAutoSaveKey(qz.quizKey)) return;
+      const ansCount = Object.keys(qz.answers || {}).length;
+      if (ansCount === 0 && qz.currentIndex === 0) return;
+      if (!progress.inProgress) progress.inProgress = {};
+      progress.inProgress[qz.quizKey] = {
+        currentIndex: qz.currentIndex,
+        answers: qz.answers,
+        flagged: qz.flagged,
+        total: qz.questions.length,
+        answeredCount: ansCount,
+        updatedAt: Date.now()
+      };
+      saveProgress(progress);
+    }
+
+    function clearSavedQuiz(quizKey) {
+      if (progress.inProgress && progress.inProgress[quizKey]) {
+        delete progress.inProgress[quizKey];
+        saveProgress(progress);
+      }
+    }
+
+    function startQuizSession({ title, subtitle, quizKey, questions, mode, returnView, returnSubjectId, resumeIfSaved = true }) {
+      const saved = resumeIfSaved ? getSavedQuiz(quizKey, questions.length) : null;
+      if (!resumeIfSaved) clearSavedQuiz(quizKey);
+      const startIdx = saved ? Math.min(Math.max(0, saved.currentIndex || 0), Math.max(0, questions.length - 1)) : 0;
       state.quiz = {
         title,
         subtitle,
         quizKey,
         questions,
         mode, // 'practice' | 'exam'
-        currentIndex: 0,
-        answers: {},
-        flagged: {},
+        currentIndex: startIdx,
+        answers: saved && saved.answers ? { ...saved.answers } : {},
+        flagged: saved && saved.flagged ? { ...saved.flagged } : {},
         finished: false,
         returnView: returnView || 'home',
         returnSubjectId: returnSubjectId || null
@@ -482,7 +523,11 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       state.showNavGrid = false;
       state.view = 'quiz';
       render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
+      if (saved) {
+        const cnt = Object.keys(state.quiz.answers).length;
+        showToast(`Resumed from Q${startIdx + 1} (${cnt}/${questions.length} saved)`);
+      }
     }
 
     function finishQuiz() {
@@ -497,6 +542,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
 
       const key = state.quiz.quizKey;
+      clearSavedQuiz(key);
       const prev = progress.attempts[key];
       if (!prev || pct >= prev.bestPct) {
         progress.attempts[key] = {
@@ -525,20 +571,31 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
 
     function navigateWithGuard(targetView, subjectId = null) {
       if (state.view === 'quiz' && state.quiz && !state.quiz.finished) {
+        const qz = state.quiz;
+        const canSave = canAutoSaveKey(qz.quizKey);
+        const ansCnt = Object.keys(qz.answers || {}).length;
+        const totalCnt = qz.questions.length;
+        const modalTitle = canSave && ansCnt > 0 ? 'Save & Exit Exam?' : 'Leave Current Session?';
+        const modalMsg = canSave && ansCnt > 0
+          ? `Your progress (${ansCnt}/${totalCnt} answered) is saved automatically on this device. You can continue from Question ${qz.currentIndex + 1} anytime.`
+          : 'Exit back to the menu? Any answers you select are saved automatically.';
         openModal(
-          'Leave Current Session?',
-          'Your current answers will not be saved if you exit before submitting.',
+          modalTitle,
+          modalMsg,
           [
-            { label: 'Continue', primary: false },
+            { label: 'Keep Going', primary: false },
             {
-              label: 'Exit',
-              danger: true,
+              label: canSave && ansCnt > 0 ? 'Save & Exit' : 'Exit',
+              primary: canSave && ansCnt > 0,
+              danger: !(canSave && ansCnt > 0),
               onClick: () => {
+                if (canSave) saveActiveQuizState();
                 state.quiz = null;
                 state.view = targetView;
                 state.selectedSubjectId = subjectId;
                 render();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo(0, 0);
+                if (canSave && ansCnt > 0) showToast(`Progress saved (${ansCnt}/${totalCnt}) — resume anytime!`);
               }
             }
           ]
@@ -792,6 +849,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
               <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 ${sub.finalExam ? (() => {
                   const feStat = progress.attempts[sub.finalExam.id];
+                  const feSaved = getSavedQuiz(sub.finalExam.id, sub.finalExam.questions.length);
                   return `
                     <div class="gold-top-accent card-surface flex flex-col justify-between rounded-2xl border border-amber-400/35 bg-gradient-to-br from-[#171928] via-[#141724] to-[#1a1409] p-5 transition hover:border-amber-400/60">
                       <div class="flex items-start gap-4">
@@ -811,22 +869,35 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                           ` : ''}
                         </div>
                       </div>
-                      <button
-                        id="startFinalExamBtn"
-                        type="button"
-                        class="gold-btn mt-5 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold"
-                      >
-                        <span>Start Final Exam</span>
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                      </button>
+                      ${feSaved ? `
+                        <div class="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1 text-xs font-bold text-amber-200">
+                          ⏸ Paused • ${feSaved.answeredCount}/${feSaved.total} answered (Q${feSaved.currentIndex + 1})
+                        </div>
+                      ` : ''}
+                      <div class="mt-4 flex items-center gap-2">
+                        <button
+                          id="startFinalExamBtn"
+                          type="button"
+                          class="gold-btn flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold"
+                        >
+                          <span>${feSaved ? `Continue (Q${feSaved.currentIndex + 1})` : 'Start Final Exam'}</span>
+                          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                          </svg>
+                        </button>
+                        ${feSaved ? `
+                          <button id="restartFinalExamBtn" type="button" title="Start over from Q1" class="min-h-[46px] rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-300 hover:bg-white/10 transition">
+                            Restart
+                          </button>
+                        ` : ''}
+                      </div>
                     </div>
                   `;
                 })() : ''}
 
                 ${sub.doctorBank ? (() => {
                   const dbStat = progress.attempts[sub.doctorBank.id];
+                  const dbSaved = getSavedQuiz(sub.doctorBank.id, sub.doctorBank.questions.length);
                   return `
                     <div class="emerald-top-accent card-surface flex flex-col justify-between rounded-2xl border border-emerald-400/35 bg-gradient-to-br from-[#131b24] via-[#121622] to-[#0b1815] p-5 transition hover:border-emerald-400/60">
                       <div class="flex items-start gap-4">
@@ -846,13 +917,23 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                           ` : ''}
                         </div>
                       </div>
+                      ${dbSaved ? `
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                          <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1 text-xs font-bold text-amber-200">
+                            ⏸ Paused • ${dbSaved.answeredCount}/${dbSaved.total} (Q${dbSaved.currentIndex + 1})
+                          </span>
+                          <button id="restartDoctorBankBtn" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10">
+                            Restart MCQs
+                          </button>
+                        </div>
+                      ` : ''}
                       <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <button
                           id="startDoctorBankBtn"
                           type="button"
                           class="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/55 bg-emerald-500/20 px-3.5 py-2.5 text-xs font-bold text-emerald-100 hover:bg-emerald-500/30 transition sm:text-sm"
                         >
-                          <span>MCQs (${sub.doctorBank.questions.length})</span>
+                          <span>${dbSaved ? `Continue MCQs (Q${dbSaved.currentIndex + 1})` : `MCQs (${sub.doctorBank.questions.length})`}</span>
                           <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                           </svg>
@@ -931,6 +1012,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
             <div class="mt-4 space-y-4">
               ${sub.lectures.map(lec => {
                 const stat = progress.attempts[lec.id];
+                const lecSaved = getSavedQuiz(lec.id, lec.questions.length);
                 const hasNotes = lec.studyNotes && lec.studyNotes.length > 0;
                 return `
                   <div class="review-card-perf card-surface rounded-2xl p-4 sm:p-6">
@@ -945,11 +1027,18 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                             ${hasNotes ? '<span class="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">Study Summary</span>' : ''}
                           </div>
                           <p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">${escapeHtml(lec.subtitle)}</p>
-                          ${stat ? `
-                            <p class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-                              ✓ Best Score: ${stat.bestPct}% (${stat.bestCorrect}/${stat.total})
-                            </p>
-                          ` : ''}
+                          <div class="mt-2 flex flex-wrap items-center gap-2">
+                            ${stat ? `
+                              <p class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                                ✓ Best Score: ${stat.bestPct}% (${stat.bestCorrect}/${stat.total})
+                              </p>
+                            ` : ''}
+                            ${lecSaved ? `
+                              <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1 text-xs font-bold text-amber-200">
+                                ⏸ Paused • ${lecSaved.answeredCount}/${lecSaved.total} (Q${lecSaved.currentIndex + 1})
+                              </span>
+                            ` : ''}
+                          </div>
                         </div>
                       </div>
 
@@ -971,11 +1060,20 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                           data-lec-id="${lec.id}"
                           class="start-lec-btn gold-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-5 py-2 text-xs sm:text-sm"
                         >
-                          <span>Start Exam</span>
+                          <span>${lecSaved ? `Continue (Q${lecSaved.currentIndex + 1})` : 'Start Exam'}</span>
                           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                           </svg>
                         </button>
+                        ${lecSaved ? `
+                          <button
+                            type="button"
+                            data-restart-lec="${lec.id}"
+                            class="restart-lec-btn flex min-h-[44px] items-center justify-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-300 hover:bg-white/10 transition"
+                          >
+                            Restart
+                          </button>
+                        ` : ''}
                       </div>
                     </div>
                   </div>
@@ -1250,7 +1348,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
             <div class="card-surface flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-3 sm:px-4">
               <div class="flex items-center gap-3">
                 <button id="quizExitBtn" type="button" class="min-h-[36px] rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
-                  ✕ Exit
+                  ✕ ${canAutoSaveKey(qz.quizKey) ? 'Save & Exit' : 'Exit'}
                 </button>
                 <div>
                   <div class="text-xs font-bold text-white sm:text-sm">${escapeHtml(qz.title)}</div>
@@ -1684,7 +1782,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
       bindViewEvents();
     }
 
-    function launchLectureById(lecId) {
+    function launchLectureById(lecId, resumeIfSaved = true) {
       const sub = SUBJECTS.find(s => s.id === state.selectedSubjectId);
       const lec = sub && sub.lectures.find(l => l.id === lecId);
       if (!lec) return;
@@ -1696,7 +1794,8 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         questions: qs,
         mode: 'practice',
         returnView: 'subject',
-        returnSubjectId: sub.id
+        returnSubjectId: sub.id,
+        resumeIfSaved
       });
     }
 
@@ -1762,9 +1861,51 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
 
       document.querySelectorAll('.start-lec-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          launchLectureById(btn.getAttribute('data-lec-id'));
+          launchLectureById(btn.getAttribute('data-lec-id'), true);
         });
       });
+
+      document.querySelectorAll('.restart-lec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          launchLectureById(btn.getAttribute('data-restart-lec'), false);
+        });
+      });
+
+      const restartFinalBtn = document.getElementById('restartFinalExamBtn');
+      if (restartFinalBtn) {
+        restartFinalBtn.addEventListener('click', () => {
+          const sub = SUBJECTS.find(s => s.id === state.selectedSubjectId);
+          if (!sub || !sub.finalExam) return;
+          startQuizSession({
+            title: `${sub.name} — ${sub.finalExam.title}`,
+            subtitle: sub.finalExam.subtitle,
+            quizKey: sub.finalExam.id,
+            questions: prepareQuestions(sub.finalExam.questions, false, false),
+            mode: 'practice',
+            returnView: 'subject',
+            returnSubjectId: sub.id,
+            resumeIfSaved: false
+          });
+        });
+      }
+
+      const restartDoctorBtn = document.getElementById('restartDoctorBankBtn');
+      if (restartDoctorBtn) {
+        restartDoctorBtn.addEventListener('click', () => {
+          const sub = SUBJECTS.find(s => s.id === state.selectedSubjectId);
+          if (!sub || !sub.doctorBank) return;
+          startQuizSession({
+            title: `${sub.name} — ${sub.doctorBank.title}`,
+            subtitle: sub.doctorBank.subtitle,
+            quizKey: sub.doctorBank.id,
+            questions: prepareQuestions(sub.doctorBank.questions, false, false),
+            mode: 'practice',
+            returnView: 'subject',
+            returnSubjectId: sub.id,
+            resumeIfSaved: false
+          });
+        });
+      }
 
       const startFinalBtn = document.getElementById('startFinalExamBtn');
       if (startFinalBtn) {
@@ -1986,7 +2127,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
                 label: 'Reset All',
                 danger: true,
                 onClick: () => {
-                  progress = { attempts: {}, history: [], mistakes: {} };
+                  progress = { attempts: {}, history: [], mistakes: {}, inProgress: {} };
                   saveProgress(progress);
                   showToast('Progress cleared.');
                   render();
@@ -2025,7 +2166,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         }
 
         const flagBtn = document.getElementById('flagBtn');
-      if (flagBtn) flagBtn.addEventListener('click', () => { state.quiz.flagged[state.quiz.currentIndex] = !state.quiz.flagged[state.quiz.currentIndex]; render(); });
+      if (flagBtn) flagBtn.addEventListener('click', () => { state.quiz.flagged[state.quiz.currentIndex] = !state.quiz.flagged[state.quiz.currentIndex]; saveActiveQuizState(); render(); });
 
       document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2038,14 +2179,15 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
           if (curQ && subId) {
             recordMistakeState(subId, curQ.id, optIdx === curQ.ans);
           }
+          saveActiveQuizState();
           render();
         });
       });
 
       const prevBtn = document.getElementById('prevQBtn');
-      if (prevBtn) prevBtn.addEventListener('click', () => { if (state.quiz.currentIndex > 0) { state.quiz.currentIndex -= 1; render(); } });
+      if (prevBtn) prevBtn.addEventListener('click', () => { if (state.quiz.currentIndex > 0) { state.quiz.currentIndex -= 1; saveActiveQuizState(); render(); } });
       const nextBtn = document.getElementById('nextQBtn');
-      if (nextBtn) nextBtn.addEventListener('click', () => { if (state.quiz.currentIndex < state.quiz.questions.length - 1) { state.quiz.currentIndex += 1; render(); } });
+      if (nextBtn) nextBtn.addEventListener('click', () => { if (state.quiz.currentIndex < state.quiz.questions.length - 1) { state.quiz.currentIndex += 1; saveActiveQuizState(); render(); } });
 
       const handleSubmitPrompt = () => {
         const total = state.quiz.questions.length;
@@ -2071,6 +2213,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         btn.addEventListener('click', () => {
           state.quiz.currentIndex = Number(btn.getAttribute('data-jump-idx'));
           state.showNavGrid = false;
+          saveActiveQuizState();
           render();
         });
       });
@@ -2107,6 +2250,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
             quizKey: state.quiz.quizKey,
             questions: prepareQuestions(state.quiz.questions, true, true),
             mode: state.quiz.mode,
+            resumeIfSaved: false,
             returnView: state.quiz.returnView,
             returnSubjectId: state.quiz.returnSubjectId
           });
@@ -2151,6 +2295,7 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         const curQ = state.quiz.questions[qIdx];
         const subId = state.quiz.returnSubjectId || state.selectedSubjectId;
         if (curQ && subId) recordMistakeState(subId, curQ.id, optIdx === curQ.ans);
+        saveActiveQuizState();
         render();
       }
     });
@@ -2245,10 +2390,12 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
         const qz = state.quiz;
         if (dx < 0 && qz.currentIndex < qz.questions.length - 1) {
           qz.currentIndex++;
+          saveActiveQuizState();
           render();
           window.scrollTo(0, 0);
         } else if (dx > 0 && qz.currentIndex > 0) {
           qz.currentIndex--;
+          saveActiveQuizState();
           render();
           window.scrollTo(0, 0);
         }
