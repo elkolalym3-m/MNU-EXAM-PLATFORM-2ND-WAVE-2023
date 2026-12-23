@@ -1346,12 +1346,12 @@ const SUBJECTS = [{"id":"advanced-drug-delivery","name":"Advanced Drug Delivery 
           <div class="lg:col-span-8">
             <!-- Top Bar (No Timer) -->
             <div class="card-surface flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-3 sm:px-4">
-              <div class="flex items-center gap-3">
-                <button id="quizExitBtn" type="button" class="min-h-[36px] rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+              <div class="flex min-w-0 flex-1 items-center gap-3">
+                <button id="quizExitBtn" type="button" class="shrink-0 whitespace-nowrap min-h-[36px] rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
                   ✕ ${canAutoSaveKey(qz.quizKey) ? 'Save & Exit' : 'Exit'}
                 </button>
-                <div>
-                  <div class="text-xs font-bold text-white sm:text-sm">${escapeHtml(qz.title)}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white sm:text-sm leading-snug">${escapeHtml(qz.title)}</div>
                   <div class="text-[11px] text-slate-400">
                     ${answeredCount} of ${total} Answered
                   </div>
