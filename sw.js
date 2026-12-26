@@ -1,12 +1,28 @@
-const CACHE_NAME = 'mnu-pharmacy-v3';
+const CACHE_NAME = 'mnu-pharmacy-v9';
 const CDN_HOSTS = new Set([
-  'cdn.tailwindcss.com',
   'fonts.googleapis.com',
   'fonts.gstatic.com'
 ]);
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+const CORE_PRECACHE = [
+  './',
+  './index.html',
+  './styles.css?v=7',
+  './manifest.json',
+  './icon-192.png',
+  './assets/medical-microbiology.webp',
+  './assets/exam-schedule.webp',
+  './assets/final-exam.webp',
+  './assets/doctor-bank.webp',
+  './assets/my-mistakes.webp'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.allSettled(CORE_PRECACHE.map((url) => cache.add(url))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -21,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Cache-First + background refresh for Tailwind & Google Fonts (instant repeat/offline loads)
+  // Google Fonts: Stale-While-Revalidate
   if (CDN_HOSTS.has(url.hostname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
@@ -41,18 +57,39 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strictly Network-First for same-origin app files so GitHub updates show immediately
   if (url.origin !== self.location.origin) return;
 
+  // HTML Navigations: Network-first with offline cache fallback
+  const isNav = event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html');
+  if (isNav) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((hit) => hit || caches.match('./index.html') || caches.match('./')))
+    );
+    return;
+  }
+
+  // Static Assets & Question Banks: Stale-While-Revalidate
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
       })
-      .catch(() => caches.match(event.request))
+    )
   );
 });
