@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mnu-exam-platform-2nd-wave-2023.pages.dev/sitemap.xml
