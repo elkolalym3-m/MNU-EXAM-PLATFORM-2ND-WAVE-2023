@@ -1,34 +1,19 @@
-const CACHE_NAME = 'mnu-pharmacy-v116';
+const CACHE_NAME = 'mnu-pharmacy-v135';
 const PDF_CACHE = 'mnu-pdfs-v4';
 const CDN_HOSTS = new Set();
 
-// Slim, high-priority App Shell precache (~580 KB -> fast SW install & zero 4G congestion)
-// Heavy optional assets (512px icons, pdf-reader, PDF.js runtime, completed subjects) cache on first use inside CACHE_NAME.
+// Ultra-slim instant-boot App Shell precache (zero raster AI icon overhead!)
 const CORE_PRECACHE = [
   './',
   './index.html',
-  './manifest.json',
-  './styles.css?v=116',
-  './js/fx-engine.js?v=116',
-  './js/app.js?v=116',
-  './favicon-32.png?v=116',
-  './assets/mnu-logo.webp?v=116',
-  './assets/clinical-pharmacy-practice.webp?v=116',
-  './assets/exam-schedule.webp?v=116',
-  './assets/medical-microbiology.webp?v=116',
-  './assets/pharmacology-3.webp?v=116',
-  './assets/medicinal-chemistry-1.webp?v=116',
-  './assets/phytotherapy.webp?v=116',
-  './assets/food-analysis.webp?v=116',
-  './assets/advanced-drug-delivery.webp?v=116',
-  './assets/final-exam.webp?v=116',
-  './assets/doctor-bank.webp?v=116',
-  './assets/my-mistakes.webp?v=116',
+  './manifest.json?v=135',
+  './styles.css?v=135',
+  './js/fx-engine.js?v=135',
+  './js/app.js?v=135',
   './fonts/plus-jakarta-sans-latin.woff2',
   './fonts/cinzel-latin.woff2',
-  './fonts/cairo-arabic.woff2',
-  './fonts/cairo-latin.woff2',
-  './data/clinical-pharmacy-practice.js?v=116'
+  './favicon-32.png?v=135',
+  './assets/mnu-logo.webp?v=135'
 ];
 
 self.addEventListener('install', (event) => {
@@ -131,8 +116,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable versioned assets (?v=..., including /js/pdfjs/?v=...): Cache-First for instant 0ms load
-  if (url.searchParams.has('v')) {
+  // Immutable versioned assets (?v=..., including /js/pdfjs/?v=...) & self-hosted /fonts/: Cache-First for instant 0ms load
+  if (url.searchParams.has('v') || url.pathname.includes('/fonts/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
@@ -144,8 +129,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigation: Network-First with ultra-fast 450ms timeout fallback to cache
-  // Guarantees BOTH zero-flash updates on Wi-Fi/4G AND instant <450ms launch for installed PWAs even on slow campus data!
+  // HTML navigation: INSTANT Cache-First (0ms PWA open!) + silent background network refresh!
+  // Eliminates the blank/black screen wait on installed mobile PWAs; version.json handles seamless auto-updates.
   const isNav = event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html');
   if (isNav) {
     const forceFresh = url.searchParams.has('update') || url.searchParams.has('r');
@@ -164,20 +149,11 @@ self.addEventListener('fetch', (event) => {
         }
 
         return cache.match('./index.html').then((cached) => {
-          if (!cached) {
-            return netPromise.catch(() => cache.match('./'));
+          if (cached) {
+            event.waitUntil(netPromise.catch(() => null));
+            return cached;
           }
-          // Race network against a brisk 450ms cap; if offline, rejects in <2ms -> instant cached shell & animated logo!
-          let timerId;
-          const timeoutPromise = new Promise((resolve) => {
-            timerId = setTimeout(() => resolve(cached), 450);
-          });
-          event.waitUntil(netPromise.catch(() => null));
-          return Promise.race([
-            netPromise.then((res) => { clearTimeout(timerId); return res && res.status === 200 ? res : cached; })
-              .catch(() => { clearTimeout(timerId); return cached; }),
-            timeoutPromise
-          ]);
+          return netPromise.catch(() => cache.match('./'));
         });
       })
     );

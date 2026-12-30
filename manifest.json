@@ -42,6 +42,12 @@
   ],
   "shortcuts": [
     {
+      "name": "Pharmacology 3",
+      "short_name": "Pharma 3",
+      "url": "/#subject/pharmacology-3",
+      "icons": [{ "src": "/icon-round-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "Clinical Pharmacy",
       "short_name": "Clinical",
       "url": "/#subject/clinical-pharmacy-practice",

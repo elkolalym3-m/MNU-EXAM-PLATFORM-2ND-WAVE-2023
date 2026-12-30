@@ -1,1 +1,739 @@
-(()=>{"use strict";const t="mnu_sound_pref_v2",e="mnu_manual_lec_done_v1",n=()=>!(!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches),a=()=>document.documentElement.classList.contains("perf-lite");let o=null,i=!1;try{i="on"===localStorage.getItem(t)}catch(t){}function r(){if(!i)return null;try{if(!o){if(navigator.audioSession)try{navigator.audioSession.type="ambient"}catch(t){}const t=window.AudioContext||window.webkitAudioContext;if(!t)return null;o=new t}return"suspended"===o.state&&o.resume().catch(()=>{}),o}catch(t){return null}}function s(t,e,n,a,o,i,r,s){const c=t.currentTime+.01+i,l=t.createOscillator(),u=t.createGain();l.type=n,l.frequency.setValueAtTime(a,c),o!==a&&l.frequency.exponentialRampToValueAtTime(Math.max(20,o),c+r),u.gain.setValueAtTime(1e-4,c),u.gain.exponentialRampToValueAtTime(s,c+.012),u.gain.exponentialRampToValueAtTime(1e-4,c+r),l.connect(u).connect(e),l.start(c),l.stop(c+r+.02)}function c(t=!0){if(!i)return;const e=r();if(e)try{const n=e.createGain();n.gain.value=.16,n.connect(e.destination),t?s(e,n,"sine",660,990,0,.1,.38):s(e,n,"sine",520,340,0,.12,.35)}catch(t){}}const l=["#f5d782","#d4af37","#34d399","#10b981","#fbbf24","#fde68a"];let u=null,d=null,h=[],f=0,m=0;function p(t,e=24){if(!n()&&!a())try{u||(u=document.createElement("canvas"),u.className="mnu-confetti-canvas",u.setAttribute("aria-hidden","true"),document.body.appendChild(u),d=u.getContext("2d"));const n=Math.min(window.devicePixelRatio||1,2),a=window.innerWidth,o=window.innerHeight;u.width===Math.round(a*n)&&u.height===Math.round(o*n)||(u.width=Math.round(a*n),u.height=Math.round(o*n),d.setTransform(n,0,0,n,0,0));let i=a/2,r=.35*o;if(t&&"function"==typeof t.getBoundingClientRect){const e=t.getBoundingClientRect();e.width>0&&e.height>0&&(i=e.left+e.width/2,r=e.top+e.height/2)}for(let t=0;t<e;t++){const e=-Math.PI/2+2.1*(Math.random()-.5),n=180+340*Math.random();h.push({x:i+24*(Math.random()-.5),y:r+12*(Math.random()-.5),vx:Math.cos(e)*n,vy:Math.sin(e)*n-60,rot:Math.random()*Math.PI*2,vrot:11*(Math.random()-.5),size:5+5*Math.random(),kind:t%3,color:l[t%l.length],life:0,maxLife:.95+.55*Math.random()})}if(!f){m=performance.now();const t=e=>{const n=Math.min(.05,(e-m)/1e3);m=e,d.clearRect(0,0,window.innerWidth,window.innerHeight);const a=[];for(const t of h){if(t.life+=n,t.life>=t.maxLife)continue;t.vy+=680*n,t.vx*=Math.pow(.45,n),t.x+=t.vx*n,t.y+=t.vy*n,t.rot+=t.vrot*n;const e=Math.max(0,1-Math.pow(t.life/t.maxLife,1.8));if(d.save(),d.globalAlpha=e,d.translate(t.x,t.y),d.rotate(t.rot),d.fillStyle=t.color,0===t.kind){const e=1.5*t.size,n=.65*t.size;d.beginPath(),d.roundRect?d.roundRect(-e/2,-n/2,e,n,n/2):d.rect(-e/2,-n/2,e,n),d.fill()}else if(1===t.kind){const e=.7*t.size;d.beginPath(),d.moveTo(0,-e),d.lineTo(e,0),d.lineTo(0,e),d.lineTo(-e,0),d.closePath(),d.fill()}else d.beginPath(),d.arc(0,0,.42*t.size,0,2*Math.PI),d.fill();d.restore(),a.push(t)}h=a,h.length>0?f=requestAnimationFrame(t):(f=0,d.clearRect(0,0,window.innerWidth,window.innerHeight))};f=requestAnimationFrame(t)}}catch(t){}}let g=null,y=null,v="";function w(){try{const t=localStorage.getItem(e),n=t?JSON.parse(t):{};return n&&"object"==typeof n&&!Array.isArray(n)?n:{}}catch(t){return{}}}function M(t){const n=w(),a=!n[t];a?n[t]=Date.now():delete n[t];try{localStorage.setItem(e,JSON.stringify(n))}catch(t){}return a}const x=new Uint32Array(256);for(let t=0;t<256;t++){let e=t;for(let t=0;t<8;t++)e=1&e?3988292384^e>>>1:e>>>1;x[t]=e>>>0}function b(t){let e=4294967295;for(let n=0;n<t.length;n++)e=x[255&(e^t[n])]^e>>>8;return(4294967295^e)>>>0}let L=!1;function S(){const t=document.getElementById("navLogoBtn");if(!t||t.dataset.logoPhysicsBound)return;t.dataset.logoPhysicsBound="1";const e=t.querySelector(".royal-crest-sm"),o=Array.from(t.querySelectorAll(".mnu-logo-ch")).map(t=>({el:t,k:0,v:0}));if(!e&&!o.length)return;const i=(t,e,n,a)=>{t.v+=(n*(e-t.x)-2*Math.sqrt(n)*t.v)*a,t.x+=t.v*a},r=(t,e,n)=>Math.max(e,Math.min(n,t)),s={x:0,v:0},c={x:0,v:0},l={x:0,v:0},u={x:0,v:0};let d=0,h=0,f=null,m=null,p=null,g=0,y=!1;const v=w=>{const M=Math.min(w-g,32)/1e3;g=w;const x=n()||a();let b=!!m;const L=t.getBoundingClientRect(),S=e?e.getBoundingClientRect():L,U=S.left+.5*S.width,A=S.top+.5*S.height,P=f?r((f.x-U)/Math.max(48,.55*L.width),-1,1):0,T=f?r((f.y-A)/Math.max(28,.8*L.height),-1,1):0;if(i(s,d+h+(p?0:16*P),p?165:28,M),i(c,4.5*P,55,M),i(l,3.2*T,55,M),i(u,f||m?1:0,50,M),e&&!x){e.style.transform=`translate3d(${c.x.toFixed(2)}px, ${l.x.toFixed(2)}px, 0) rotate(${s.x.toFixed(2)}deg)`;const n=f?r((f.x-S.left)/Math.max(1,S.width)*100,0,100):50,a=f?r((f.y-S.top)/Math.max(1,S.height)*100,0,100):50;t.style.setProperty("--lx",`${n.toFixed(1)}%`),t.style.setProperty("--ly",`${a.toFixed(1)}%`)}t.style.setProperty("--logo-e",r(u.x,0,1).toFixed(3));for(let t=0;t<o.length;t++){const e=o[t],n=e.el.getBoundingClientRect(),a=n.left+.5*n.width,s=n.top+.5*n.height;let c=f?Math.exp(-(((f.x-a)/36)**2)-((f.y-s)/48)**2):0;if(m){const e=(w-m.t)/520-.14*t;e>0&&e<1&&(c=Math.max(c,Math.sin(e*Math.PI)**2))}const l={x:e.k,v:e.v};i(l,c,145,M),e.k=l.x,e.v=l.v,(Math.abs(c-e.k)>.002||Math.abs(e.v)>.01)&&(b=!0),e.el.style.setProperty("--k",r(e.k,0,1).toFixed(3))}m&&w-m.t>900&&(m=null),(Math.abs(s.v)+Math.abs(c.v)+Math.abs(l.v)>.04||Math.abs((f||m?1:0)-u.x)>.004||p)&&(b=!0),y=b,b&&requestAnimationFrame(v)},w=()=>{y||(y=!0,g=performance.now(),requestAnimationFrame(v))};t.addEventListener("pointermove",e=>{if(f={x:e.clientX,y:e.clientY},p){const n=e.clientX-p.from;Math.abs(n)>8&&(p.far=!0),p.far&&(h=n/Math.max(90,t.clientWidth)*360)}w()},{passive:!0}),t.addEventListener("pointerdown",t=>{t.button||(f={x:t.clientX,y:t.clientY},p={from:t.clientX,far:!1},w())},{passive:!0});let M=!1;t.addEventListener("click",t=>{M&&(t.preventDefault(),t.stopImmediatePropagation(),M=!1)},!0),t.addEventListener("pointerup",t=>{p&&(p.far?(d=360*Math.round((d+h)/360),M=!0,setTimeout(()=>{M=!1},120)):(d+=360,m={t:performance.now()}),h=0,p=null,t&&"mouse"!==t.pointerType&&(f=null),w())},{passive:!0}),t.addEventListener("pointercancel",()=>{h=0,p=null,f=null,w()},{passive:!0}),t.addEventListener("pointerleave",()=>{p||(f=null,w())},{passive:!0})}document.addEventListener("DOMContentLoaded",()=>{S()}),window.MNU_FX={playAnswerSound:function(t){if(!i)return;const e=r();if(e)try{const n=e.createGain();n.gain.value=t?.18:.15,n.connect(e.destination),t?(s(e,n,"sine",523.25,659.25,0,.09,.45),s(e,n,"sine",1046.5,1046.5,.05,.22,.2)):(s(e,n,"sine",246.9,210,0,.16,.42),s(e,n,"sine",185,164.8,.1,.24,.4))}catch(t){}},playFinishSound:function(t){if(!i)return;const e=r();if(e)try{const n=e.createGain();n.gain.value=.2,n.connect(e.destination),t>=75?(!function(t,e,n,a,o,i){const r=t.currentTime+.01+n,s=Math.max(1,Math.ceil(t.sampleRate*a)),c=t.createBuffer(1,s,t.sampleRate),l=c.getChannelData(0);for(let t=0;t<s;t++)l[t]=(2*Math.random()-1)*Math.pow(1-t/s,3);const u=t.createBufferSource(),d=t.createBiquadFilter(),h=t.createGain();u.buffer=c,d.type="bandpass",d.frequency.value=o,d.Q.value=.85,h.gain.value=i,u.connect(d).connect(h).connect(e),u.start(r)}(e,n,0,.16,2800,.35),[[.02,523.25],[.1,659.25],[.18,783.99],[.27,1046.5]].forEach(([t,a])=>{s(e,n,"triangle",a,a,t,.36,.26)})):(s(e,n,"sine",440,440,0,.18,.22),s(e,n,"sine",523.25,523.25,.11,.24,.22))}catch(t){}},playTickSound:c,isSoundEnabled:function(){return i},toggleSound:function(){i=!i;try{localStorage.setItem(t,i?"on":"off")}catch(t){}return i&&c(!0),i},celebrate:p,attachOpticalGlassLens:function(){if(a()||n())return;const t=navigator.userAgentData;if(!t||t.mobile||!t.brands||!t.brands.some(t=>"Chromium"===t.brand))return;if(window.matchMedia&&window.matchMedia("(prefers-reduced-transparency: reduce)").matches)return;let e=document.getElementById("mnuOpticalLensSvg");e||(document.body.insertAdjacentHTML("beforeend",'<svg id="mnuOpticalLensSvg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">\n          <filter id="mnuLens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">\n            <feImage x="0" y="0" preserveAspectRatio="none" result="map"/>\n            <feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G"/>\n          </filter>\n        </svg>'),e=document.getElementById("mnuOpticalLensSvg"));const o=e.querySelector("feImage"),i=document.querySelector("#appRoot .sheen-card.surface-gold");if(!o||!i)return;g&&g.disconnect(),y=i,v="";const r=()=>{if(!y||!y.isConnected)return;const t=y.getBoundingClientRect(),e=Math.round(t.width),n=Math.round(t.height);if(e<120||n<80)return;const a=`${e}x${n}`;if(a===v)return;v=a;const i=Math.max(64,Math.round(e/2)),r=Math.max(40,Math.round(n/2)),s=Math.min(16,r/3),c=document.createElement("canvas");c.width=i,c.height=r;const l=c.getContext("2d"),u=l.createImageData(i,r),d=u.data;for(let t=0,e=0;t<r;t++){const n=t+.5-r/2,a=Math.abs(n)-r/2+14,o=a>0?a:0,c=n>=0?1:-1;for(let t=0;t<i;t++,e+=4){const n=t+.5-i/2,r=Math.abs(n)-i/2+14,l=r>0?r:0,u=Math.hypot(l,o),h=14-u-Math.min(Math.max(r,a),0);if(h>=s){d[e]=128,d[e+1]=128,d[e+2]=128,d[e+3]=255;continue}let f=0,m=0;u>0?(f=l/u*(n>=0?1:-1),m=o/u*c):r>a?f=n>=0?1:-1:m=c;const p=Math.max(0,1-Math.max(0,h)/s),g=-p*p*p;d[e]=128+f*g*127|0,d[e+1]=128+m*g*127|0,d[e+2]=128,d[e+3]=255}}l.putImageData(u,0,0),o.setAttribute("href",c.toDataURL()),o.setAttribute("width",String(e)),o.setAttribute("height",String(n)),y.classList.add("optical-lens-active")};"ResizeObserver"in window&&(g=new ResizeObserver(r),g.observe(i)),r()},initInteractiveLogo:S,isLectureManuallyDone:function(t){return!!w()[t]},toggleLectureManualDone:M,clearFxProgress:function(){try{localStorage.removeItem(e)}catch(t){}},exportFxProgress:function(){return{manualDone:w()}},importFxProgress:function(t,n=!0){if(t&&"object"==typeof t&&t.manualDone&&"object"==typeof t.manualDone){const a=n?{...w(),...t.manualDone}:t.manualDone;try{localStorage.setItem(e,JSON.stringify(a))}catch(t){}}},attachLectureHoldHandlers:function(t){document.querySelectorAll(".exam-medallion[data-hold-lec]").forEach(e=>{if(e.dataset.holdBound)return;e.dataset.holdBound="1";let n=null,a=!1;const o=()=>{n&&(clearTimeout(n),n=null),a&&(e.classList.remove("is-holding"),a=!1)};e.addEventListener("pointerdown",o=>{o.button&&0!==o.button||(a=!0,e.classList.add("is-holding"),n=setTimeout(()=>{n=null,e.classList.remove("is-holding"),a=!1;const o=e.getAttribute("data-hold-lec"),i=M(o);if(navigator.vibrate)try{navigator.vibrate(i?[14,30,18]:12)}catch(t){}c(i),i&&p(e,16),"function"==typeof t&&t(o,i)},480))}),["pointerup","pointercancel","pointerleave"].forEach(t=>{e.addEventListener(t,o,{passive:!0})})})},attachQuizSwipe:function(t,e){const n=document.querySelector(".quiz-prose .gold-rim.surface-obsidian");if(!n||n.dataset.swipeBound)return;n.dataset.swipeBound="1";let a=0,o=0,i=0,r=!1,s=null;n.addEventListener("touchstart",t=>{if(!t.touches||1!==t.touches.length)return;if(document.querySelector("dialog[open]")||window.__mnuIsPdfOpen&&window.__mnuIsPdfOpen())return;if(t.target.closest("button,a,input"))return;const e=t.touches[0].clientX;e<=36||e>=window.innerWidth-36||(a=e,o=t.touches[0].clientY,i=0,r=!0,s=null,n.style.transition="none")},{passive:!0}),n.addEventListener("touchmove",t=>{if(!r||!t.touches||1!==t.touches.length)return;const e=t.touches[0].clientX-a,c=t.touches[0].clientY-o;if(null===s&&(Math.abs(e)>12||Math.abs(c)>12)&&(s=Math.abs(e)>1.25*Math.abs(c)?"x":"y"),"x"!==s)return;i=e;const l=Math.max(-4,Math.min(4,i/300*4));n.style.transform=`translate3d(${Math.round(.45*i)}px, 0, 0) rotate(${l.toFixed(2)}deg)`},{passive:!0});const c=()=>{r&&(r=!1,n.style.transition="transform 200ms cubic-bezier(0.16, 1, 0.3, 1)",n.style.transform="","x"===s&&Math.abs(i)>72&&(i<0&&"function"==typeof t?t():i>0&&"function"==typeof e&&e()),i=0,s=null)};n.addEventListener("touchend",c,{passive:!0}),n.addEventListener("touchcancel",c,{passive:!0})},downloadAllPdfsZip:async function(t,e,n,a){if(L||!e||!e.length)return;L=!0;const o=n?n.innerHTML:"";n&&(n.disabled=!0,n.classList.add("is-zipping"));try{const o=[];let i=0;for(const t of e){if(n){const t=Math.round(i/e.length*100);n.style.setProperty("--zip-pct",`${t}%`),n.innerHTML=`<span class="tabular-nums">Packing ${i+1}/${e.length}…</span>`}const a=await fetch(t.url);if(!a.ok)throw new Error(`HTTP ${a.status}`);const r=new Uint8Array(await a.arrayBuffer());o.push({name:t.filename,bytes:r}),i+=1}n&&(n.style.setProperty("--zip-pct","100%"),n.innerHTML="<span>Saving ZIP…</span>");const r=function(t){const e=new TextEncoder,n=[],a=[];let o=0;for(const i of t){const t=e.encode(i.name),r=i.bytes,s=b(r),c=r.length,l=new Uint8Array(30+t.length),u=new DataView(l.buffer);u.setUint32(0,67324752,!0),u.setUint16(4,20,!0),u.setUint16(6,2048,!0),u.setUint16(8,0,!0),u.setUint32(14,s,!0),u.setUint32(18,c,!0),u.setUint32(22,c,!0),u.setUint16(26,t.length,!0),l.set(t,30),n.push(l,r);const d=new Uint8Array(46+t.length),h=new DataView(d.buffer);h.setUint32(0,33639248,!0),h.setUint16(4,20,!0),h.setUint16(6,20,!0),h.setUint16(8,2048,!0),h.setUint16(10,0,!0),h.setUint32(16,s,!0),h.setUint32(20,c,!0),h.setUint32(24,c,!0),h.setUint16(28,t.length,!0),h.setUint32(42,o,!0),d.set(t,46),a.push(d),o+=l.length+r.length}const i=a.reduce((t,e)=>t+e.length,0),r=new Uint8Array(22),s=new DataView(r.buffer);return s.setUint32(0,101010256,!0),s.setUint16(8,t.length,!0),s.setUint16(10,t.length,!0),s.setUint32(12,i,!0),s.setUint32(16,o,!0),new Blob([...n,...a,r],{type:"application/zip"})}(o),s=URL.createObjectURL(r),l=document.createElement("a");l.href=s,l.download=`${t.replace(/[^a-z0-9]+/gi,"-")}-All-Lectures.zip`,document.body.appendChild(l),l.click(),setTimeout(()=>{l.remove(),URL.revokeObjectURL(s)},2e3),c(!0),n&&p(n,22),"function"==typeof a&&a(`Downloaded ${o.length} lecture PDFs as ZIP!`)}catch(t){"function"==typeof a&&a("Could not bundle all PDFs. Check your connection and try again.")}finally{L=!1,n&&(n.disabled=!1,n.classList.remove("is-zipping"),n.style.removeProperty("--zip-pct"),n.innerHTML=o)}}}})();
+/* ============================================================================
+   MNU || 2nd Wave 2023 || Native Interaction Physics, Optical Glass & ZIP Engine
+   Zero external dependencies · Academic Calm (0 audio/confetti) · 0% Idle CPU
+   ============================================================================ */
+(() => {
+  "use strict";
+
+  const MANUAL_DONE_KEY = "mnu_manual_lec_done_v1";
+
+  const isReducedMotion = () =>
+    !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const isPerfLite = () => document.documentElement.classList.contains("perf-lite");
+
+  /* ==========================================================================
+     1. Academic Calm No-Op Hooks (Preserves API cleanly with zero sounds/confetti)
+     ========================================================================== */
+  const playAnswerSound = () => {};
+  const playFinishSound = () => {};
+  const playTickSound = () => {};
+  const isSoundEnabled = () => false;
+  const toggleSound = () => false;
+  const celebrate = () => {};
+
+  /* ==========================================================================
+     3. Optical Glass Lens Stub (Disabled SVG feDisplacementMap to keep locked 120fps)
+     ========================================================================== */
+  function attachOpticalGlassLens() {}
+
+  /* ==========================================================================
+     4. Press-and-Hold Manual Lecture Completion
+     ========================================================================== */
+  function loadManualDone() {
+    try {
+      const raw = localStorage.getItem(MANUAL_DONE_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function isLectureManuallyDone(lecId) {
+    return !!loadManualDone()[lecId];
+  }
+
+  function toggleLectureManualDone(lecId) {
+    const map = loadManualDone();
+    const next = !map[lecId];
+    if (next) map[lecId] = Date.now();
+    else delete map[lecId];
+    try { localStorage.setItem(MANUAL_DONE_KEY, JSON.stringify(map)); } catch (e) {}
+    return next;
+  }
+
+  function attachLectureHoldHandlers(onToggled) {
+    document.querySelectorAll(".exam-medallion[data-hold-lec]").forEach((el) => {
+      if (el.dataset.holdBound) return;
+      el.dataset.holdBound = "1";
+      let timer = null;
+      let started = false;
+      let startedAt = 0;
+
+      const completeHold = () => {
+        timer = null;
+        el.classList.remove("is-holding", "is-hold-cancel");
+        started = false;
+        const lecId = el.getAttribute("data-hold-lec");
+        const isNowDone = toggleLectureManualDone(lecId);
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
+        if (typeof onToggled === "function") onToggled(lecId, isNowDone);
+      };
+
+      const cancel = () => {
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (started) {
+          const elapsed = performance.now() - startedAt;
+          el.classList.remove("is-holding");
+          started = false;
+          // Early release liquid recoil + subtle nudge (0% idle CPU, skipped in perf-lite / reduced-motion)
+          if (elapsed > 70 && !isPerfLite() && !isReducedMotion()) {
+            el.classList.remove("is-hold-cancel");
+            requestAnimationFrame(() => {
+              if (!el.isConnected) return;
+              el.classList.add("is-hold-cancel");
+              setTimeout(() => el.classList.remove("is-hold-cancel"), 420);
+            });
+          }
+        }
+      };
+
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button && e.button !== 0) return;
+        started = true;
+        startedAt = performance.now();
+        el.classList.remove("is-hold-cancel");
+        el.classList.add("is-holding");
+        timer = setTimeout(completeHold, 480);
+      });
+
+      ["pointerup", "pointercancel", "pointerleave"].forEach((evt) => {
+        el.addEventListener(evt, cancel, { passive: true });
+      });
+
+      // Full Keyboard Accessibility: Enter or Space toggles lecture completion with smooth tactile feedback
+      el.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        if (e.repeat || started) return;
+        started = true;
+        startedAt = performance.now();
+        el.classList.remove("is-hold-cancel");
+        el.classList.add("is-holding");
+        timer = setTimeout(completeHold, isPerfLite() || isReducedMotion() ? 40 : 340);
+      });
+      el.addEventListener("keyup", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          if (started) {
+            if (timer) { clearTimeout(timer); timer = null; }
+            completeHold();
+          }
+        }
+      });
+    });
+  }
+
+  /* ==========================================================================
+     7. Tinder-Style Swipe + Under-Card Peeking on Quiz Card (0% Idle CPU)
+     ========================================================================== */
+  function attachQuizSwipe(onNext, onPrev, peekMeta = null) {
+    const card = document.querySelector(".quiz-prose .quiz-active-card");
+    if (!card || card.dataset.swipeBound) return;
+    card.dataset.swipeBound = "1";
+
+    const peekCard = document.querySelector(".quiz-prose .quiz-peek-card");
+    const peekBadge = peekCard && peekCard.querySelector("[data-peek-badge]");
+    const peekTopic = peekCard && peekCard.querySelector("[data-peek-topic]");
+    const peekStem = peekCard && peekCard.querySelector("[data-peek-stem]");
+
+    let sx = 0, sy = 0, dx = 0, active = false, locked = null, lastPeekDir = "";
+
+    const setPeekContent = (dir) => {
+      if (!peekCard || !peekMeta || dir === lastPeekDir) return;
+      lastPeekDir = dir;
+      const info = dir === "next" ? peekMeta.next : peekMeta.prev;
+      if (!info) {
+        peekCard.style.opacity = "0";
+        peekCard.style.visibility = "hidden";
+        return;
+      }
+      peekCard.style.visibility = "visible";
+      if (peekBadge) peekBadge.textContent = info.badge;
+      if (peekTopic) peekTopic.textContent = info.topic;
+      if (peekStem) peekStem.textContent = info.stem;
+    };
+
+    const resetPeek = (animate) => {
+      if (!peekCard) return;
+      peekCard.style.transition = animate ? "transform 260ms cubic-bezier(0.2, 1.24, 0.3, 1), opacity 220ms ease" : "none";
+      peekCard.style.transform = "translate3d(0, 10px, 0) scale(0.94)";
+      peekCard.style.opacity = "0";
+      if (animate) {
+        setTimeout(() => {
+          if (!active && peekCard) peekCard.style.visibility = "hidden";
+        }, 240);
+      } else {
+        peekCard.style.visibility = "hidden";
+      }
+      lastPeekDir = "";
+    };
+
+    card.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (document.querySelector("dialog[open]") || (window.__mnuIsPdfOpen && window.__mnuIsPdfOpen())) return;
+      if (e.target.closest("button,a,input")) return;
+      const x = e.touches[0].clientX;
+      if (x <= 36 || x >= window.innerWidth - 36) return;
+      sx = x;
+      sy = e.touches[0].clientY;
+      dx = 0;
+      active = true;
+      locked = null;
+      lastPeekDir = "";
+      card.style.transition = "none";
+      if (peekCard) peekCard.style.transition = "none";
+    }, { passive: true });
+
+    card.addEventListener("touchmove", (e) => {
+      if (!active || !e.touches || e.touches.length !== 1) return;
+      const mx = e.touches[0].clientX - sx;
+      const my = e.touches[0].clientY - sy;
+      if (locked === null) {
+        if (Math.abs(mx) > 12 || Math.abs(my) > 12) {
+          locked = Math.abs(mx) > Math.abs(my) * 1.25 ? "x" : "y";
+        }
+      }
+      if (locked !== "x") return;
+      dx = mx;
+      const calm = isPerfLite() || isReducedMotion();
+      const tilt = Math.max(-4, Math.min(4, (dx / 300) * 4));
+      card.style.transform = `translate3d(${Math.round(dx * 0.45)}px, 0, 0) rotate(${tilt.toFixed(2)}deg)`;
+
+      // Live Under-Card Peeking linked millimeter-for-millimeter to drag distance
+      if (!calm && peekCard && peekMeta) {
+        const dir = dx < 0 ? "next" : "prev";
+        setPeekContent(dir);
+        const info = dir === "next" ? peekMeta.next : peekMeta.prev;
+        if (info) {
+          const p = Math.min(1, Math.abs(dx) / 140);
+          const sc = 0.94 + 0.06 * p;
+          const op = 0.4 + 0.6 * p;
+          const ty = (1 - p) * 10;
+          peekCard.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+          peekCard.style.opacity = op.toFixed(3);
+        }
+      }
+    }, { passive: true });
+
+    const finish = () => {
+      if (!active) return;
+      active = false;
+      const shouldCommit = locked === "x" && Math.abs(dx) > 72;
+      const goNext = dx < 0;
+      card.style.transition = "transform 260ms cubic-bezier(0.2, 1.24, 0.3, 1)";
+      card.style.transform = "";
+      if (shouldCommit) {
+        if (goNext && typeof onNext === "function") { onNext(); dx = 0; locked = null; return; }
+        if (!goNext && typeof onPrev === "function") { onPrev(); dx = 0; locked = null; return; }
+      }
+      resetPeek(true);
+      dx = 0;
+      locked = null;
+    };
+
+    card.addEventListener("touchend", finish, { passive: true });
+    card.addEventListener("touchcancel", finish, { passive: true });
+  }
+
+  /* ==========================================================================
+     8. Zero-Dependency Pure-JS ZIP Builder (CRC32 + STORE Mode for PDFs)
+     ========================================================================== */
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[n] = c >>> 0;
+  }
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildStoreZip(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const nameBytes = enc.encode(file.name);
+      const data = file.bytes;
+      const crc = crc32(data);
+      const size = data.length;
+
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8
+      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      local.set(nameBytes, 30);
+
+      parts.push(local, data);
+
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+
+      offset += local.length + data.length;
+    }
+
+    const centralSize = central.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+
+    return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+  }
+
+  let zipDownloading = false;
+  async function downloadAllPdfsZip(subjectName, pdfItems, btnEl, showToast) {
+    if (zipDownloading || !pdfItems || !pdfItems.length) return;
+    zipDownloading = true;
+    const origHtml = btnEl ? btnEl.innerHTML : "";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.classList.add("is-zipping");
+    }
+
+    try {
+      const files = [];
+      let done = 0;
+      for (const item of pdfItems) {
+        if (btnEl) {
+          const pct = Math.round((done / pdfItems.length) * 100);
+          btnEl.style.setProperty("--zip-pct", `${pct}%`);
+          btnEl.innerHTML = `<span class="tabular-nums">Packing ${done + 1}/${pdfItems.length}…</span>`;
+        }
+        const res = await fetch(item.url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = new Uint8Array(await res.arrayBuffer());
+        files.push({ name: item.filename, bytes: buf });
+        done += 1;
+      }
+
+      if (btnEl) {
+        btnEl.style.setProperty("--zip-pct", "100%");
+        btnEl.innerHTML = `<span>Saving ZIP…</span>`;
+      }
+
+      const blob = buildStoreZip(files);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${subjectName.replace(/[^a-z0-9]+/gi, "-")}-All-Lectures.zip`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 2000);
+
+      playTickSound(true);
+      if (btnEl) celebrate(btnEl, 22);
+      if (typeof showToast === "function") showToast(`Downloaded ${files.length} lecture PDFs as ZIP!`);
+    } catch (err) {
+      if (typeof showToast === "function") showToast("Could not bundle all PDFs. Check your connection and try again.");
+    } finally {
+      zipDownloading = false;
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.classList.remove("is-zipping");
+        btnEl.style.removeProperty("--zip-pct");
+        btnEl.innerHTML = origHtml;
+      }
+    }
+  }
+
+  /* ==========================================================================
+     9. Interactive Royal Crest & Magnetic M-N-U Logo (Spring Physics, 0% Idle CPU)
+     ========================================================================== */
+  function initInteractiveLogo() {
+    const btn = document.getElementById("navLogoBtn");
+    if (!btn || btn.dataset.logoPhysicsBound) return;
+    btn.dataset.logoPhysicsBound = "1";
+
+    const crest = btn.querySelector(".royal-crest-sm");
+    const chars = Array.from(btn.querySelectorAll(".mnu-logo-ch")).map((el) => ({ el, k: 0, v: 0 }));
+    if (!crest && !chars.length) return;
+
+    const ease = (s, to, stiff, dt) => {
+      s.v += (stiff * (to - s.x) - 2 * Math.sqrt(stiff) * s.v) * dt;
+      s.x += s.v * dt;
+    };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    const turn = { x: 0, v: 0 };
+    const sx = { x: 0, v: 0 };
+    const sy = { x: 0, v: 0 };
+    const lit = { x: 0, v: 0 };
+    let rest = 0;
+    let spin = 0;
+    let at = null;
+    let wave = null;
+    let drag = null;
+    let last = 0;
+    let running = false;
+
+    let cachedBRect = null;
+    let cachedCRect = null;
+    let cachedCharCenters = null;
+    const refreshLogoRects = () => {
+      cachedBRect = btn.getBoundingClientRect();
+      cachedCRect = crest ? crest.getBoundingClientRect() : cachedBRect;
+      cachedCharCenters = chars.map((ch) => {
+        const r = ch.el.getBoundingClientRect();
+        return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+      });
+    };
+
+    const frame = (now) => {
+      const dt = Math.min(now - last, 32) / 1000;
+      last = now;
+      const calm = isReducedMotion() || isPerfLite();
+      let moving = !!wave;
+
+      if (!cachedBRect) refreshLogoRects();
+      const bRect = cachedBRect;
+      const cRect = cachedCRect || bRect;
+      const cx = cRect.left + cRect.width * 0.5;
+      const cy = cRect.top + cRect.height * 0.5;
+
+      const lx = at ? clamp((at.x - cx) / Math.max(48, bRect.width * 0.55), -1, 1) : 0;
+      const ly = at ? clamp((at.y - cy) / Math.max(28, bRect.height * 0.8), -1, 1) : 0;
+
+      ease(turn, rest + spin + (drag ? 0 : lx * 16), drag ? 165 : 28, dt);
+      ease(sx, lx * 4.5, 55, dt);
+      ease(sy, ly * 3.2, 55, dt);
+      ease(lit, at || wave ? 1 : 0, 50, dt);
+
+      if (crest && !calm) {
+        crest.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0) rotate(${turn.x.toFixed(2)}deg)`;
+        const gx = at ? clamp(((at.x - cRect.left) / Math.max(1, cRect.width)) * 100, 0, 100) : 50;
+        const gy = at ? clamp(((at.y - cRect.top) / Math.max(1, cRect.height)) * 100, 0, 100) : 50;
+        btn.style.setProperty("--lx", `${gx.toFixed(1)}%`);
+        btn.style.setProperty("--ly", `${gy.toFixed(1)}%`);
+      }
+      btn.style.setProperty("--logo-e", clamp(lit.x, 0, 1).toFixed(3));
+
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const center = cachedCharCenters && cachedCharCenters[i];
+        const chx = center ? center.x : cx;
+        const chy = center ? center.y : cy;
+        let targetK = at ? Math.exp(-(((at.x - chx) / 36) ** 2) - ((at.y - chy) / 48) ** 2) : 0;
+        if (wave) {
+          const p = (now - wave.t) / 520 - i * 0.14;
+          if (p > 0 && p < 1) targetK = Math.max(targetK, Math.sin(p * Math.PI) ** 2);
+        }
+        const st = { x: ch.k, v: ch.v };
+        ease(st, targetK, 145, dt);
+        ch.k = st.x;
+        ch.v = st.v;
+        if (Math.abs(targetK - ch.k) > 0.002 || Math.abs(ch.v) > 0.01) moving = true;
+        ch.el.style.setProperty("--k", clamp(ch.k, 0, 1).toFixed(3));
+      }
+
+      if (wave && now - wave.t > 900) wave = null;
+      if (
+        Math.abs(turn.v) + Math.abs(sx.v) + Math.abs(sy.v) > 0.04 ||
+        Math.abs((at || wave ? 1 : 0) - lit.x) > 0.004 ||
+        drag
+      ) {
+        moving = true;
+      }
+
+      running = moving;
+      if (moving) requestAnimationFrame(frame);
+    };
+
+    const wake = () => {
+      if (!running) {
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+      }
+    };
+
+    btn.addEventListener("pointerenter", refreshLogoRects, { passive: true });
+    btn.addEventListener("pointermove", (e) => {
+      at = { x: e.clientX, y: e.clientY };
+      if (drag) {
+        const d = e.clientX - drag.from;
+        if (Math.abs(d) > 8) drag.far = true;
+        if (drag.far) spin = (d / Math.max(90, btn.clientWidth)) * 360;
+      }
+      wake();
+    }, { passive: true });
+
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      refreshLogoRects();
+      at = { x: e.clientX, y: e.clientY };
+      drag = { from: e.clientX, far: false };
+      wake();
+    }, { passive: true });
+
+    let suppressNextClick = false;
+    const endInteract = (e) => {
+      if (!drag) return;
+      if (drag.far) {
+        rest = Math.round((rest + spin) / 360) * 360;
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 120);
+      } else {
+        rest += 360;
+        wave = { t: performance.now() };
+      }
+      spin = 0;
+      drag = null;
+      if (e && e.pointerType !== "mouse") at = null;
+      wake();
+    };
+
+    btn.addEventListener("click", (e) => {
+      if (suppressNextClick) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        suppressNextClick = false;
+      }
+    }, true);
+
+    btn.addEventListener("pointerup", endInteract, { passive: true });
+    btn.addEventListener("pointercancel", () => { spin = 0; drag = null; at = null; wake(); }, { passive: true });
+    btn.addEventListener("pointerleave", () => { if (!drag) { at = null; wake(); } }, { passive: true });
+  }
+
+  function clearFxProgress() {
+    try {
+      localStorage.removeItem(MANUAL_DONE_KEY);
+    } catch (e) {}
+  }
+
+  function exportFxProgress() {
+    return {
+      manualDone: loadManualDone()
+    };
+  }
+
+  function importFxProgress(payload, merge = true) {
+    if (!payload || typeof payload !== "object") return;
+    if (payload.manualDone && typeof payload.manualDone === "object") {
+      const next = merge ? { ...loadManualDone(), ...payload.manualDone } : payload.manualDone;
+      try { localStorage.setItem(MANUAL_DONE_KEY, JSON.stringify(next)); } catch (e) {}
+    }
+  }
+
+  /* ==========================================================================
+     9B. Unified Kinetic Motion Layer (120fps Compositor-Only · 0% Layout Thrash)
+         Zero giant DOM overlays · Zero height animations · perf-lite & RM safe
+     ========================================================================== */
+  const SILKY_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+  const POP_EASE = "cubic-bezier(0.22, 1.28, 0.36, 1)";
+
+  // Disabled full-screen 2500px radial wash DOM node to keep click-to-paint locked at 0–4ms (120fps)
+  function mnuColorWash() {}
+
+  function mnuArrive(containerEl, staggerMs = 32) {
+    if (isPerfLite() || isReducedMotion() || !containerEl) return;
+    try {
+      const sel = [
+        'nav[aria-label="Breadcrumb"]',
+        "section",
+        ".bento-featured",
+        ".subject-card",
+        ".lec-card-item:not(.hidden)",
+        ".study-sec-card:not(.hidden)",
+        ".gn-item-card:not(.hidden)",
+        ".exam-setup-card"
+      ].join(",");
+      const raw = containerEl.querySelectorAll(sel);
+      const seen = new Set();
+      const targets = [];
+      for (let i = 0; i < raw.length && targets.length < 5; i++) {
+        const el = raw[i];
+        if (seen.has(el) || el.closest("dialog") || el.classList.contains("sr-item")) continue;
+        let p = el.parentElement;
+        let nested = false;
+        while (p && p !== containerEl) {
+          if (seen.has(p)) { nested = true; break; }
+          p = p.parentElement;
+        }
+        if (nested) continue;
+        seen.add(el);
+        targets.push(el);
+      }
+      for (let i = 0; i < targets.length; i++) {
+        const el = targets[i];
+        el.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, 10px, 0) scale(0.992)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }
+          ],
+          { duration: 290, delay: Math.min(i * staggerMs, 140), easing: SILKY_EASE, fill: "backwards" }
+        );
+      }
+    } catch (e) {}
+  }
+
+  // Compositor-only gentle reveal (zero height-reflow thrashing!)
+  function glideHeight(el, mutateFn, duration = 240) {
+    if (typeof mutateFn === "function") mutateFn();
+    if (!el || isPerfLite() || isReducedMotion()) return;
+    try {
+      el.animate(
+        [
+          { opacity: 0.86, transform: "translate3d(0, 4px, 0)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" }
+        ],
+        { duration: Math.min(duration, 240), easing: SILKY_EASE }
+      );
+    } catch (e) {}
+  }
+
+  function glideElementFromHeight(el, _beforeH, duration = 240) {
+    if (!el || isPerfLite() || isReducedMotion()) return;
+    try {
+      el.animate(
+        [
+          { opacity: 0.88, transform: "translate3d(0, 4px, 0)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" }
+        ],
+        { duration: Math.min(duration, 240), easing: SILKY_EASE }
+      );
+    } catch (e) {}
+  }
+
+  function mnuPlayArt(svgEl, kind = "auto") {
+    if (!svgEl || isPerfLite() || isReducedMotion()) return;
+    if (svgEl.dataset.artBusy === "1") return;
+    svgEl.dataset.artBusy = "1";
+    setTimeout(() => { if (svgEl) delete svgEl.dataset.artBusy; }, 320);
+
+    try {
+      if (kind === "nudge-right") {
+        svgEl.animate(
+          [
+            { transform: "translate3d(0, 0, 0) scale(1)" },
+            { transform: "translate3d(4px, 0, 0) scale(1.07)" },
+            { transform: "translate3d(0, 0, 0) scale(1)" }
+          ],
+          { duration: 260, easing: POP_EASE }
+        );
+      } else if (kind === "nudge-left") {
+        svgEl.animate(
+          [
+            { transform: "translate3d(0, 0, 0) scale(1)" },
+            { transform: "translate3d(-4px, 0, 0) scale(1.07)" },
+            { transform: "translate3d(0, 0, 0) scale(1)" }
+          ],
+          { duration: 250, easing: POP_EASE }
+        );
+      } else {
+        svgEl.animate(
+          [
+            { transform: "translate3d(0, 0, 0) scale(1)" },
+            { transform: "translate3d(0, -1.5px, 0) scale(1.08)" },
+            { transform: "translate3d(0, 0, 0) scale(1)" }
+          ],
+          { duration: 270, easing: POP_EASE }
+        );
+      }
+    } catch (e) {}
+  }
+
+  function initLivingIcons() {
+    if (document.documentElement.dataset.livingIconsBound) return;
+    document.documentElement.dataset.livingIconsBound = "1";
+    const finePtr = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const INTERACTIVE_SEL = [
+      ".lec-glass-btn",
+      ".view-pdf-btn",
+      ".download-pdf-btn",
+      ".gold-btn",
+      ".lec-cta-gold",
+      ".lec-extra-btn",
+      "#globalSearchBtn",
+      "#themeToggleBtn",
+      "#installAppBtn",
+      "#toggleScheduleBtn",
+      "#headerBackBtn",
+      ".pdf-ctrl-btn",
+      ".pdf-tool-btn",
+      "#mobileBottomNav button",
+      ".mnu-zip-btn"
+    ].join(",");
+
+    const trigger = (ev, isPress) => {
+      if (isPerfLite() || isReducedMotion()) return;
+      const btn = ev.target && ev.target.closest ? ev.target.closest(INTERACTIVE_SEL) : null;
+      if (!btn || btn.disabled) return;
+      const svg = btn.querySelector("svg");
+      if (!svg) return;
+      if (btn.id === "headerBackBtn" || btn.id === "backToHomeBtn") {
+        mnuPlayArt(svg, "nudge-left");
+      } else if (btn.classList.contains("lec-cta-gold") || btn.classList.contains("gold-btn")) {
+        mnuPlayArt(svg, isPress ? "nudge-right" : "auto");
+      } else {
+        mnuPlayArt(svg, "auto");
+      }
+    };
+
+    if (finePtr) {
+      document.addEventListener("pointerenter", (ev) => trigger(ev, false), true);
+    }
+    document.addEventListener("pointerdown", (ev) => trigger(ev, true), { passive: true, capture: true });
+  }
+
+  /* ==========================================================================
+     10. Initialize Global Hooks
+     ========================================================================== */
+  document.addEventListener("DOMContentLoaded", () => {
+    initInteractiveLogo();
+    initLivingIcons();
+  });
+
+  // Expose unified FX API
+  window.MNU_FX = {
+    playAnswerSound,
+    playFinishSound,
+    playTickSound,
+    isSoundEnabled,
+    toggleSound,
+    celebrate,
+    attachOpticalGlassLens,
+    initInteractiveLogo,
+    initLivingIcons,
+    mnuColorWash,
+    mnuArrive,
+    glideHeight,
+    glideElementFromHeight,
+    mnuPlayArt,
+    isLectureManuallyDone,
+    toggleLectureManualDone,
+    clearFxProgress,
+    exportFxProgress,
+    importFxProgress,
+    attachLectureHoldHandlers,
+    attachQuizSwipe,
+    downloadAllPdfsZip
+  };
+})();
