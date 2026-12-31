@@ -233,9 +233,12 @@
   let scrollInFlight = new Set();
   let scrollPageIO = null;
   let scrollSharpenTimer = 0;
+  let scrollSettleTimer = 0;
   let scrollPageRaf = 0;
   let suppressScrollSync = false;
   let lastScrollBodyW = 0;
+  const scrollRenderQueue = new Map();
+  let scrollActiveRenders = 0;
 
   // Slide (Deck) Mode 2D GPU Camera state
   let slideBaseW = 360;
@@ -275,8 +278,8 @@
       isLowMem,
       maxDocs: (isMob || isLowMem) ? 1 : 3,
       maxThumbDocs: (isMob || isLowMem) ? 1 : 3,
-      maxScrollBitmaps: isLowMem ? 2 : isMob ? 3 : isTablet ? 5 : 7,
-      scrollEvictDist: isLowMem ? 1 : isMob ? 1 : 3,
+      maxScrollBitmaps: isLowMem ? 3 : isMob ? 4 : isTablet ? 5 : 7,
+      scrollEvictDist: isLowMem ? 1 : isMob ? 2 : 3,
       maxPx: isLowMem ? 1024 : isMob ? 1280 : 2400,
       maxDprBase: isLowMem ? 1.15 : isMob ? 1.35 : 2.0,
       maxDprZoom: isLowMem ? 1.35 : isMob ? 1.65 : 2.3,
@@ -356,12 +359,19 @@
     activeLaserRafs.clear();
   }
 
-  // Background-tab RAM guard: free offscreen bitmaps when student switches apps on iOS/Android
+  // Background-tab RAM guard: free offscreen bitmaps & heal stuck touch state on iOS/Android
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden || !isOpenFlag) return;
-    clearSlidePreloads();
-    if (viewMode === "scroll" && scrollCards.length) {
-      evictFarScrollPages(curPage, 1);
+    if (!isOpenFlag) return;
+    if (document.hidden) {
+      isPinching = false;
+      if (scrollStackEl) { scrollStackEl.style.transform = ""; scrollStackEl.style.willChange = ""; }
+      scrollRenderQueue.clear();
+      clearSlidePreloads();
+      if (viewMode === "scroll" && scrollCards.length) {
+        evictFarScrollPages(curPage, 1);
+      }
+    } else if (viewMode === "scroll" && scrollCards.length) {
+      ensureVisibleScrollPagesRendered();
     }
   });
 
@@ -1177,20 +1187,50 @@
     return availW / Math.max(1, basePageW);
   }
 
-  function renderScrollPage(pageNum, cardEl, session, targetZoom = scrollZoom) {
-    if (!cardEl || !curDoc || !isOpenFlag || viewMode !== "scroll" || session !== renderSession) return Promise.resolve();
-    bindAnnotCanvas(cardEl, () => pageNum);
-    redrawCardAnnot(cardEl, pageNum, null);
+  function pumpScrollRenderQueue() {
+    if (!isOpenFlag || !curDoc || viewMode !== "scroll" || isPinching) return;
+    const mp = getMemProfile();
+    const maxConc = mp.isMob ? 1 : 2;
+    while (scrollActiveRenders < maxConc && scrollRenderQueue.size > 0) {
+      // Always pick the queued page closest to curPage; drop stale far-offscreen pages
+      let bestPage = -1;
+      let bestDist = Infinity;
+      let bestJob = null;
+      for (const [p, job] of Array.from(scrollRenderQueue.entries())) {
+        if (job.session !== renderSession) {
+          scrollRenderQueue.delete(p);
+          continue;
+        }
+        const d = Math.abs(p - curPage);
+        if (d > mp.scrollEvictDist + 2) {
+          scrollRenderQueue.delete(p);
+          continue;
+        }
+        if (d < bestDist) {
+          bestDist = d;
+          bestPage = p;
+          bestJob = job;
+        }
+      }
+      if (!bestJob) break;
+      scrollRenderQueue.delete(bestPage);
+      execScrollPageRender(bestJob.pageNum, bestJob.cardEl, bestJob.session, bestJob.targetZoom);
+    }
+  }
 
+  function execScrollPageRender(pageNum, cardEl, session, targetZoom) {
+    if (!cardEl || !curDoc || !isOpenFlag || viewMode !== "scroll" || session !== renderSession) return Promise.resolve();
     const prevZ = scrollRenderedZoom.get(pageNum);
     const hasCanvas = !!cardEl.querySelector(".pdf-render-canvas");
     if (hasCanvas && prevZ !== undefined && Math.abs(prevZ - targetZoom) < 0.025) return Promise.resolve();
     if (scrollInFlight.has(pageNum)) return Promise.resolve();
     scrollInFlight.add(pageNum);
+    scrollActiveRenders += 1;
 
     return (async () => {
+      let page = null;
       try {
-        const page = await curDoc.getPage(pageNum);
+        page = await curDoc.getPage(pageNum);
         if (!isOpenFlag || viewMode !== "scroll" || session !== renderSession) return;
         const scale = scrollFitScale * targetZoom;
         const vp = page.getViewport({ scale, rotation: pageRotation });
@@ -1203,6 +1243,7 @@
         canvas.width = Math.max(1, Math.floor(vp.width * dpr));
         canvas.height = Math.max(1, Math.floor(vp.height * dpr));
         const ctx = canvas.getContext("2d", { alpha: false });
+        if (!ctx) return;
         ctx.scale(dpr, dpr);
         const task = page.render({ canvasContext: ctx, viewport: vp });
         activeRenderTasks.add(task);
@@ -1231,16 +1272,54 @@
         redrawCardAnnot(cardEl, pageNum, null);
         if (loaderEl) loaderEl.classList.add("is-hidden");
 
-        // Adaptive virtualized GPU canvas + text-layer cap (prevents mobile Safari Jetsam / Android OOM!)
+        // Adaptive virtualized GPU canvas cap (prevents mobile Safari Jetsam / Android OOM exits)
         if (scrollRenderedZoom.size > mp.maxScrollBitmaps) {
           evictFarScrollPages(pageNum);
         }
       } catch (e) {
-        // Ignore cancellation
+        // Ignore expected render cancellation
       } finally {
+        if (page && getMemProfile().isMob) { try { page.cleanup?.(); } catch (e) {} }
         scrollInFlight.delete(pageNum);
+        scrollActiveRenders = Math.max(0, scrollActiveRenders - 1);
+        if (isOpenFlag && viewMode === "scroll" && scrollRenderQueue.size > 0) {
+          requestAnimationFrame(pumpScrollRenderQueue);
+        }
       }
     })();
+  }
+
+  function renderScrollPage(pageNum, cardEl, session, targetZoom = scrollZoom) {
+    if (!cardEl || !curDoc || !isOpenFlag || viewMode !== "scroll" || session !== renderSession) return Promise.resolve();
+    bindAnnotCanvas(cardEl, () => pageNum);
+    redrawCardAnnot(cardEl, pageNum, null);
+    const prevZ = scrollRenderedZoom.get(pageNum);
+    const hasCanvas = !!cardEl.querySelector(".pdf-render-canvas");
+    if (hasCanvas && prevZ !== undefined && Math.abs(prevZ - targetZoom) < 0.025) return Promise.resolve();
+    if (scrollInFlight.has(pageNum)) return Promise.resolve();
+    const mp = getMemProfile();
+    const maxConc = mp.isMob ? 1 : 2;
+    if (scrollActiveRenders < maxConc && scrollRenderQueue.size === 0) {
+      return execScrollPageRender(pageNum, cardEl, session, targetZoom);
+    }
+    scrollRenderQueue.set(pageNum, { pageNum, cardEl, session, targetZoom });
+    pumpScrollRenderQueue();
+    return Promise.resolve();
+  }
+
+  function ensureVisibleScrollPagesRendered() {
+    if (!isOpenFlag || !curDoc || viewMode !== "scroll" || isPinching || !scrollCards.length) return;
+    const session = renderSession;
+    const candidates = [curPage, curPage + 1, curPage - 1].filter((p) => p >= 1 && p <= scrollCards.length);
+    for (const p of candidates) {
+      const card = scrollCards[p - 1];
+      if (!card) continue;
+      const prevZ = scrollRenderedZoom.get(p);
+      const hasCanvas = !!card.querySelector(".pdf-render-canvas");
+      if (!hasCanvas || prevZ === undefined || Math.abs(prevZ - scrollZoom) >= 0.025) {
+        renderScrollPage(p, card, session, scrollZoom);
+      }
+    }
   }
 
   function attachScrollObserver(session) {
@@ -1263,7 +1342,9 @@
       if (!isOpenFlag || !curDoc || viewMode !== "scroll" || isPinching || !scrollCards.length) return;
       const session = ++renderSession;
       cancelActiveRenderTasks();
+      scrollRenderQueue.clear();
       scrollInFlight.clear();
+      scrollActiveRenders = 0;
       attachScrollObserver(session);
 
       const bRect = scrollBodyEl.getBoundingClientRect();
@@ -1376,15 +1457,23 @@
     if (best !== curPage) updatePageUI(best);
   }
 
+  if (scrollBodyEl) scrollBodyEl.style.overscrollBehavior = "contain";
+  if (slideStageEl) slideStageEl.style.overscrollBehavior = "contain";
+
   scrollBodyEl?.addEventListener("scroll", () => {
     if (scrollZoom <= 1.01 && scrollBodyEl.scrollLeft !== 0) {
       scrollBodyEl.scrollLeft = 0;
     }
-    if (suppressScrollSync || isPinching || viewMode !== "scroll" || scrollPageRaf) return;
-    scrollPageRaf = requestAnimationFrame(() => {
-      scrollPageRaf = 0;
-      syncVisibleScrollPage();
-    });
+    if (suppressScrollSync || isPinching || viewMode !== "scroll") return;
+    if (!scrollPageRaf) {
+      scrollPageRaf = requestAnimationFrame(() => {
+        scrollPageRaf = 0;
+        syncVisibleScrollPage();
+      });
+    }
+    // Scroll-settle watchdog: guarantees visible pages NEVER stay blank after fast flings or eviction
+    clearTimeout(scrollSettleTimer);
+    scrollSettleTimer = setTimeout(() => { ensureVisibleScrollPagesRendered(); }, 130);
   }, { passive: true });
 
   async function mountScrollMode(targetPage, restoreScrollPos = null) {
@@ -1392,7 +1481,10 @@
     const session = ++renderSession;
     cancelActiveRenderTasks();
     clearTimeout(scrollSharpenTimer);
+    clearTimeout(scrollSettleTimer);
+    scrollRenderQueue.clear();
     scrollInFlight.clear();
+    scrollActiveRenders = 0;
     scrollRenderedZoom.clear();
 
     const w = getSafeScrollWidth();
@@ -1510,24 +1602,31 @@
 
   async function renderSlideBitmap(pageNum, scaleMul, session) {
     if (!curDoc || !isOpenFlag || session !== renderSession) return null;
-    const page = await curDoc.getPage(pageNum);
-    if (!isOpenFlag || session !== renderSession) return null;
-    const vp1 = page.getViewport({ scale: 1, rotation: pageRotation });
-    const baseFit = Math.min(slideBaseW / vp1.width, slideBaseH / vp1.height);
-    const mp = getMemProfile();
-    const dpr = Math.min((window.devicePixelRatio || 1) * Math.max(1, scaleMul), mp.maxDprZoom, mp.maxPx / Math.max(1, slideBaseW));
-    const vp = page.getViewport({ scale: baseFit * dpr, rotation: pageRotation });
-    const cssVp = page.getViewport({ scale: baseFit, rotation: pageRotation });
-    const canvas = document.createElement("canvas");
-    canvas.className = "pdf-render-canvas";
-    canvas.width = Math.max(1, Math.floor(vp.width));
-    canvas.height = Math.max(1, Math.floor(vp.height));
-    const ctx = canvas.getContext("2d", { alpha: false });
-    const task = page.render({ canvasContext: ctx, viewport: vp });
-    activeRenderTasks.add(task);
-    try { await task.promise; } finally { activeRenderTasks.delete(task); }
-    if (!isOpenFlag || session !== renderSession) { canvas.width = 0; canvas.height = 0; return null; }
-    return { canvas, page, cssVp, aspect: vp1.height / vp1.width };
+    let page = null;
+    try {
+      page = await curDoc.getPage(pageNum);
+      if (!isOpenFlag || session !== renderSession) return null;
+      const vp1 = page.getViewport({ scale: 1, rotation: pageRotation });
+      const baseFit = Math.min(slideBaseW / vp1.width, slideBaseH / vp1.height);
+      const mp = getMemProfile();
+      const dpr = Math.min((window.devicePixelRatio || 1) * Math.max(1, scaleMul), mp.maxDprZoom, mp.maxPx / Math.max(1, slideBaseW));
+      const vp = page.getViewport({ scale: baseFit * dpr, rotation: pageRotation });
+      const cssVp = page.getViewport({ scale: baseFit, rotation: pageRotation });
+      const canvas = document.createElement("canvas");
+      canvas.className = "pdf-render-canvas";
+      canvas.width = Math.max(1, Math.floor(vp.width));
+      canvas.height = Math.max(1, Math.floor(vp.height));
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) return null;
+      const task = page.render({ canvasContext: ctx, viewport: vp });
+      activeRenderTasks.add(task);
+      try { await task.promise; } finally { activeRenderTasks.delete(task); }
+      if (!isOpenFlag || session !== renderSession) { canvas.width = 0; canvas.height = 0; return null; }
+      return { canvas, page, cssVp, aspect: vp1.height / vp1.width };
+    } catch (e) {
+      // Ignore expected render cancellation during rapid slide flipping
+      return null;
+    }
   }
 
   function scheduleSlideSharpen(delayMs = 100) {
@@ -1988,6 +2087,8 @@
 
     scrollBodyEl.addEventListener("touchstart", (e) => {
       if (!isOpenFlag || viewMode !== "scroll") return;
+      // Self-heal stuck pinch state if OS/WebView interrupted a prior 2-finger gesture
+      if (isPinching && (!e.touches || e.touches.length < 2)) finishScrollPinch();
       if (e.touches && e.touches.length === 2) {
         e.preventDefault();
         cancelAnimationFrame(scrollGlideRaf);
@@ -2122,6 +2223,8 @@
         panActive = false;
       } else if (e.touches.length === 1 && activeTool === "pan") {
         const t = e.touches[0];
+        // Prevent iOS Safari / Telegram edge-swipe back from kicking the user out while flipping slides
+        if (t.clientX < 28 || t.clientX > (window.innerWidth || 390) - 28) e.preventDefault();
         if (camScale > 1.02) {
           panActive = true;
           panStartX = panLastX = t.clientX; panStartY = panLastY = t.clientY;
@@ -2388,8 +2491,11 @@
     renderSession += 1;
     if (activeFetchCtrl) { try { activeFetchCtrl.abort(); } catch (e) {} activeFetchCtrl = null; }
     clearTimeout(scrollSharpenTimer);
+    clearTimeout(scrollSettleTimer);
     clearTimeout(slideSharpenTimer);
     clearTimeout(resizeTimer);
+    scrollRenderQueue.clear();
+    scrollActiveRenders = 0;
     cancelAnimationFrame(scrollGlideRaf);
     cancelAnimationFrame(scrollPageRaf);
     scrollPageRaf = 0;

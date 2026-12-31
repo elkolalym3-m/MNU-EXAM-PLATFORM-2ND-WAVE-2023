@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.37";
-  const ASSET_VER = "150";
+  const APP_BUILD_ID = "2026-12-31-v19.38";
+  const ASSET_VER = "151";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -1385,77 +1385,387 @@
     window.addEventListener("keydown", onUserReturn, { passive: true, capture: true });
   }
 
-  function printExamQuestionsAsPdf(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle) {
-    const root = document.getElementById("examPrintRoot");
-    if (!root || !Array.isArray(questions) || questions.length === 0) return;
+  function sanitizePdfWinAnsi(str) {
+    return String(str == null ? "" : str)
+      .replace(/\r\n?|\n/g, " ")
+      .replace(/\u2026/g, "...")
+      .replace(/[\u2013\u2014\u2212]/g, "-")
+      .replace(/[\u2018\u2019\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u2033]/g, '"')
+      .replace(/\u2022/g, "*")
+      .replace(/\u03B1/g, "alpha")
+      .replace(/\u03B2/g, "beta")
+      .replace(/\u03B3/g, "gamma")
+      .replace(/\u03B4/g, "delta")
+      .replace(/\u03BC|\u00B5/g, "u")
+      .replace(/\u2192/g, "->")
+      .replace(/\u2190/g, "<-")
+      .replace(/\u2191/g, "(up)")
+      .replace(/\u2193/g, "(down)")
+      .replace(/\u2264/g, "<=")
+      .replace(/\u2265/g, ">=")
+      .replace(/\u00D7/g, "x")
+      .replace(/\u00B1/g, "+/-")
+      .replace(/\u00B0/g, " deg")
+      .replace(/\u00BD/g, "1/2")
+      .replace(/\u00B9/g, "1")
+      .replace(/\u00B2/g, "2")
+      .replace(/\u00B3/g, "3")
+      .replace(/\u2082/g, "2")
+      .replace(/\u2083/g, "3")
+      .replace(/\u207A/g, "+")
+      .replace(/\u207B/g, "-")
+      .replace(/[\u2713\u2714]/g, "[OK]")
+      .replace(/[\u2715\u2716\u2717]/g, "[X]")
+      .replace(/[^\x20-\x7E]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-    const renderQList = (list, ansMap, startOffset = 0) =>
-      list
-        .map((q, idx) => {
-          const ua = ansMap && ansMap[idx] !== undefined ? ansMap[idx] : null;
-          const optsHtml = (q.options || [])
-            .map((opt, oi) => {
-              const isCorr = oi === q.ans;
-              const isWrong = ua !== null && ua === oi && !isCorr;
-              const suffix = isCorr ? "  ✓" : isWrong ? "  ✕ (Your answer)" : "";
-              const cls = isCorr ? "pdf-opt pdf-opt-correct" : isWrong ? "pdf-opt pdf-opt-wrong" : "pdf-opt";
-              return `<div class="${cls}"><strong>${OPTION_LETTERS[oi] || oi + 1}.</strong> ${escapeHtml(opt)}${suffix}</div>`;
-            })
-            .join("");
-          const expHtml = q.exp ? `<div class="pdf-exp"><strong>Explanation:</strong> ${escapeHtml(q.exp)}</div>` : "";
-          return `
-            <div class="pdf-q-card">
-              <div class="pdf-q-stem">Q${startOffset + idx + 1}. ${escapeHtml(q.q)}</div>
-              <div>${optsHtml}</div>
-              ${expHtml}
-            </div>
-          `;
-        })
-        .join("");
+  function pdfEscapeLit(str) {
+    return str.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
 
-    const mainHtml = renderQList(questions, userAnswers, 0);
-    const extraHtml = Array.isArray(extraQuestions) && extraQuestions.length > 0
-      ? `<div class="pdf-exam-header" style="margin-top:18px"><div class="pdf-exam-kicker">Additional High-Yield Coverage</div><div class="pdf-exam-title">Newly Added Extra Questions (+${extraQuestions.length})</div></div><div>${renderQList(extraQuestions, null, questions.length)}</div>`
-      : "";
-    const writtenHtml = Array.isArray(writtenItems) && writtenItems.length > 0
-      ? `<div class="pdf-exam-header" style="margin-top:18px"><div class="pdf-exam-kicker">Official Written &amp; Short-Answer Bank</div><div class="pdf-exam-title">${escapeHtml(writtenSectionTitle || "Written & Complete Questions")} (${writtenItems.length})</div></div><div>${writtenItems.map((it, i) => `
-          <div class="pdf-q-card">
-            <div class="pdf-q-stem">${i + 1}. ${escapeHtml(it.q)}</div>
-            <div class="pdf-opt pdf-opt-correct"><strong>Answer:</strong> ${escapeHtml(it.ans)}</div>
-            ${it.note ? `<div class="pdf-exp"><strong>Note:</strong> ${escapeHtml(it.note)}</div>` : ""}
-          </div>
-        `).join("")}</div>`
-      : "";
+  function wrapPdfText(text, maxWidthPt, fontSize, isBold) {
+    const clean = sanitizePdfWinAnsi(text);
+    if (!clean) return [];
+    const avgCharW = fontSize * (isBold ? 0.545 : 0.515);
+    const maxChars = Math.max(18, Math.floor(maxWidthPt / avgCharW));
+    const words = clean.split(" ");
+    const lines = [];
+    let cur = "";
+    for (let i = 0; i < words.length; i++) {
+      let w = words[i];
+      while (w.length > maxChars) {
+        if (cur) { lines.push(cur); cur = ""; }
+        lines.push(w.slice(0, maxChars - 1) + "-");
+        w = w.slice(maxChars - 1);
+      }
+      const next = cur ? cur + " " + w : w;
+      if (next.length <= maxChars) {
+        cur = next;
+      } else {
+        if (cur) lines.push(cur);
+        cur = w;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
 
-    const totalCount = questions.length + (Array.isArray(extraQuestions) ? extraQuestions.length : 0);
-    const metaParts = [`${totalCount} MCQs`];
-    if (Array.isArray(writtenItems) && writtenItems.length > 0) metaParts.push(`${writtenItems.length} ${writtenSectionTitle || "Written"}`);
+  function buildSolvedExamPdfBlob(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle) {
+    const PAGE_W = 595.28;
+    const PAGE_H = 841.89;
+    const ML = 42;
+    const MR = 42;
+    const MT = 46;
+    const MB = 50;
+    const CW = PAGE_W - ML - MR;
+    const pages = [];
+    let ops = [];
+    let y = PAGE_H - MT;
 
-    root.innerHTML = `
-      <div class="pdf-exam-header">
-        <div class="pdf-exam-kicker">MNU 2nd Wave 2023 • Faculty of Pharmacy (Level 4) • ${escapeHtml(subjectName)}</div>
-        <div class="pdf-exam-title">${escapeHtml(examTitle)}</div>
-        <div class="pdf-exam-sub">${escapeHtml(metaParts.join(" • "))}${examSubtitle ? ` — ${escapeHtml(examSubtitle)}` : ""}</div>
-      </div>
-      <div>${mainHtml}</div>
-      ${extraHtml}
-      ${writtenHtml}
-    `;
+    const pushPage = () => {
+      if (ops.length) pages.push(ops);
+      ops = [];
+      y = PAGE_H - MT;
+    };
+    const ensureSpace = (needed) => {
+      if (y - needed < MB) pushPage();
+    };
+    const drawRect = (x, bottomY, w, h, fillRgb, strokeRgb, lineW) => {
+      ops.push("q");
+      if (fillRgb) ops.push(`${fillRgb} rg`);
+      if (strokeRgb) {
+        ops.push(`${strokeRgb} RG`);
+        ops.push(`${lineW || 0.6} w`);
+      }
+      ops.push(`${x.toFixed(2)} ${bottomY.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fillRgb && strokeRgb ? "B" : fillRgb ? "f" : "S"}`);
+      ops.push("Q");
+    };
+    const drawTextLine = (text, x, baselineY, fontKey, size, rgb) => {
+      ops.push(`BT /${fontKey} ${size} Tf ${rgb} rg 1 0 0 1 ${x.toFixed(2)} ${baselineY.toFixed(2)} Tm (${pdfEscapeLit(text)}) Tj ET`);
+    };
 
-    ensureExamPrintCleanupGuards();
-    _examPrintToken += 1;
-    _examPrintStartedAt = Date.now();
-    root.classList.remove("hidden");
-    root.removeAttribute("aria-hidden");
-    document.documentElement.classList.add("printing-exam-pdf");
-    document.body.classList.add("printing-exam-pdf");
-    // Flush styles/layout synchronously before invoking native print (preserves mobile user gesture!)
-    void root.offsetHeight;
+    const qList = Array.isArray(questions) ? questions : [];
+    const exList = Array.isArray(extraQuestions) ? extraQuestions : [];
+    const wrList = Array.isArray(writtenItems) ? writtenItems : [];
+    const totalMcqs = qList.length + exList.length;
+    const metaParts = [];
+    if (totalMcqs > 0) metaParts.push(`${totalMcqs} Solved MCQs`);
+    if (wrList.length > 0) metaParts.push(`${wrList.length} Solved Written / Complete`);
+    metaParts.push("Answer Key & Explanations");
+
+    // Page 1 Academic Header Banner
+    const titleLines = wrapPdfText(examTitle || "Solved Exam", CW - 28, 16, true);
+    const subStr = metaParts.join("  |  ") + (examSubtitle ? "  -  " + examSubtitle : "");
+    const subLines = wrapPdfText(subStr, CW - 28, 9, false);
+    const bannerH = 26 + titleLines.length * 20 + subLines.length * 13 + 12;
+    drawRect(ML, y - bannerH, CW, bannerH, "0.07 0.10 0.17", null);
+    drawRect(ML, y - 4, CW, 4, "0.83 0.65 0.22", null);
+    let by = y - 19;
+    drawTextLine(sanitizePdfWinAnsi(`MNU 2ND WAVE 2023  |  FACULTY OF PHARMACY (LEVEL 4)  |  ${subjectName || "Pharmacy"}`), ML + 14, by, "F2", 8, "0.95 0.80 0.36");
+    by -= 20;
+    titleLines.forEach((ln) => {
+      drawTextLine(ln, ML + 14, by, "F2", 15.5, "1 1 1");
+      by -= 20;
+    });
+    subLines.forEach((ln) => {
+      drawTextLine(ln, ML + 14, by, "F1", 9, "0.82 0.86 0.92");
+      by -= 13;
+    });
+    y -= bannerH + 16;
+
+    const drawSectionBanner = (kicker, heading) => {
+      ensureSpace(44);
+      drawRect(ML, y - 34, CW, 34, "0.96 0.95 0.92", "0.85 0.78 0.60", 0.7);
+      drawRect(ML, y - 34, 4, 34, "0.75 0.54 0.12", null);
+      drawTextLine(sanitizePdfWinAnsi(kicker), ML + 12, y - 13, "F2", 7.5, "0.60 0.40 0.05");
+      drawTextLine(sanitizePdfWinAnsi(heading), ML + 12, y - 27, "F2", 11.5, "0.10 0.14 0.22");
+      y -= 44;
+    };
+
+    const drawMcqList = (list, ansMap, startOffset) => {
+      list.forEach((q, idx) => {
+        const stemLines = wrapPdfText(`Q${startOffset + idx + 1}. ${q.q || ""}`, CW - 16, 10.5, true);
+        const ua = ansMap && ansMap[idx] !== undefined ? ansMap[idx] : null;
+        const optBlocks = (q.options || []).map((opt, oi) => {
+          const isCorr = oi === q.ans;
+          const isWrong = ua !== null && ua === oi && !isCorr;
+          const prefix = `${OPTION_LETTERS[oi] || oi + 1}. `;
+          const suffix = isCorr ? "   [CORRECT]" : isWrong ? "   [Your Answer]" : "";
+          const lines = wrapPdfText(prefix + opt + suffix, CW - 30, 9.5, isCorr);
+          return { lines, isCorr, isWrong, h: lines.length * 13 + (isCorr || isWrong ? 8 : 3) };
+        });
+        const expLines = q.exp ? wrapPdfText("Explanation: " + q.exp, CW - 28, 8.8, false) : [];
+        const expH = expLines.length ? expLines.length * 12 + 12 : 0;
+        const totalH = stemLines.length * 14 + 8 + optBlocks.reduce((s, o) => s + o.h, 0) + expH + 14;
+
+        if (totalH < PAGE_H - MT - MB - 20) ensureSpace(totalH);
+        else ensureSpace(stemLines.length * 14 + 48);
+
+        // Stem
+        stemLines.forEach((ln) => {
+          ensureSpace(16);
+          drawTextLine(ln, ML + 4, y - 11, "F2", 10.5, "0.08 0.11 0.18");
+          y -= 14;
+        });
+        y -= 4;
+
+        // Options
+        optBlocks.forEach((ob) => {
+          ensureSpace(ob.h + 4);
+          if (ob.isCorr) {
+            const boxH = ob.lines.length * 13 + 6;
+            drawRect(ML + 8, y - boxH, CW - 12, boxH, "0.92 0.99 0.95", "0.65 0.89 0.78", 0.5);
+            drawRect(ML + 8, y - boxH, 3.2, boxH, "0.04 0.58 0.40", null);
+            let oy = y - 11.5;
+            ob.lines.forEach((ln) => {
+              drawTextLine(ln, ML + 16, oy, "F2", 9.5, "0.02 0.35 0.24");
+              oy -= 13;
+            });
+            y -= boxH + 3;
+          } else if (ob.isWrong) {
+            const boxH = ob.lines.length * 13 + 6;
+            drawRect(ML + 8, y - boxH, CW - 12, boxH, "0.99 0.93 0.94", "0.92 0.68 0.72", 0.5);
+            drawRect(ML + 8, y - boxH, 3.2, boxH, "0.82 0.16 0.26", null);
+            let oy = y - 11.5;
+            ob.lines.forEach((ln) => {
+              drawTextLine(ln, ML + 16, oy, "F1", 9.5, "0.58 0.10 0.18");
+              oy -= 13;
+            });
+            y -= boxH + 3;
+          } else {
+            let oy = y - 10;
+            ob.lines.forEach((ln) => {
+              drawTextLine(ln, ML + 16, oy, "F1", 9.5, "0.20 0.24 0.31");
+              oy -= 13;
+            });
+            y -= ob.lines.length * 13 + 2;
+          }
+        });
+
+        // Explanation
+        if (expLines.length) {
+          const boxH = expLines.length * 12 + 8;
+          ensureSpace(boxH + 4);
+          drawRect(ML + 8, y - boxH, CW - 12, boxH, "0.97 0.97 0.95", "0.88 0.85 0.78", 0.45);
+          drawRect(ML + 8, y - boxH, 2.5, boxH, "0.75 0.52 0.10", null);
+          let ey = y - 11;
+          expLines.forEach((ln) => {
+            drawTextLine(ln, ML + 15, ey, "F3", 8.8, "0.24 0.27 0.33");
+            ey -= 12;
+          });
+          y -= boxH + 4;
+        }
+
+        // Thin question separator
+        y -= 4;
+        if (y > MB + 8) {
+          drawRect(ML, y, CW, 0.5, "0.88 0.90 0.93", null);
+          y -= 10;
+        }
+      });
+    };
+
+    if (qList.length > 0) drawMcqList(qList, userAnswers, 0);
+    if (exList.length > 0) {
+      drawSectionBanner("ADDITIONAL HIGH-YIELD COVERAGE", `Extra Questions (+${exList.length}) - Solved`);
+      drawMcqList(exList, null, qList.length);
+    }
+    if (wrList.length > 0) {
+      if (qList.length > 0 || exList.length > 0) {
+        drawSectionBanner("OFFICIAL WRITTEN & SHORT-ANSWER BANK", `${writtenSectionTitle || "Written & Complete Questions"} (${wrList.length}) - Solved`);
+      }
+      wrList.forEach((it, i) => {
+        const qLines = wrapPdfText(`${i + 1}. ${it.q || ""}`, CW - 16, 10.5, true);
+        const aLines = wrapPdfText(`Answer: ${it.ans || ""}`, CW - 28, 9.8, true);
+        const nLines = it.note ? wrapPdfText(`Note: ${it.note}`, CW - 28, 8.8, false) : [];
+        const aBoxH = aLines.length * 13 + 8;
+        const nBoxH = nLines.length ? nLines.length * 12 + 8 : 0;
+        const totalH = qLines.length * 14 + aBoxH + nBoxH + 18;
+        ensureSpace(Math.min(totalH, 160));
+        qLines.forEach((ln) => {
+          ensureSpace(16);
+          drawTextLine(ln, ML + 4, y - 11, "F2", 10.5, "0.08 0.11 0.18");
+          y -= 14;
+        });
+        y -= 4;
+        ensureSpace(aBoxH + 4);
+        drawRect(ML + 8, y - aBoxH, CW - 12, aBoxH, "0.92 0.99 0.95", "0.65 0.89 0.78", 0.5);
+        drawRect(ML + 8, y - aBoxH, 3.2, aBoxH, "0.04 0.58 0.40", null);
+        let ay = y - 12;
+        aLines.forEach((ln) => {
+          drawTextLine(ln, ML + 16, ay, "F2", 9.8, "0.02 0.35 0.24");
+          ay -= 13;
+        });
+        y -= aBoxH + 4;
+        if (nLines.length) {
+          ensureSpace(nBoxH + 4);
+          drawRect(ML + 8, y - nBoxH, CW - 12, nBoxH, "0.97 0.97 0.95", "0.88 0.85 0.78", 0.45);
+          let ny = y - 11;
+          nLines.forEach((ln) => {
+            drawTextLine(ln, ML + 15, ny, "F3", 8.8, "0.24 0.27 0.33");
+            ny -= 12;
+          });
+          y -= nBoxH + 4;
+        }
+        y -= 4;
+        if (y > MB + 8) {
+          drawRect(ML, y, CW, 0.5, "0.88 0.90 0.93", null);
+          y -= 10;
+        }
+      });
+    }
+    if (ops.length) pages.push(ops);
+    if (pages.length === 0) pages.push([]);
+
+    // Add clean footers with Page X of Y to every page
+    const totalPages = pages.length;
+    pages.forEach((pOps, pi) => {
+      pOps.push("q 0.86 0.88 0.91 rg 42 34 511.28 0.5 re f Q");
+      pOps.push(`BT /F1 8 Tf 0.45 0.49 0.56 rg 1 0 0 1 42 22 Tm (${pdfEscapeLit("MNU 2nd Wave 2023  |  Pharmacy Exam Platform  |  Solved Answer Key")}) Tj ET`);
+      const pgLabel = `Page ${pi + 1} of ${totalPages}`;
+      pOps.push(`BT /F2 8 Tf 0.35 0.39 0.46 rg 1 0 0 1 ${(PAGE_W - MR - pgLabel.length * 4.5).toFixed(2)} 22 Tm (${pdfEscapeLit(pgLabel)}) Tj ET`);
+    });
+
+    // Assemble valid PDF-1.4 binary
+    const objs = [];
+    const addObj = (body) => { objs.push(body); return objs.length; };
+    const fontF1 = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    const fontF2 = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+    const fontF3 = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>");
+    const pagesObjNum = objs.length + 1;
+    objs.push(""); // placeholder for /Pages
+    const pageObjNums = [];
+    pages.forEach((pOps) => {
+      const stream = pOps.join("\n");
+      const contentNum = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+      const pNum = addObj(`<< /Type /Page /Parent ${pagesObjNum} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${fontF1} 0 R /F2 ${fontF2} 0 R /F3 ${fontF3} 0 R >> >> /Contents ${contentNum} 0 R >>`);
+      pageObjNums.push(pNum);
+    });
+    objs[pagesObjNum - 1] = `<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(" ")}] /Count ${pageObjNums.length} >>`;
+    const catalogNum = addObj(`<< /Type /Catalog /Pages ${pagesObjNum} 0 R >>`);
+
+    let pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+    const offsets = [0];
+    objs.forEach((body, idx) => {
+      offsets.push(pdf.length);
+      pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+    });
+    const xrefPos = pdf.length;
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objs.length; i++) {
+      pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    pdf += `trailer\n<< /Size ${objs.length + 1} /Root ${catalogNum} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+    const bytes = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+    return new Blob([bytes], { type: "application/pdf" });
+  }
+
+  async function printExamQuestionsAsPdf(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle) {
+    const hasQ = Array.isArray(questions) && questions.length > 0;
+    const hasEx = Array.isArray(extraQuestions) && extraQuestions.length > 0;
+    const hasWr = Array.isArray(writtenItems) && writtenItems.length > 0;
+    if (!hasQ && !hasEx && !hasWr) {
+      showToast("No questions available to export.");
+      return;
+    }
     try {
-      window.print();
+      const pdfBlob = buildSolvedExamPdfBlob(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle);
+      const slug = sanitizePdfWinAnsi(`${subjectName || "MNU"}-${examTitle || "Exam"}-Solved`).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72) || "MNU-Solved-Exam";
+      const fileName = `${slug}.pdf`;
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isInApp = /Telegram|WhatsApp|FBAN|FBAV|Instagram|Line\/|wv\)/i.test(ua);
+
+      if ((isIOS || isInApp) && typeof navigator.share === "function" && typeof File === "function") {
+        try {
+          const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+          if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({ files: [pdfFile], title: examTitle || fileName });
+            showToast(`Solved PDF ready: ${fileName}`);
+            return;
+          }
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === "AbortError") return;
+        }
+      }
+
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      if (isIOS || isInApp) {
+        const opened = window.open(blobUrl, "_blank", "noopener");
+        if (!opened) {
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = fileName;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => a.remove(), 4000);
+        }
+        showToast("Solved PDF opened — tap Share > Save to Files or Print");
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 90000);
+        return;
+      }
+
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = fileName;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      }, 90000);
+      showToast(`Downloaded Solved PDF: ${fileName}`);
     } catch (e) {
-      clearExamPrintMode();
-      showToast("Printing is not supported on this browser.");
+      showToast("Could not generate Solved PDF — please try again.");
     }
   }
 
@@ -1941,6 +2251,7 @@
                                 </button>
                               </div>
                             ` : ""}
+                            <button id="printDoctorBankPdfBtn" type="button" title="Download Solved Doctor Bank MCQs as PDF" class="${saved ? "" : "col-span-2 "}mnu-dl-gold-ui inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Solved PDF</span></button>
                             ${saved ? `<button id="restartDoctorBankBtn" type="button" class="min-h-[38px] rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10">Restart</button>` : ""}
                             ${sol ? `
                               <button type="button" data-review-key="${escapeHtml(sub.doctorBank.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn col-span-2 flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/22 transition-colors">
@@ -1978,10 +2289,11 @@
                         <div class="forge-acc-content border-t border-white/[0.07] px-3.5 pb-3.5 pt-3">
                           <p class="mb-2.5 text-[11.5px] leading-relaxed text-slate-300/85">${escapeHtml(sub.finalExam.subtitle)}</p>
                           <div class="grid grid-cols-2 gap-2">
-                            <button id="startFinalExamBtn" type="button" class="gold-btn col-span-2 flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                            <button id="startFinalExamBtn" type="button" class="gold-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
                               <span>${saved ? `Continue (Q${saved.currentIndex + 1})` : sol ? "Retake" : "Start Final Exam"}</span>
                               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                             </button>
+                            <button id="printFinalExamPdfBtn" type="button" title="Download Solved Final Exam as PDF" class="mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Solved PDF</span></button>
                             ${sol ? `<button type="button" data-review-key="${escapeHtml(sub.finalExam.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn col-span-2 flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 transition-colors"><span>Review Answers (${sol.pct}%)</span></button>` : ""}
                             ${saved ? `<button id="restartFinalExamBtn" type="button" class="col-span-2 min-h-[36px] rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 transition-colors">Restart from Q1</button>` : ""}
                           </div>
@@ -2008,10 +2320,11 @@
                       <div class="forge-acc-inner">
                         <div class="forge-acc-content border-t border-white/[0.07] px-3.5 pb-3.5 pt-3">
                           <div class="grid grid-cols-2 gap-2">
-                            <button id="openGiveNameBtn" type="button" class="gold-btn col-span-2 flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-                              <span>Start Complete (${sub.doctorBank.giveName.length})</span>
+                            <button id="openGiveNameBtn" type="button" class="gold-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                              <span>Start Complete</span>
                               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                             </button>
+                            <button id="printWrittenPdfBtn" type="button" title="Download Solved Written & Complete Bank as PDF" class="mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Solved PDF</span></button>
                           </div>
                         </div>
                       </div>
@@ -2043,6 +2356,7 @@
                           ${mistakesCnt > 0 ? '<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>' : ""}
                         </button>
                         ${mistakesCnt > 0 ? `
+                          <button id="printMistakesPdfBtn" type="button" title="Download Solved Mistakes as PDF" class="mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Solved PDF</span></button>
                           <button id="clearMistakesBtn" type="button" title="Clear all saved mistakes" class="min-h-[38px] rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors">
                             Clear
                           </button>
@@ -2174,12 +2488,13 @@
                               </button>
                             </div>
                           ` : ""}
-                          <button type="button" data-lec-id="${lec.id}" class="start-lec-btn lec-cta-gold col-span-2 min-h-[40px] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-                            <span>${saved ? `Continue Q${saved.currentIndex + 1}` : sol ? "Retake" : `Start Exam (${lec.questions.length})`}</span>
+                          <button type="button" data-lec-id="${lec.id}" class="start-lec-btn lec-cta-gold min-h-[38px] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                            <span>${saved ? `Continue Q${saved.currentIndex + 1}` : sol ? "Retake" : "Start Exam"}</span>
                             <span class="lec-cta-arrow">
                               <svg width="12" height="12" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
                             </span>
                           </button>
+                          <button type="button" data-print-lec="${lec.id}" title="Download Solved Exam PDF" class="print-lec-pdf-btn mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Solved PDF</span></button>
                         </div>
 
                         ${extra || sol || extraSol || saved || extraSaved ? `
