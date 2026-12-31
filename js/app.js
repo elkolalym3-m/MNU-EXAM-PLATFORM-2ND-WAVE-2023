@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.38";
-  const ASSET_VER = "151";
+  const APP_BUILD_ID = "2026-12-31-v19.39";
+  const ASSET_VER = "152";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -1704,7 +1704,70 @@
     return new Blob([bytes], { type: "application/pdf" });
   }
 
-  async function printExamQuestionsAsPdf(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle) {
+  // Universal Apple Liquid Glass Filling Download UI (Circular Ring + Liquid Fill Bar + Floating HUD)
+  let _dlHudHideTimer = 0;
+  function makeFillingRingSvg(pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    const dash = (56.55 * (1 - p / 100)).toFixed(2);
+    return `<svg class="mnu-dl-ring-svg h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.24" stroke-width="2.3"/><circle class="mnu-dl-ring-arc" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="${dash}" transform="rotate(-90 12 12)"/><path d="M12 8.2v5.4m0 0-2.1-2.1m2.1 2.1 2.1-2.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function updateDownloadHud(pct, label, mode = "loading") {
+    clearTimeout(_dlHudHideTimer);
+    let hud = document.getElementById("mnuDlHud");
+    if (!hud) {
+      hud = document.createElement("div");
+      hud.id = "mnuDlHud";
+      hud.className = "mnu-dl-hud";
+      hud.setAttribute("role", "status");
+      hud.setAttribute("aria-live", "polite");
+      document.body.appendChild(hud);
+    }
+    const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    hud.style.setProperty("--dl-pct", `${p}%`);
+    hud.classList.toggle("is-done", mode === "done");
+    hud.classList.toggle("is-err", mode === "error");
+    const ic = mode === "done"
+      ? `<svg class="h-4 w-4 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+      : makeFillingRingSvg(p);
+    hud.innerHTML = `<div class="mnu-dl-hud-row">${ic}<span class="mnu-dl-hud-label">${escapeHtml(label || "Downloading PDF?")}</span><span class="mnu-dl-hud-pct tabular-nums">${mode === "done" ? "100%" : p + "%"}</span></div><div class="mnu-dl-hud-track"><div class="mnu-dl-hud-bar"></div></div>`;
+    requestAnimationFrame(() => hud.classList.add("is-visible"));
+    if (mode === "done" || mode === "error") {
+      _dlHudHideTimer = setTimeout(() => { hud.classList.remove("is-visible"); }, 1900);
+    }
+  }
+
+  function setBtnDownloadProgress(btn, pct, shortLabel) {
+    if (!btn) return;
+    if (!btn.dataset.mnuOrigHtml) btn.dataset.mnuOrigHtml = btn.innerHTML;
+    const p = Math.max(6, Math.min(100, Math.round(Number(pct) || 0)));
+    btn.classList.add("mnu-dl-filling");
+    btn.classList.remove("mnu-dl-done");
+    btn.style.setProperty("--dl-pct", `${p}%`);
+    btn.setAttribute("aria-busy", "true");
+    btn.innerHTML = `<span class="relative z-[2] inline-flex items-center justify-center gap-1.5">${makeFillingRingSvg(p)}<span class="tabular-nums">${escapeHtml(shortLabel || `${p}%`)}</span></span>`;
+  }
+
+  function finishBtnDownloadProgress(btn, ok = true) {
+    if (!btn) return;
+    const orig = btn.dataset.mnuOrigHtml;
+    if (ok) {
+      btn.style.setProperty("--dl-pct", "100%");
+      btn.classList.add("mnu-dl-done");
+      btn.innerHTML = `<span class="relative z-[2] inline-flex items-center justify-center gap-1"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Saved</span></span>`;
+    }
+    setTimeout(() => {
+      btn.classList.remove("mnu-dl-filling", "mnu-dl-done");
+      btn.style.removeProperty("--dl-pct");
+      btn.removeAttribute("aria-busy");
+      if (orig !== undefined) {
+        btn.innerHTML = orig;
+        delete btn.dataset.mnuOrigHtml;
+      }
+    }, ok ? 1400 : 350);
+  }
+
+  async function printExamQuestionsAsPdf(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle, triggerBtn = null) {
     const hasQ = Array.isArray(questions) && questions.length > 0;
     const hasEx = Array.isArray(extraQuestions) && extraQuestions.length > 0;
     const hasWr = Array.isArray(writtenItems) && writtenItems.length > 0;
@@ -1712,8 +1775,13 @@
       showToast("No questions available to export.");
       return;
     }
+    const shortTitle = (examTitle || "Solved Exam").slice(0, 34);
     try {
+      setBtnDownloadProgress(triggerBtn, 32, "32%");
+      updateDownloadHud(32, `Preparing ${shortTitle}?`, "loading");
       const pdfBlob = buildSolvedExamPdfBlob(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle);
+      setBtnDownloadProgress(triggerBtn, 85, "85%");
+      updateDownloadHud(85, `Saving ${shortTitle}?`, "loading");
       const slug = sanitizePdfWinAnsi(`${subjectName || "MNU"}-${examTitle || "Exam"}-Solved`).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72) || "MNU-Solved-Exam";
       const fileName = `${slug}.pdf`;
       const ua = navigator.userAgent || "";
@@ -1725,11 +1793,16 @@
           const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
           if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
             await navigator.share({ files: [pdfFile], title: examTitle || fileName });
-            showToast(`Solved PDF ready: ${fileName}`);
+            finishBtnDownloadProgress(triggerBtn, true);
+            updateDownloadHud(100, `Saved: ${fileName}`, "done");
             return;
           }
         } catch (shareErr) {
-          if (shareErr && shareErr.name === "AbortError") return;
+          if (shareErr && shareErr.name === "AbortError") {
+            finishBtnDownloadProgress(triggerBtn, false);
+            updateDownloadHud(100, "Cancelled", "error");
+            return;
+          }
         }
       }
 
@@ -1747,7 +1820,8 @@
           a.click();
           setTimeout(() => a.remove(), 4000);
         }
-        showToast("Solved PDF opened — tap Share > Save to Files or Print");
+        finishBtnDownloadProgress(triggerBtn, true);
+        updateDownloadHud(100, "Opened PDF ? Tap Share > Save or Print", "done");
         setTimeout(() => URL.revokeObjectURL(blobUrl), 90000);
         return;
       }
@@ -1763,9 +1837,12 @@
         a.remove();
         URL.revokeObjectURL(blobUrl);
       }, 90000);
-      showToast(`Downloaded Solved PDF: ${fileName}`);
+      finishBtnDownloadProgress(triggerBtn, true);
+      updateDownloadHud(100, `Downloaded: ${fileName}`, "done");
     } catch (e) {
-      showToast("Could not generate Solved PDF — please try again.");
+      finishBtnDownloadProgress(triggerBtn, false);
+      updateDownloadHud(0, "Could not generate Solved PDF", "error");
+      showToast("Could not generate Solved PDF ? please try again.");
     }
   }
 
@@ -4383,11 +4460,12 @@
 
     // Lecture card actions
     document.querySelectorAll(".print-lec-pdf-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const lecId = btn.getAttribute("data-pdf-lec");
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const lecId = btn.getAttribute("data-print-lec") || btn.getAttribute("data-pdf-lec");
         const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
         const lec = sub && (sub.lectures || []).find((l) => l.id === lecId);
-        if (sub && lec) printExamQuestionsAsPdf(sub.name, lec.title, lec.subtitle, lec.questions, null, lec.extraQuestions);
+        if (sub && lec) printExamQuestionsAsPdf(sub.name, lec.title, lec.subtitle, lec.questions, null, lec.extraQuestions, null, null, btn);
       });
     });
 
@@ -4793,34 +4871,73 @@
           .catch(() => showToast("Could not load PDF Studio."));
       });
     });
-    const smartDownloadPdf = async (url, rawName) => {
+    const smartDownloadPdf = async (url, rawName, triggerBtn = null) => {
       if (!url) return;
       const safeName = (rawName || url.split("/").pop().split("?")[0] || "document.pdf").replace(/[^a-zA-Z0-9._-]+/g, "-");
       const absUrl = new URL(url, window.location.href).href;
       const ua = navigator.userAgent || "";
-      const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const isInApp = /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua) || (isIOS && !/Safari/i.test(ua));
-      showToast("Preparing PDF download…");
+      setBtnDownloadProgress(triggerBtn, 10, "10%");
+      updateDownloadHud(10, `Downloading ${safeName}?`, "loading");
       try {
         const res = await fetch(absUrl, { cache: "no-cache" });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const rawBlob = await res.blob();
-        const pdfBlob = new Blob([rawBlob], { type: "application/pdf" });
+        let pdfBlob;
+        const totalBytes = Number(res.headers.get("content-length") || 0);
+        if (res.body && typeof res.body.getReader === "function") {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let received = 0;
+          let lastUi = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+              chunks.push(value);
+              received += value.byteLength;
+              const now = performance.now();
+              if (now - lastUi > 60) {
+                lastUi = now;
+                const pct = totalBytes > 0
+                  ? Math.min(96, Math.max(12, Math.round((received / totalBytes) * 100)))
+                  : Math.min(92, 18 + Math.round(Math.log10(1 + received / 32768) * 32));
+                setBtnDownloadProgress(triggerBtn, pct, `${pct}%`);
+                updateDownloadHud(pct, `Downloading ${safeName}?`, "loading");
+              }
+            }
+          }
+          pdfBlob = new Blob(chunks, { type: "application/pdf" });
+        } else {
+          setBtnDownloadProgress(triggerBtn, 60, "60%");
+          updateDownloadHud(60, `Downloading ${safeName}?`, "loading");
+          const rawBlob = await res.blob();
+          pdfBlob = new Blob([rawBlob], { type: "application/pdf" });
+        }
+        setBtnDownloadProgress(triggerBtn, 98, "98%");
+        updateDownloadHud(98, `Saving ${safeName}?`, "loading");
         if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
           try {
             const file = new File([pdfBlob], safeName, { type: "application/pdf" });
             if (navigator.canShare({ files: [file] })) {
               await navigator.share({ files: [file], title: safeName });
-              showToast("PDF ready: " + safeName);
+              finishBtnDownloadProgress(triggerBtn, true);
+              updateDownloadHud(100, `Saved: ${safeName}`, "done");
               return;
             }
           } catch (shErr) {
-            if (shErr && shErr.name === "AbortError") return;
+            if (shErr && shErr.name === "AbortError") {
+              finishBtnDownloadProgress(triggerBtn, false);
+              updateDownloadHud(100, "Cancelled", "error");
+              return;
+            }
           }
         }
         if (isIOS || isInApp) {
           const w = window.open(absUrl, "_blank", "noopener,noreferrer");
           if (!w) window.location.href = absUrl;
+          finishBtnDownloadProgress(triggerBtn, true);
+          updateDownloadHud(100, `Opened: ${safeName}`, "done");
           return;
         }
         const objUrl = URL.createObjectURL(pdfBlob);
@@ -4831,8 +4948,11 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(objUrl); }, 60000);
-        showToast("Downloaded: " + safeName);
+        finishBtnDownloadProgress(triggerBtn, true);
+        updateDownloadHud(100, `Downloaded: ${safeName}`, "done");
       } catch (err) {
+        finishBtnDownloadProgress(triggerBtn, false);
+        updateDownloadHud(0, `Opening ${safeName}?`, "error");
         const a = document.createElement("a");
         a.href = absUrl;
         a.download = safeName;
@@ -4849,21 +4969,21 @@
         e.stopPropagation();
         const url = btn.getAttribute("data-pdf-url");
         const name = btn.getAttribute("data-pdf-name") || "document.pdf";
-        smartDownloadPdf(url, name);
+        smartDownloadPdf(url, name, btn);
       });
     });
 
-    document.getElementById("printFinalExamPdfBtn")?.addEventListener("click", () => {
+    document.getElementById("printFinalExamPdfBtn")?.addEventListener("click", (e) => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-      if (sub && sub.finalExam) printExamQuestionsAsPdf(sub.name, sub.finalExam.title, sub.finalExam.subtitle, sub.finalExam.questions, null);
+      if (sub && sub.finalExam) printExamQuestionsAsPdf(sub.name, sub.finalExam.title, sub.finalExam.subtitle, sub.finalExam.questions, null, null, null, null, e.currentTarget);
     });
-    document.getElementById("printDoctorBankPdfBtn")?.addEventListener("click", () => {
+    document.getElementById("printDoctorBankPdfBtn")?.addEventListener("click", (e) => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (sub && sub.doctorBank) {
-        printExamQuestionsAsPdf(sub.name, sub.doctorBank.title, sub.doctorBank.subtitle, sub.doctorBank.questions, null);
+        printExamQuestionsAsPdf(sub.name, sub.doctorBank.title, sub.doctorBank.subtitle, sub.doctorBank.questions, null, null, null, null, e.currentTarget);
       }
     });
-    document.getElementById("printWrittenPdfBtn")?.addEventListener("click", () => {
+    document.getElementById("printWrittenPdfBtn")?.addEventListener("click", (e) => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (sub && sub.doctorBank && sub.doctorBank.giveName && sub.doctorBank.giveName.length > 0) {
         printExamQuestionsAsPdf(
@@ -4874,15 +4994,16 @@
           null,
           null,
           sub.doctorBank.giveName,
-          sub.doctorBank.writtenLabel || "Written & Complete Questions"
+          sub.doctorBank.writtenLabel || "Written & Complete Questions",
+          e.currentTarget
         );
       }
     });
-    document.getElementById("printMistakesPdfBtn")?.addEventListener("click", () => {
+    document.getElementById("printMistakesPdfBtn")?.addEventListener("click", (e) => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (!sub) return;
       const qs = getSubjectMistakeQuestions(sub);
-      if (qs.length) printExamQuestionsAsPdf(sub.name, "My Mistakes — Spaced Review", `${qs.length} saved questions`, qs, null);
+      if (qs.length) printExamQuestionsAsPdf(sub.name, "My Mistakes ? Spaced Review", `${qs.length} saved questions`, qs, null, null, null, null, e.currentTarget);
     });
 
     // Progress page actions (Sync Code, Export, Safe Merge/Replace Import, Reset)

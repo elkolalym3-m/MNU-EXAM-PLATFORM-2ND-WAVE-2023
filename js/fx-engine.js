@@ -320,11 +320,17 @@
     try {
       const files = [];
       let done = 0;
+      const ringSvg = (pct) => {
+        const dash = (56.55 * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(2);
+        return `<svg class="mnu-dl-ring-svg h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.24" stroke-width="2.3"/><circle class="mnu-dl-ring-arc" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="${dash}" transform="rotate(-90 12 12)"/><path d="M12 8.2v5.4m0 0-2.1-2.1m2.1 2.1 2.1-2.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      };
+      if (btnEl) btnEl.classList.add("mnu-dl-filling");
       for (const item of pdfItems) {
         if (btnEl) {
-          const pct = Math.round((done / pdfItems.length) * 100);
+          const pct = Math.max(6, Math.round((done / pdfItems.length) * 100));
           btnEl.style.setProperty("--zip-pct", `${pct}%`);
-          btnEl.innerHTML = `<span class="tabular-nums">Packing ${done + 1}/${pdfItems.length}…</span>`;
+          btnEl.style.setProperty("--dl-pct", `${pct}%`);
+          btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-2">${ringSvg(pct)}<span class="tabular-nums font-bold">Downloading ${done + 1}/${pdfItems.length} (${pct}%)</span></span>`;
         }
         const res = await fetch(item.url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -335,7 +341,8 @@
 
       if (btnEl) {
         btnEl.style.setProperty("--zip-pct", "100%");
-        btnEl.innerHTML = `<span>Saving ZIP…</span>`;
+        btnEl.style.setProperty("--dl-pct", "100%");
+        btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-2">${ringSvg(100)}<span class="tabular-nums font-bold">Saving ZIP (100%)…</span></span>`;
       }
 
       const blob = buildStoreZip(files);
@@ -367,15 +374,21 @@
         setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 90000);
       }
 
+      if (btnEl) {
+        btnEl.classList.add("mnu-dl-done");
+        btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-1.5 font-extrabold"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>All ${files.length} PDFs Saved</span></span>`;
+      }
       if (typeof showToast === "function") showToast(`Downloaded all ${files.length} PDFs (Lectures + Doctor Bank)!`);
+      await new Promise((r) => setTimeout(r, 1200));
     } catch (err) {
       if (typeof showToast === "function") showToast("Could not bundle all PDFs. Check your connection and try again.");
     } finally {
       zipDownloading = false;
       if (btnEl) {
         btnEl.disabled = false;
-        btnEl.classList.remove("is-zipping");
+        btnEl.classList.remove("is-zipping", "mnu-dl-filling", "mnu-dl-done");
         btnEl.style.removeProperty("--zip-pct");
+        btnEl.style.removeProperty("--dl-pct");
         btnEl.innerHTML = origHtml;
       }
     }
