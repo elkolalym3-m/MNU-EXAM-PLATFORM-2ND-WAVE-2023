@@ -3927,3 +3927,9 @@ html[data-theme="light"] #mobileBottomNav .glass-nav-pill {
 html[data-theme="light"] #mobileBottomNav .glass-nav-tab[aria-current="page"] svg {
   color: #1c1917 !important; filter: none !important;
 }
+
+
+/* S. MNU v19.20 — Explicit SVG Sizing Fix for iOS Safari / Precompiled Tailwind */
+#mobileBottomNav .glass-nav-tab svg { width: 21px !important; height: 21px !important; flex-shrink: 0; display: block; }
+#globalSearchBtn svg, #themeToggleBtn svg, #notifBellBtn svg, #installAppBtn svg { width: 19px !important; height: 19px !important; flex-shrink: 0; display: block; }
+.pro-dl-svg { width: 17px !important; height: 17px !important; flex-shrink: 0; }

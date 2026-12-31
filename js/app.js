@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.19";
-  const ASSET_VER = "135";
+  const APP_BUILD_ID = "2026-12-31-v19.20";
+  const ASSET_VER = "136";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#d4af37",
     "medical-microbiology": "#3b82f6",

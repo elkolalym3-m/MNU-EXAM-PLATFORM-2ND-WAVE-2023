@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.19",
-  "build": "2026-12-31-v19.19",
-  "releasedAt": "2026-12-31T01:58:00+02:00",
-  "notes": "MNU v19.19 — Complete A-to-Z Solar Bold Duotone Icon System, Multicolor Frameless Header Icons, Apple Liquid Glass 3-Tab Bottom Nav & Per-Subject Mistakes Hub"
+  "version": "2026-12-31-v19.20",
+  "build": "2026-12-31-v19.20",
+  "releasedAt": "2026-12-31T02:15:00+02:00",
+  "notes": "MNU v19.20 — Fix Mistakes nav icon explicit dimensions on iOS Safari"
 }

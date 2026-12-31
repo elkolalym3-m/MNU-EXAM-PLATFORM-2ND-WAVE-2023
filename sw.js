@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mnu-pharmacy-v135';
+const CACHE_NAME = 'mnu-pharmacy-v136';
 const PDF_CACHE = 'mnu-pdfs-v4';
 const CDN_HOSTS = new Set();
 
@@ -6,14 +6,14 @@ const CDN_HOSTS = new Set();
 const CORE_PRECACHE = [
   './',
   './index.html',
-  './manifest.json?v=135',
-  './styles.css?v=135',
-  './js/fx-engine.js?v=135',
-  './js/app.js?v=135',
+  './manifest.json?v=136',
+  './styles.css?v=136',
+  './js/fx-engine.js?v=136',
+  './js/app.js?v=136',
   './fonts/plus-jakarta-sans-latin.woff2',
   './fonts/cinzel-latin.woff2',
-  './favicon-32.png?v=135',
-  './assets/mnu-logo.webp?v=135'
+  './favicon-32.png?v=136',
+  './assets/mnu-logo.webp?v=136'
 ];
 
 self.addEventListener('install', (event) => {
