@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v20.22";
-  const ASSET_VER = "178";
+  const APP_BUILD_ID = "2026-12-31-v20.25";
+  const ASSET_VER = "179";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -1732,12 +1732,93 @@
     const ic = mode === "done"
       ? `<svg class="h-4 w-4 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
       : makeFillingRingSvg(p);
-    hud.innerHTML = `<div class="mnu-dl-hud-row">${ic}<span class="mnu-dl-hud-label">${escapeHtml(label || "Downloading PDF?")}</span><span class="mnu-dl-hud-pct tabular-nums">${mode === "done" ? "100%" : p + "%"}</span></div><div class="mnu-dl-hud-track"><div class="mnu-dl-hud-bar"></div></div>`;
+    hud.innerHTML = `<div class="mnu-dl-hud-row">${ic}<span class="mnu-dl-hud-label">${escapeHtml(label || "Downloading PDF…")}</span><span class="mnu-dl-hud-pct tabular-nums">${mode === "done" ? "100%" : p + "%"}</span></div><div class="mnu-dl-hud-track"><div class="mnu-dl-hud-bar"></div></div>`;
     requestAnimationFrame(() => hud.classList.add("is-visible"));
+    hud.classList.remove("is-actionable");
     if (mode === "done" || mode === "error") {
       _dlHudHideTimer = setTimeout(() => { hud.classList.remove("is-visible"); }, 1900);
     }
   }
+
+  let _readyHudBlobUrl = null;
+  function showInteractiveDownloadReadyHud(fileName, blob, directUrl, subtitleLabel) {
+    clearTimeout(_dlHudHideTimer);
+    if (_readyHudBlobUrl) {
+      try { URL.revokeObjectURL(_readyHudBlobUrl); } catch (_) {}
+      _readyHudBlobUrl = null;
+    }
+    let hud = document.getElementById("mnuDlHud");
+    if (!hud) {
+      hud = document.createElement("div");
+      hud.id = "mnuDlHud";
+      hud.className = "mnu-dl-hud";
+      hud.setAttribute("role", "status");
+      hud.setAttribute("aria-live", "polite");
+      document.body.appendChild(hud);
+    }
+    const mime = (blob && blob.type) || (fileName.toLowerCase().endsWith(".zip") ? "application/zip" : "application/pdf");
+    const sizeMb = blob ? `${(blob.size / (1024 * 1024)).toFixed(1)} MB` : "";
+    const labelText = subtitleLabel || `${fileName}${sizeMb ? ` (${sizeMb})` : ""}`;
+    hud.style.setProperty("--dl-pct", "100%");
+    hud.classList.remove("is-err");
+    hud.classList.add("is-done", "is-actionable");
+    const openLinkHtml = directUrl
+      ? `<a class="mnu-dl-hud-open-link" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer">Open</a>`
+      : "";
+    hud.innerHTML = `<div class="mnu-dl-hud-row"><svg class="h-4 w-4 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="mnu-dl-hud-label">${escapeHtml(labelText)}</span><span class="mnu-dl-hud-pct">Ready</span></div><div class="mnu-dl-hud-actions"><button type="button" class="mnu-dl-hud-save-btn" id="mnuReadySaveBtn"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Tap to Save</span></button>${openLinkHtml}<button type="button" class="mnu-dl-hud-close" id="mnuReadyCloseBtn" aria-label="Dismiss"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
+    requestAnimationFrame(() => hud.classList.add("is-visible"));
+
+    const dismiss = () => {
+      hud.classList.remove("is-visible", "is-actionable");
+      if (_readyHudBlobUrl) {
+        const u = _readyHudBlobUrl;
+        _readyHudBlobUrl = null;
+        setTimeout(() => { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+      }
+    };
+    const closeBtn = hud.querySelector("#mnuReadyCloseBtn");
+    if (closeBtn) closeBtn.addEventListener("click", dismiss);
+
+    const saveBtn = hud.querySelector("#mnuReadySaveBtn");
+    if (saveBtn) {
+      saveBtn.addEventListener("click", async () => {
+        // Fresh synchronous user gesture: guaranteed to unlock iOS Share Sheet & Safari downloads!
+        if (blob && typeof navigator.share === "function" && typeof File === "function") {
+          try {
+            const f = new File([blob], fileName, { type: mime });
+            if (!navigator.canShare || navigator.canShare({ files: [f] })) {
+              await navigator.share({ files: [f], title: fileName });
+              dismiss();
+              updateDownloadHud(100, `Saved: ${fileName}`, "done");
+              return;
+            }
+          } catch (e) {
+            if (e && e.name === "AbortError") return;
+          }
+        }
+        if (blob) {
+          _readyHudBlobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = _readyHudBlobUrl;
+          a.download = fileName;
+          a.rel = "noopener";
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => a.remove(), 4000);
+          dismiss();
+          updateDownloadHud(100, `Saved: ${fileName}`, "done");
+          return;
+        }
+        if (directUrl) {
+          window.open(directUrl, "_blank", "noopener,noreferrer");
+          dismiss();
+        }
+      });
+    }
+    _dlHudHideTimer = setTimeout(dismiss, 45000);
+  }
+  window.__mnuShowReadyDownloadHud = showInteractiveDownloadReadyHud;
 
   function setBtnDownloadProgress(btn, pct, shortLabel) {
     if (!btn) return;
@@ -1780,10 +1861,10 @@
     const shortTitle = (examTitle || "Solved Exam").slice(0, 34);
     try {
       setBtnDownloadProgress(triggerBtn, 32, "32%");
-      updateDownloadHud(32, `Preparing ${shortTitle}?`, "loading");
+      updateDownloadHud(32, `Preparing ${shortTitle}…`, "loading");
       const pdfBlob = buildSolvedExamPdfBlob(subjectName, examTitle, examSubtitle, questions, userAnswers, extraQuestions, writtenItems, writtenSectionTitle);
       setBtnDownloadProgress(triggerBtn, 85, "85%");
-      updateDownloadHud(85, `Saving ${shortTitle}?`, "loading");
+      updateDownloadHud(85, `Saving ${shortTitle}…`, "loading");
       const slug = sanitizePdfWinAnsi(`${subjectName || "MNU"}-${examTitle || "Exam"}-Solved`).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72) || "MNU-Solved-Exam";
       const fileName = `${slug}.pdf`;
       const ua = navigator.userAgent || "";
@@ -1823,7 +1904,7 @@
           setTimeout(() => a.remove(), 4000);
         }
         finishBtnDownloadProgress(triggerBtn, true);
-        updateDownloadHud(100, "Opened PDF ? Tap Share > Save or Print", "done");
+        updateDownloadHud(100, "Opened PDF — Tap Share › Save or Print", "done");
         setTimeout(() => URL.revokeObjectURL(blobUrl), 90000);
         return;
       }
@@ -1844,7 +1925,7 @@
     } catch (e) {
       finishBtnDownloadProgress(triggerBtn, false);
       updateDownloadHud(0, "Could not generate Solved PDF", "error");
-      showToast("Could not generate Solved PDF ? please try again.");
+      showToast("Could not generate Solved PDF — please try again.");
     }
   }
 
@@ -1854,10 +1935,14 @@
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error("HTTP " + res.status);
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (ct.includes("text/html")) throw new Error("Invalid PDF response");
       const blob = await res.blob();
       const pdfBlob = new Blob([blob], { type: "application/pdf" });
       const fileName = url.split("/").pop().split("?")[0] || "lecture.pdf";
-      const isMob = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMob = isIOS || /Android/i.test(ua);
       if (isMob && navigator.share && navigator.canShare) {
         try {
           const file = new File([pdfBlob], fileName, { type: "application/pdf" });
@@ -1867,11 +1952,16 @@
           }
         } catch (e) {
           if (e && e.name === "AbortError") return;
+          if (isIOS) {
+            showInteractiveDownloadReadyHud(fileName, pdfBlob, new URL(url, window.location.href).href, `Ready to Print/Save: ${fileName}`);
+            return;
+          }
         }
       }
       const objUrl = URL.createObjectURL(pdfBlob);
       if (isMob) {
-        window.open(objUrl, "_blank", "noopener");
+        const w = window.open(objUrl, "_blank", "noopener");
+        if (!w) showInteractiveDownloadReadyHud(fileName, pdfBlob, new URL(url, window.location.href).href, `Ready to Print/Save: ${fileName}`);
         setTimeout(() => URL.revokeObjectURL(objUrl), 60000);
         return;
       }
@@ -4660,10 +4750,6 @@
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (sub && sub.finalExam) launchFeaturedBank(sub, sub.finalExam, true);
     });
-    document.getElementById("restartFinalExamBtn")?.addEventListener("click", () => {
-      const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-      if (sub && sub.finalExam) launchFeaturedBank(sub, sub.finalExam, false);
-    });
     document.getElementById("startDoctorBankBtn")?.addEventListener("click", () => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (sub && sub.doctorBank) launchFeaturedBank(sub, sub.doctorBank, true);
@@ -4939,11 +5025,14 @@
       const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const isInApp = /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua) || (isIOS && !/Safari/i.test(ua));
       setBtnDownloadProgress(triggerBtn, 10, "10%");
-      updateDownloadHud(10, `Downloading ${safeName}?`, "loading");
+      updateDownloadHud(10, `Downloading ${safeName}…`, "loading");
       try {
         const res = await fetch(absUrl, { cache: "no-cache" });
         if (!res.ok) throw new Error("HTTP " + res.status);
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("text/html")) throw new Error("Server returned HTML instead of PDF");
         let pdfBlob;
+        let headBytes = null;
         const totalBytes = Number(res.headers.get("content-length") || 0);
         if (res.body && typeof res.body.getReader === "function") {
           const reader = res.body.getReader();
@@ -4954,6 +5043,7 @@
             const { done, value } = await reader.read();
             if (done) break;
             if (value) {
+              if (!headBytes && value.byteLength >= 5) headBytes = value.subarray(0, 5);
               chunks.push(value);
               received += value.byteLength;
               const now = performance.now();
@@ -4963,19 +5053,25 @@
                   ? Math.min(96, Math.max(12, Math.round((received / totalBytes) * 100)))
                   : Math.min(92, 18 + Math.round(Math.log10(1 + received / 32768) * 32));
                 setBtnDownloadProgress(triggerBtn, pct, `${pct}%`);
-                updateDownloadHud(pct, `Downloading ${safeName}?`, "loading");
+                updateDownloadHud(pct, `Downloading ${safeName}…`, "loading");
               }
             }
           }
           pdfBlob = new Blob(chunks, { type: "application/pdf" });
         } else {
           setBtnDownloadProgress(triggerBtn, 60, "60%");
-          updateDownloadHud(60, `Downloading ${safeName}?`, "loading");
-          const rawBlob = await res.blob();
-          pdfBlob = new Blob([rawBlob], { type: "application/pdf" });
+          updateDownloadHud(60, `Downloading ${safeName}…`, "loading");
+          const rawBuf = new Uint8Array(await res.arrayBuffer());
+          headBytes = rawBuf.subarray(0, 5);
+          pdfBlob = new Blob([rawBuf], { type: "application/pdf" });
+        }
+        // Verify genuine %PDF- signature so corrupt/HTML responses never download as broken PDFs
+        if (headBytes && headBytes.length >= 5) {
+          const isPdfSig = headBytes[0] === 0x25 && headBytes[1] === 0x50 && headBytes[2] === 0x44 && headBytes[3] === 0x46 && headBytes[4] === 0x2d;
+          if (!isPdfSig) throw new Error("Invalid PDF header");
         }
         setBtnDownloadProgress(triggerBtn, 98, "98%");
-        updateDownloadHud(98, `Saving ${safeName}?`, "loading");
+        updateDownloadHud(98, `Saving ${safeName}…`, "loading");
         if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
           try {
             const file = new File([pdfBlob], safeName, { type: "application/pdf" });
@@ -4991,13 +5087,15 @@
               updateDownloadHud(100, "Cancelled", "error");
               return;
             }
+            // Gesture expired during slow mobile fetch -> offer guaranteed 1-Tap Save HUD!
+            finishBtnDownloadProgress(triggerBtn, true);
+            showInteractiveDownloadReadyHud(safeName, pdfBlob, absUrl, `PDF Ready: ${safeName}`);
+            return;
           }
         }
         if (isIOS || isInApp) {
-          const w = window.open(absUrl, "_blank", "noopener,noreferrer");
-          if (!w) window.location.href = absUrl;
           finishBtnDownloadProgress(triggerBtn, true);
-          updateDownloadHud(100, `Opened: ${safeName}`, "done");
+          showInteractiveDownloadReadyHud(safeName, pdfBlob, absUrl, `PDF Ready: ${safeName}`);
           return;
         }
         const objUrl = URL.createObjectURL(pdfBlob);
@@ -5012,7 +5110,7 @@
         updateDownloadHud(100, `Downloaded: ${safeName}`, "done");
       } catch (err) {
         finishBtnDownloadProgress(triggerBtn, false);
-        updateDownloadHud(0, `Opening ${safeName}?`, "error");
+        updateDownloadHud(0, `Opening ${safeName}…`, "error");
         const a = document.createElement("a");
         a.href = absUrl;
         a.download = safeName;
@@ -5063,7 +5161,7 @@
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (!sub) return;
       const qs = getSubjectMistakeQuestions(sub);
-      if (qs.length) printExamQuestionsAsPdf(sub.name, "My Mistakes ? Spaced Review", `${qs.length} saved questions`, qs, null, null, null, null, e.currentTarget);
+      if (qs.length) printExamQuestionsAsPdf(sub.name, "My Mistakes — Spaced Review", `${qs.length} saved questions`, qs, null, null, null, null, e.currentTarget);
     });
 
     // Progress page actions (Sync Code, Export, Safe Merge/Replace Import, Reset)
@@ -5848,7 +5946,6 @@
   document.getElementById("navMistakesBtn")?.addEventListener("click", () => navigateWithGuard("mistakes"));
   document.getElementById("navProgressBtn")?.addEventListener("click", () => navigateWithGuard("progress"));
   document.getElementById("mobHomeBtn")?.addEventListener("click", () => navigateWithGuard("home"));
-  document.getElementById("mobSearchBtn")?.addEventListener("click", (e) => openSearchModal(e.currentTarget));
   document.getElementById("mobMistakesBtn")?.addEventListener("click", () => navigateWithGuard("mistakes"));
   document.getElementById("mobProgressBtn")?.addEventListener("click", () => navigateWithGuard("progress"));
 

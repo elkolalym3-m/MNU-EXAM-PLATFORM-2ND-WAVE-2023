@@ -334,7 +334,12 @@
         }
         const res = await fetch(item.url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("text/html")) throw new Error(`Invalid PDF MIME for ${item.filename}`);
         const buf = new Uint8Array(await res.arrayBuffer());
+        if (buf.length < 5 || buf[0] !== 0x25 || buf[1] !== 0x50 || buf[2] !== 0x44 || buf[3] !== 0x46 || buf[4] !== 0x2d) {
+          throw new Error(`Invalid PDF header for ${item.filename}`);
+        }
         files.push({ name: item.filename, bytes: buf });
         done += 1;
       }
@@ -352,6 +357,7 @@
       const isInApp = /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua) || (isIOS && !/Safari/i.test(ua));
 
       let shared = false;
+      let needsTapToSave = false;
       if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
         try {
           const zFile = new File([blob], zipName, { type: "application/zip" });
@@ -360,10 +366,19 @@
             shared = true;
           }
         } catch (shErr) {
-          if (shErr && shErr.name === "AbortError") shared = true;
+          if (shErr && shErr.name === "AbortError") {
+            shared = true;
+          } else {
+            needsTapToSave = true;
+          }
         }
+      } else if (isIOS || isInApp) {
+        needsTapToSave = true;
       }
-      if (!shared) {
+
+      if (needsTapToSave && typeof window.__mnuShowReadyDownloadHud === "function") {
+        window.__mnuShowReadyDownloadHud(zipName, blob, null, `ZIP Ready (${files.length} PDFs) — Tap to Save`);
+      } else if (!shared) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -376,9 +391,14 @@
 
       if (btnEl) {
         btnEl.classList.add("mnu-dl-done");
-        btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-1.5 font-extrabold"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>All ${files.length} PDFs Saved</span></span>`;
+        const doneTxt = needsTapToSave ? `ZIP Ready (${files.length} PDFs)` : `All ${files.length} PDFs Saved`;
+        btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-1.5 font-extrabold"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>${doneTxt}</span></span>`;
       }
-      if (typeof showToast === "function") showToast(`Downloaded all ${files.length} PDFs (Lectures + Doctor Bank)!`);
+      if (typeof showToast === "function") {
+        showToast(needsTapToSave
+          ? `ZIP ready (${files.length} PDFs) — tap "Tap to Save" below to save to Files.`
+          : `Downloaded all ${files.length} PDFs (Lectures + Doctor Bank)!`);
+      }
       await new Promise((r) => setTimeout(r, 1200));
     } catch (err) {
       if (typeof showToast === "function") showToast("Could not bundle all PDFs. Check your connection and try again.");
@@ -759,115 +779,7 @@
   }
 
   function initAmbientCanvas() {
-    // v20.17: Pure 2-tone blended CSS backdrop (zero animated wave canvas)
-    const c = document.getElementById("mnuAmbientCanvas");
-    if (c) c.style.display = "none";
-    return;
-    const canvas = document.getElementById("mnuAmbientCanvas");
-    if (!canvas || canvas.dataset.v20Bound) return;
-    canvas.dataset.v20Bound = "1";
-
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return;
-
-    let w = 0;
-    let h = 0;
-    let dpr = 1;
-    let curRgb = hexToRgbTuple(_ambientAccentHex);
-
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.max(1, Math.floor(w * dpr));
-      canvas.height = Math.max(1, Math.floor(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize, { passive: true });
-
-    const orbs = Array.from({ length: 12 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 26 + Math.random() * 64,
-      vx: (Math.random() - 0.5) * 0.00009,
-      vy: (Math.random() - 0.5) * 0.00008,
-      phase: i * 0.78,
-      z: 0.45 + Math.random() * 0.75
-    }));
-
-    const draw = (t) => {
-      if (!_ambientRunning) return;
-      const targetRgb = hexToRgbTuple(_ambientAccentHex);
-      curRgb[0] += (targetRgb[0] - curRgb[0]) * 0.025;
-      curRgb[1] += (targetRgb[1] - curRgb[1]) * 0.025;
-      curRgb[2] += (targetRgb[2] - curRgb[2]) * 0.025;
-
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      ctx.clearRect(0, 0, w, h);
-
-      // Slow, peaceful silk breathing wave speed
-      const time = t * 0.00022;
-      const r0 = Math.round(curRgb[0]);
-      const g0 = Math.round(curRgb[1]);
-      const b0 = Math.round(curRgb[2]);
-
-      for (let layer = 0; layer < 3; layer++) {
-        ctx.beginPath();
-        const baseY = h * (0.28 + layer * 0.24);
-        const amp = (26 + layer * 16) * (w < 640 ? 0.65 : 1);
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += Math.max(24, Math.floor(w / 28))) {
-          const nx = x / Math.max(1, w);
-          const y =
-            baseY +
-            Math.sin(nx * 3.8 + time * (1 + layer * 0.3) + layer * 1.7) * amp +
-            Math.cos(nx * 2.2 - time * 0.65 + layer) * (amp * 0.52);
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h);
-        ctx.closePath();
-
-        const grad = ctx.createLinearGradient(0, baseY - amp, 0, h);
-        const alphaTop = isLight ? (0.05 - layer * 0.011) : (0.09 - layer * 0.019);
-        grad.addColorStop(0, `rgba(${r0}, ${g0}, ${b0}, ${Math.max(0.014, alphaTop)})`);
-        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grad;
-        ctx.fill();
-      }
-
-      for (let i = 0; i < orbs.length; i++) {
-        const o = orbs[i];
-        o.x = (o.x + o.vx + 1) % 1;
-        o.y = (o.y + o.vy + 1) % 1;
-        const px = o.x * w;
-        const py = o.y * h + Math.sin(time * 1.8 + o.phase) * 12 * o.z;
-        const rad = o.r * o.z;
-        const grd = ctx.createRadialGradient(px, py, 0, px, py, rad);
-        const a = (isLight ? 0.07 : 0.105) * o.z;
-        grd.addColorStop(0, `rgba(${r0}, ${g0}, ${b0}, ${a})`);
-        grd.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grd;
-        ctx.beginPath();
-        ctx.arc(px, py, rad, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      _ambientRaf = requestAnimationFrame(draw);
-    };
-
-    const start = () => {
-      if (_ambientRunning || document.hidden || isReducedMotion() || isPerfLite()) return;
-      _ambientRunning = true;
-      _ambientRaf = requestAnimationFrame(draw);
-    };
-    const stop = () => {
-      _ambientRunning = false;
-      if (_ambientRaf) cancelAnimationFrame(_ambientRaf);
-    };
-
-    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-    start();
+    // v20.25: Pure 2-tone CSS backdrop (legacy animated wave canvas removed)
   }
 
   /* ==========================================================================

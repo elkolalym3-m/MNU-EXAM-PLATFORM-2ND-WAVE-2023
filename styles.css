@@ -1476,7 +1476,7 @@ html[data-theme="light"] .pdf-page-card {
 .pdf-sepia-mode .pdf-page-card { background: #f5ebd6; }
 .pdf-sepia-mode .pdf-page-card canvas.pdf-render-canvas { filter: sepia(0.32) contrast(0.96) brightness(0.96) saturate(0.92); }
 .pdf-studio-overlay:fullscreen { padding: 0; }
-.pdf-studio-overlay:fullscreen .pdf-viewer-shell { width: 100vw; height: 100vh; border-radius: 0; border: none; }
+.pdf-studio-overlay:fullscreen .pdf-viewer-shell { width: 100vw; height: 100dvh; border-radius: 0; border: none; }
 .pdf-drawer-filters {
   display: flex;
   align-items: center;
@@ -7877,4 +7877,78 @@ html[data-theme="light"] main#appRoot span.border.rounded-full[class*="rose"] {
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 238, 241, 0.90) 100%) !important;
   border-color: rgba(244, 63, 94, 0.34) !important;
   color: #9f1239 !important;
+}
+
+
+/* v20.24 Cross-Browser 1-Tap Save Ready HUD (iOS Safari / In-App WebView gesture recovery) */
+.mnu-dl-hud.is-actionable {
+  pointer-events: auto;
+  padding-bottom: 12px;
+}
+.mnu-dl-hud-actions {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mnu-dl-hud-save-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+  color: #0b0f19;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+}
+.mnu-dl-hud-save-btn:active { transform: scale(0.96); }
+html[data-theme="light"] .mnu-dl-hud-save-btn {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.25);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.mnu-dl-hud-open-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  text-decoration: none;
+}
+html[data-theme="light"] .mnu-dl-hud-open-link {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+.mnu-dl-hud-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(248, 250, 252, 0.8);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+html[data-theme="light"] .mnu-dl-hud-close {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #334155;
 }

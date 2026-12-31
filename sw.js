@@ -1,14 +1,14 @@
-const CACHE_NAME = 'mnu-pharmacy-v178';
+const CACHE_NAME = 'mnu-pharmacy-v181';
 const PDF_CACHE = 'mnu-pdfs-v5';
 const CDN_HOSTS = new Set();
 
 // Ultra-slim instant-boot App Shell precache (crisp vector UI icons — zero raster icon overhead!)
 const CORE_PRECACHE = [
   './',
-  './manifest.json?v=178',
-  './styles.css?v=178',
-  './js/fx-engine.js?v=178',
-  './js/app.js?v=178',
+  './manifest.json?v=181',
+  './styles.css?v=181',
+  './js/fx-engine.js?v=181',
+  './js/app.js?v=181',
   './fonts/unbounded-latin.woff2',
   './fonts/onest-latin.woff2',
   './fonts/atkinson-400.woff2',
@@ -17,8 +17,8 @@ const CORE_PRECACHE = [
   './fonts/plex-arabic-500.woff2',
   './fonts/plex-arabic-600.woff2',
   './fonts/plex-arabic-700.woff2',
-  './favicon-32.png?v=178',
-  './assets/mnu-logo.webp?v=178'
+  './favicon-32.png?v=181',
+  './assets/mnu-logo.webp?v=181'
 ];
 
 self.addEventListener('install', (event) => {
@@ -101,7 +101,8 @@ self.addEventListener('fetch', (event) => {
         cache.match(event.request, { ignoreSearch: false }).then((cached) => {
           if (cached) return cached;
           return fetch(event.request).then((res) => {
-            if (res && res.status === 200) cache.put(event.request, res.clone());
+            const ct = (res && res.headers ? (res.headers.get('content-type') || '').toLowerCase() : '');
+            if (res && res.status === 200 && ct.includes('application/pdf')) cache.put(event.request, res.clone());
             return res;
           }).catch(() => cached || Response.error());
         })
