@@ -2431,7 +2431,7 @@
         let cachedBuf = null;
         if (typeof caches !== "undefined" && location.protocol.startsWith("http")) {
           try {
-            const pdfCache = await caches.open("mnu-pdfs-v4");
+            const pdfCache = await caches.open("mnu-pdfs-v5");
             const hit = await pdfCache.match(absPdfUrl);
             if (hit && hit.ok) cachedBuf = await hit.arrayBuffer();
           } catch (e) {}
@@ -2451,11 +2451,11 @@
             useWasm: true
           });
           doc = await loadingTask.promise;
-          // Quietly store full PDF into mnu-pdfs-v4 for 0ms repeat & offline opens
+          // Quietly store full PDF into mnu-pdfs-v5 for 0ms repeat & offline opens
           setTimeout(() => {
             if (typeof caches === "undefined") return;
             fetch(absPdfUrl, { priority: "low" }).then((r) => {
-              if (r && r.status === 200) caches.open("mnu-pdfs-v4").then((c) => c.put(absPdfUrl, r)).catch(() => {});
+              if (r && r.status === 200) caches.open("mnu-pdfs-v5").then((c) => c.put(absPdfUrl, r)).catch(() => {});
             }).catch(() => {});
           }, 1200);
         } else {
