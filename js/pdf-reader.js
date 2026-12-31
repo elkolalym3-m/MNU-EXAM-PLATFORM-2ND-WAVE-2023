@@ -231,6 +231,7 @@
   let scrollCards = [];
   let scrollRenderedZoom = new Map();
   let scrollInFlight = new Set();
+  const scrollInFlightTasks = new Map();
   let scrollPageIO = null;
   let scrollSharpenTimer = 0;
   let scrollSettleTimer = 0;
@@ -278,13 +279,13 @@
       isLowMem,
       maxDocs: (isMob || isLowMem) ? 1 : 3,
       maxThumbDocs: (isMob || isLowMem) ? 1 : 3,
-      maxScrollBitmaps: isLowMem ? 5 : isMob ? 8 : isTablet ? 10 : 14,
-      scrollEvictDist: isLowMem ? 2 : isMob ? 4 : 6,
+      maxScrollBitmaps: isLowMem ? 6 : isMob ? 10 : isTablet ? 12 : 16,
+      scrollEvictDist: isLowMem ? 3 : isMob ? 5 : 7,
       maxPx: isLowMem ? 1024 : isMob ? 1280 : 2400,
       maxDprBase: isLowMem ? 1.05 : isMob ? 1.2 : 1.75,
       maxDprZoom: isLowMem ? 1.35 : isMob ? 1.65 : 2.3,
       annotMaxW: (isMob || isLowMem) ? 1024 : 1800,
-      maxSlidePreloads: isLowMem ? 2 : isMob ? 4 : 6
+      maxSlidePreloads: isLowMem ? 3 : isMob ? 6 : 10
     };
   }
 
@@ -1281,7 +1282,8 @@
         ctx.scale(dpr, dpr);
         const task = page.render({ canvasContext: ctx, viewport: vp });
         activeRenderTasks.add(task);
-        try { await task.promise; } finally { activeRenderTasks.delete(task); }
+        scrollInFlightTasks.set(pageNum, task);
+        try { await task.promise; } finally { activeRenderTasks.delete(task); scrollInFlightTasks.delete(pageNum); }
 
         if (!isOpenFlag || viewMode !== "scroll" || session !== renderSession) {
           canvas.width = 0; canvas.height = 0;
@@ -1343,8 +1345,15 @@
 
   function ensureVisibleScrollPagesRendered() {
     if (!isOpenFlag || !curDoc || viewMode !== "scroll" || isPinching || !scrollCards.length) return;
+    // Cancel any far off-screen in-flight scroll renders immediately so visible page gets 0ms priority
+    for (const [inP, task] of Array.from(scrollInFlightTasks.entries())) {
+      if (Math.abs(inP - curPage) > 2) {
+        try { task.cancel?.(); } catch (e) {}
+        scrollInFlightTasks.delete(inP);
+      }
+    }
     const session = renderSession;
-    const candidates = [curPage, curPage + 1, curPage - 1].filter((p) => p >= 1 && p <= scrollCards.length);
+    const candidates = [curPage, curPage + 1, curPage - 1, curPage + 2, curPage - 2].filter((p) => p >= 1 && p <= scrollCards.length);
     for (const p of candidates) {
       const card = scrollCards[p - 1];
       if (!card) continue;
@@ -1507,7 +1516,7 @@
     }
     // Scroll-settle watchdog: guarantees visible pages NEVER stay blank after fast flings or eviction
     clearTimeout(scrollSettleTimer);
-    scrollSettleTimer = setTimeout(() => { ensureVisibleScrollPagesRendered(); }, 130);
+    scrollSettleTimer = setTimeout(() => { ensureVisibleScrollPagesRendered(); }, 90);
   }, { passive: true });
 
   async function mountScrollMode(targetPage, restoreScrollPos = null) {
@@ -1698,11 +1707,27 @@
     applySlideCameraTransform(false);
     bindAnnotCanvas(slideCardEl, () => curPage);
 
+    const stashOutgoingSlide = (oldCanvas) => {
+      if (!oldCanvas || !oldCanvas.width || !oldCanvas.height) return;
+      if (!opts.preserveCamera && prevPage >= 1 && prevPage !== target && !slidePreloadMap.has(prevPage)) {
+        const maxPreCap = getMemProfile().maxSlidePreloads;
+        while (slidePreloadMap.size >= maxPreCap) {
+          const firstK = slidePreloadMap.keys().next().value;
+          const evicted = slidePreloadMap.get(firstK);
+          if (evicted && evicted.canvas) { evicted.canvas.width = 0; evicted.canvas.height = 0; }
+          slidePreloadMap.delete(firstK);
+        }
+        slidePreloadMap.set(prevPage, { canvas: oldCanvas, page: null, cssVp: null });
+      } else {
+        try { oldCanvas.width = 0; oldCanvas.height = 0; } catch (e) {}
+      }
+    };
+
     // Instant 0ms paint from preload cache if available!
     const pre = !opts.preserveCamera && slidePreloadMap.get(target);
     if (pre && pre.canvas) {
       const old = slideCardEl.querySelector(".pdf-render-canvas");
-      if (old && old !== pre.canvas) { old.replaceWith(pre.canvas); old.width = 0; old.height = 0; }
+      if (old && old !== pre.canvas) { old.replaceWith(pre.canvas); stashOutgoingSlide(old); }
       else if (!old) slideCardEl.prepend(pre.canvas);
       slidePreloadMap.delete(target);
       slideRenderedKey = `${target}@1`;
@@ -1713,7 +1738,7 @@
       const res = await renderSlideBitmap(target, Math.max(1, camScale), session);
       if (!res || !isOpenFlag || viewMode !== "slide" || session !== renderSession) return;
       const old = slideCardEl.querySelector(".pdf-render-canvas");
-      if (old) { old.replaceWith(res.canvas); old.width = 0; old.height = 0; }
+      if (old) { old.replaceWith(res.canvas); stashOutgoingSlide(old); }
       else slideCardEl.prepend(res.canvas);
       slideRenderedKey = `${target}@${Math.round(Math.max(1, camScale) * 2) / 2}`;
       if (res.page && res.cssVp && (!getMemProfile().isMob || (drawerOpen && !!activeSearchQuery))) renderTextLayerOnCard(res.page, res.cssVp, slideCardEl, target, session);
@@ -2431,7 +2456,7 @@
         let cachedBuf = null;
         if (typeof caches !== "undefined" && location.protocol.startsWith("http")) {
           try {
-            const pdfCache = await caches.open("mnu-pdfs-v5");
+            const pdfCache = await caches.open("mnu-pdfs-v6");
             const hit = await pdfCache.match(absPdfUrl);
             if (hit && hit.ok) cachedBuf = await hit.arrayBuffer();
           } catch (e) {}
@@ -2451,11 +2476,11 @@
             useWasm: true
           });
           doc = await loadingTask.promise;
-          // Quietly store full PDF into mnu-pdfs-v5 for 0ms repeat & offline opens
+          // Quietly store full PDF into mnu-pdfs-v6 for 0ms repeat & offline opens
           setTimeout(() => {
             if (typeof caches === "undefined") return;
             fetch(absPdfUrl, { priority: "low" }).then((r) => {
-              if (r && r.status === 200) caches.open("mnu-pdfs-v5").then((c) => c.put(absPdfUrl, r)).catch(() => {});
+              if (r && r.status === 200) caches.open("mnu-pdfs-v6").then((c) => c.put(absPdfUrl, r)).catch(() => {});
             }).catch(() => {});
           }, 1200);
         } else {

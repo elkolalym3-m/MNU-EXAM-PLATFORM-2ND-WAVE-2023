@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.42";
-  const ASSET_VER = "155";
+  const APP_BUILD_ID = "2026-12-31-v19.43";
+  const ASSET_VER = "156";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -7052,7 +7052,7 @@
     };
   })();
 
-  // Silent Immediate Background PDF Pre-Cache into persistent mnu-pdfs-v5 (compressed 14.5 MB total, 2-way parallel)
+  // Silent Immediate Background PDF Pre-Cache into persistent mnu-pdfs-v6 (compressed 14.5 MB total, 2-way parallel)
   let _silentPdfCacheStarted = false;
   function startSilentPdfPrecache() {
     if (_silentPdfCacheStarted || typeof caches === "undefined" || !location.protocol.startsWith("http")) return;
@@ -7072,7 +7072,7 @@
     ];
     const run = async () => {
       try {
-        const cache = await caches.open("mnu-pdfs-v5");
+        const cache = await caches.open("mnu-pdfs-v6");
         let cursor = 0;
         const worker = async () => {
           while (cursor < queue.length) {

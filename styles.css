@@ -5145,6 +5145,11 @@ html[data-theme="light"] .mnu-dl-hud-track { background: rgba(15, 23, 42, 0.10);
   contain: layout paint style;
 }
 
+.pdf-page-card .pdf-render-canvas {
+  position: relative;
+  z-index: 1;
+}
+
 .pdf-page-card .pdf-lq-poster {
   position: absolute;
   inset: 0;
