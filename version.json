@@ -1,5 +1,6 @@
 {
-  "version": "2026-12-31-v20.15",
-  "build": "v171",
-  "label": "MNU v20.15 \u2014 Sculpted Liquid Glass Q1/168 Counter Pill & Pro Phosphor File-Arrow-Down Solved PDF Icon"
+  "version": "2026-12-31-v20.16",
+  "build": "2026-12-31-v20.16",
+  "assetVer": "172",
+  "label": "MNU v20.16 — Fix Infinite Refresh Loop & Cloudflare Redirect-Safe SW"
 }

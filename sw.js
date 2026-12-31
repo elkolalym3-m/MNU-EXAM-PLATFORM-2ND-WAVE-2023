@@ -1,15 +1,14 @@
-const CACHE_NAME = 'mnu-pharmacy-v171';
+const CACHE_NAME = 'mnu-pharmacy-v172';
 const PDF_CACHE = 'mnu-pdfs-v5';
 const CDN_HOSTS = new Set();
 
 // Ultra-slim instant-boot App Shell precache (crisp vector UI icons — zero raster icon overhead!)
 const CORE_PRECACHE = [
   './',
-  './index.html',
-  './manifest.json?v=171',
-  './styles.css?v=171',
-  './js/fx-engine.js?v=171',
-  './js/app.js?v=171',
+  './manifest.json?v=172',
+  './styles.css?v=172',
+  './js/fx-engine.js?v=172',
+  './js/app.js?v=172',
   './fonts/unbounded-latin.woff2',
   './fonts/onest-latin.woff2',
   './fonts/atkinson-400.woff2',
@@ -18,8 +17,8 @@ const CORE_PRECACHE = [
   './fonts/plex-arabic-500.woff2',
   './fonts/plex-arabic-600.woff2',
   './fonts/plex-arabic-700.woff2',
-  './favicon-32.png?v=171',
-  './assets/mnu-logo.webp?v=171'
+  './favicon-32.png?v=172',
+  './assets/mnu-logo.webp?v=172'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,7 +27,7 @@ self.addEventListener('install', (event) => {
       .then((cache) => Promise.allSettled(
         CORE_PRECACHE.map((url) =>
           fetch(url, { cache: 'no-cache' })
-            .then((res) => (res && res.status === 200 ? cache.put(url, res) : null))
+            .then((res) => (res && res.status === 200 && !res.redirected ? cache.put(url, res) : null))
             .catch(() => null)
         )
       ))
@@ -144,17 +143,17 @@ self.addEventListener('fetch', (event) => {
       caches.open(CACHE_NAME).then((cache) => {
         const netPromise = fetch(event.request, { cache: forceFresh ? 'no-store' : 'no-cache' })
           .then((res) => {
-            if (res && res.status === 200) {
-              cache.put('./index.html', res.clone());
+            if (res && res.status === 200 && !res.redirected) {
+              cache.put('./', res.clone());
             }
             return res;
           });
 
         if (forceFresh) {
-          return netPromise.catch(() => cache.match('./index.html').then((r) => r || cache.match('./')));
+          return netPromise.catch(() => cache.match('./'));
         }
 
-        return cache.match('./index.html').then((cached) => {
+        return cache.match('./').then((cached) => {
           if (cached) {
             event.waitUntil(netPromise.catch(() => null));
             return cached;

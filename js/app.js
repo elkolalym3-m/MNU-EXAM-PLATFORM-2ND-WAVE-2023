@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v20.15";
-  const ASSET_VER = "171";
+  const APP_BUILD_ID = "2026-12-31-v20.16";
+  const ASSET_VER = "172";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -6240,9 +6240,15 @@
         const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
+        const remoteVersion = data && (data.version || data.build);
         const remoteBuild = data && (data.build || data.version);
-        if (remoteBuild && remoteBuild !== APP_BUILD_ID) {
-          notifyUpdateAvailable(remoteBuild);
+        const matchesCurrent =
+          remoteVersion === APP_BUILD_ID ||
+          remoteBuild === APP_BUILD_ID ||
+          remoteBuild === `v${ASSET_VER}` ||
+          (data && String(data.assetVer || "") === ASSET_VER);
+        if (remoteVersion && !matchesCurrent) {
+          notifyUpdateAvailable(remoteVersion);
         }
       } catch (e) {}
     }
