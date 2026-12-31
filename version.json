@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.34",
-  "build": "2026-12-31-v19.34",
-  "releasedAt": "2026-12-31T10:28:00+02:00",
-  "notes": "MNU v19.34 — Zero-Drift PDF Pinch-to-Zoom (with Deadzone), Free Zoomed Panning & Mobile Address-Bar Resize Guard"
+  "version": "2026-12-31-v19.36",
+  "build": "2026-12-31-v19.36",
+  "releasedAt": "2026-12-31T10:38:00+02:00",
+  "notes": "MNU v19.36 — Zero-Shiver 120fps GPU Transform PDF Pinch-to-Zoom & Crisp Single-Frame Toolbar Zoom"
 }

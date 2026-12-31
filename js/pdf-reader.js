@@ -1313,43 +1313,8 @@
   function glideScrollZoom(targetZoom, anchorObj = null) {
     if (!curDoc || !scrollBodyEl || !scrollCards.length) return;
     cancelAnimationFrame(scrollGlideRaf);
-    const to = Math.max(0.5, Math.min(5.0, +targetZoom.toFixed(3)));
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || document.documentElement.classList.contains("perf-lite") || Math.abs(to - scrollZoom) < 0.01) {
-      applyScrollZoom(to, anchorObj, 100);
-      return;
-    }
-    const from = scrollZoom;
-    const start = performance.now();
-    const dur = 250;
-    const bRect = scrollBodyEl.getBoundingClientRect();
-    let anc = anchorObj;
-    if (!anc) {
-      const card = scrollCards[Math.max(0, Math.min(scrollCards.length - 1, curPage - 1))];
-      if (card) {
-        const cRect = card.getBoundingClientRect();
-        if (cRect.width > 10 && cRect.height > 10) {
-          const focusY = Math.max(cRect.top, Math.min(cRect.bottom, bRect.top + bRect.height * 0.35));
-          const focusX = bRect.left + bRect.width * 0.5;
-          anc = {
-            page: curPage,
-            relY: Math.max(0, Math.min(1, (focusY - cRect.top) / cRect.height)),
-            viewY: focusY - bRect.top,
-            relX: Math.max(0, Math.min(1, (focusX - cRect.left) / cRect.width)),
-            viewX: focusX - bRect.left
-          };
-        }
-      }
-    }
-    clearTimeout(scrollSharpenTimer);
-    const step = (now) => {
-      if (!isOpenFlag || viewMode !== "scroll" || !curDoc) return;
-      const p = Math.min(1, (now - start) / dur);
-      const k = 1 - Math.pow(1 - p, 3);
-      applyScrollZoom(from + (to - from) * k, anc, p < 1 ? -1 : 120);
-      if (p < 1) scrollGlideRaf = requestAnimationFrame(step);
-    };
-    scrollGlideRaf = requestAnimationFrame(step);
+    const to = Math.max(1.0, Math.min(4.0, +targetZoom.toFixed(3)));
+    applyScrollZoom(to, anchorObj, 90);
   }
 
   function syncVisibleScrollPage() {
@@ -1960,13 +1925,21 @@
     if (isOpenFlag && !isPinching) overlay.classList.remove("is-pinching");
   }, { capture: true, passive: true });
 
-  // SCROLL MODE (v19.34): Deliberate 2-finger pinch-to-zoom (with deadzone) + zero self-drift / zero double-tap surprise.
-  // At 100% Fit: strictly locked vertical scroll. When zoomed in: free natural panning with zero auto-jumping.
-  if (scrollBodyEl) {
+  // SCROLL MODE (v19.36): Zero-Jitter 120fps GPU Pinch-to-Zoom (pure transform during gesture, single commit on release).
+  // Zero layout reflow while pinching -> completely eliminates zoom shiver/shaking on iOS & Android.
+  if (scrollBodyEl && scrollStackEl) {
     let pStartDist = 0;
     let pStartZoom = 1;
+    let pTargetZoom = 1;
+    let pStartMidX = 0;
+    let pStartMidY = 0;
+    let pLastMidX = 0;
+    let pLastMidY = 0;
+    let pOriginX = 0;
+    let pOriginY = 0;
     let pEngaged = false;
     let pAnchor = null;
+    let pRaf = 0;
     const getTouchDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
     const captureScrollAnchor = (clientX, clientY) => {
       const bRect = scrollBodyEl.getBoundingClientRect();
@@ -1993,14 +1966,19 @@
       if (e.touches && e.touches.length === 2) {
         e.preventDefault();
         cancelAnimationFrame(scrollGlideRaf);
+        cancelAnimationFrame(pRaf);
         clearTimeout(scrollSharpenTimer);
         pStartDist = Math.max(12, getTouchDist(e.touches[0], e.touches[1]));
         pStartZoom = scrollZoom;
+        pTargetZoom = scrollZoom;
+        pStartMidX = pLastMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        pStartMidY = pLastMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        const sRect = scrollStackEl.getBoundingClientRect();
+        pOriginX = pStartMidX - sRect.left;
+        pOriginY = pStartMidY - sRect.top;
         pEngaged = false;
         isPinching = true;
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-        pAnchor = captureScrollAnchor(midX, midY);
+        pAnchor = captureScrollAnchor(pStartMidX, pStartMidY);
       }
     }, { passive: false });
 
@@ -2009,36 +1987,56 @@
       if (e.touches && e.touches.length === 2 && isPinching && pStartDist > 0) {
         e.preventDefault();
         const dist = getTouchDist(e.touches[0], e.touches[1]);
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
         if (!pEngaged) {
           if (Math.abs(dist - pStartDist) < 10) return; // Deadzone prevents accidental micro-zoom
           pEngaged = true;
           pStartDist = dist;
-          pStartZoom = scrollZoom;
+          pStartMidX = midX;
+          pStartMidY = midY;
+          const sRect = scrollStackEl.getBoundingClientRect();
+          pOriginX = midX - sRect.left;
+          pOriginY = midY - sRect.top;
+          scrollStackEl.style.willChange = "transform";
+          scrollStackEl.style.transformOrigin = `${pOriginX.toFixed(1)}px ${pOriginY.toFixed(1)}px`;
         }
-        const bRect = scrollBodyEl.getBoundingClientRect();
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-        if (pAnchor) {
-          pAnchor.viewX = midX - bRect.left;
-          pAnchor.viewY = midY - bRect.top;
+        pLastMidX = midX;
+        pLastMidY = midY;
+        pTargetZoom = Math.max(1.0, Math.min(4.0, pStartZoom * (dist / pStartDist)));
+        if (!pRaf) {
+          pRaf = requestAnimationFrame(() => {
+            pRaf = 0;
+            if (!isPinching || !pEngaged) return;
+            const ratio = pTargetZoom / Math.max(0.01, pStartZoom);
+            const dx = pLastMidX - pStartMidX;
+            const dy = pLastMidY - pStartMidY;
+            scrollStackEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${ratio.toFixed(4)})`;
+            if (zoomPctEl) zoomPctEl.textContent = Math.round(pTargetZoom * 100) + "%";
+          });
         }
-        const nextZ = Math.max(1.0, Math.min(4.0, pStartZoom * (dist / pStartDist)));
-        applyScrollZoom(nextZ, pAnchor, -1);
       }
     }, { passive: false });
 
     const finishScrollPinch = () => {
       if (!isPinching) return;
       isPinching = false;
+      cancelAnimationFrame(pRaf);
+      pRaf = 0;
       const wasEngaged = pEngaged;
       pEngaged = false;
       pStartDist = 0;
+      scrollStackEl.style.transform = "";
+      scrollStackEl.style.transformOrigin = "";
+      scrollStackEl.style.willChange = "";
       if (wasEngaged) {
-        if (scrollZoom <= 1.05) {
-          applyScrollZoom(1, pAnchor, 90);
-        } else {
-          scheduleScrollSharpen(110);
+        const bRect = scrollBodyEl.getBoundingClientRect();
+        if (pAnchor) {
+          pAnchor.viewX = pLastMidX - bRect.left;
+          pAnchor.viewY = pLastMidY - bRect.top;
         }
+        const finalZ = pTargetZoom <= 1.05 ? 1 : pTargetZoom;
+        applyScrollZoom(finalZ, pAnchor, 90);
       }
       pAnchor = null;
     };
