@@ -1904,76 +1904,6 @@
             <h2 class="mt-0.5 text-lg font-extrabold text-white sm:text-xl">Featured Assessments</h2>
 
             <div class="mt-4 grid grid-cols-1 gap-4 ${sub.finalExam && sub.doctorBank ? "md:grid-cols-2 lg:grid-cols-3" : (sub.finalExam || sub.doctorBank ? "md:grid-cols-2" : "max-w-xl")}">
-              ${sub.finalExam ? (() => {
-                const att = progress.attempts[sub.finalExam.id];
-                const saved = getSavedQuiz(sub.finalExam.id, sub.finalExam.questions.length);
-                const sol = getCompletedSolution(sub.finalExam.id);
-                return `
-                  <div class="group gold-rim surface-gold flex flex-col justify-between rounded-2xl p-5">
-                    <div>
-                      <div class="flex items-start gap-4">
-                        ${renderUiIconBadge(STUDIO_ASSETS.finalExam, "md", "#d4af37")}
-                        <div class="min-w-0 flex-1">
-                          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/90">${escapeHtml(sub.finalExam.badge)}</p>
-                          <h3 class="mt-1 text-base font-extrabold text-white sm:text-lg">${escapeHtml(sub.finalExam.title)}</h3>
-                          <p class="mt-1 text-xs leading-relaxed text-slate-300/90">${escapeHtml(sub.finalExam.subtitle)}</p>
-                        </div>
-                      </div>
-
-                      <div class="mt-3.5 flex flex-wrap gap-2">
-                        ${att ? `<span class="tabular-nums inline-flex items-center gap-1 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">✓ Best: ${att.bestPct}% (${att.bestCorrect}/${att.total})</span>` : ""}
-                        ${saved ? `<span class="tabular-nums inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1 text-xs font-bold text-amber-200">⏸ Paused • Q${saved.currentIndex + 1} (${saved.answeredCount}/${saved.total})</span>` : ""}
-                      </div>
-                    </div>
-
-                    <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4">
-                      ${sol ? `
-                        <button type="button" data-review-key="${escapeHtml(sub.finalExam.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-sm">
-                          <span>Review Answers</span>
-                        </button>
-                      ` : ""}
-                      <button id="printFinalExamPdfBtn" type="button" title="Save Final Exam questions as PDF" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-bold text-slate-200 hover:border-amber-400/40 hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
-                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M18 14.5C18 17.3284 17.9998 20.2424 17.1211 21.1211C16.2424 21.9998 14.8284 22 12 22C9.17158 22 7.75759 21.9998 6.87891 21.1211C6.00023 20.2424 6 17.3284 6 14.5H18ZM9 19C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9ZM9 16C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9Z" clip-rule="evenodd"/><path fill="currentColor" d="M17 9C17.5523 9 18 9.44772 18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9Z"/><path fill="currentColor" d="M9 9.25C9.41421 9.25 9.75 9.58579 9.75 10C9.75 10.4142 9.41421 10.75 9 10.75H6C5.58579 10.75 5.25 10.4142 5.25 10C5.25 9.58579 5.58579 9.25 6 9.25H9Z"/><path fill="currentColor" d="M12 2C14.8283 2 16.2424 2.00025 17.1211 2.87891C17.6133 3.37122 17.8296 4.03157 17.9248 5.01465C17.3658 4.99979 16.7476 4.99998 16.0703 5H7.92969C7.25208 4.99998 6.63346 4.99977 6.07422 5.01465C6.1694 4.03147 6.38657 3.37125 6.87891 2.87891C7.75759 2.00034 9.1717 2 12 2Z"/><g fill="currentColor" opacity=".5"><path d="M13 19C13.4142 19 13.75 19.3358 13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13Z"/><path d="M16 6C18.8284 6 20.2424 6.00023 21.1211 6.87891C21.9998 7.75759 22 9.17157 22 12C22 14.8284 21.9998 16.2424 21.1211 17.1211C20.6265 17.6156 19.9622 17.8322 18.9717 17.9268C18.9996 17.2041 19 15.3521 19 14.5C19.2761 14.5 19.5 14.2761 19.5 14C19.5 13.7239 19.2761 13.5 19 13.5H5C4.72386 13.5 4.5 13.7239 4.5 14C4.5 14.2761 4.72386 14.5 5 14.5C4.99999 15.3522 5.00035 17.204 5.02832 17.9268C4.0378 17.8322 3.37346 17.6156 2.87891 17.1211C2.00023 16.2424 2 14.8284 2 12C2 9.17157 2.00023 7.75759 2.87891 6.87891C3.75759 6.00023 5.17157 6 8 6H16Z"/><path d="M15 16C15.4142 16 15.75 16.3358 15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15Z"/></g></svg>
-                        <span>Exam PDF</span>
-                      </button>
-                      <button id="startFinalExamBtn" type="button" class="gold-btn flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-                        <span>${saved ? `Continue (Q${saved.currentIndex + 1})` : sol ? "Retake" : "Start Final Exam"}</span>
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                      </button>
-                      ${saved ? `<button id="restartFinalExamBtn" type="button" title="Start over from Q1" class="min-h-[44px] rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 transition-colors">Restart</button>` : ""}
-                    </div>
-                  </div>
-                `;
-              })() : ""}
-
-              ${sub.doctorBank && sub.doctorBank.giveName && sub.doctorBank.giveName.length > 0 ? `
-                  <div class="group gold-rim surface-obsidian flex flex-col justify-between rounded-2xl border border-amber-400/30 bg-gradient-to-br from-[#19140c] via-[#0b0d13] to-[#120e09] p-5">
-                    <div>
-                      <div class="flex items-start gap-4">
-                        ${renderUiIconBadge("notes", "md", "#f59e0b")}
-                        <div class="min-w-0 flex-1">
-                          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/90">Written &amp; Complete Bank</p>
-                          <h3 class="mt-1 text-base font-extrabold text-white sm:text-lg">${escapeHtml(sub.doctorBank.writtenLabel || "Written & Complete")} (${sub.doctorBank.giveName.length} Qs)</h3>
-                          <p class="mt-1 text-xs leading-relaxed text-slate-300/90">Dedicated complete, give-name &amp; short-answer questions separated from MCQs.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4">
-                      <button id="printWrittenPdfBtn" type="button" title="Download Written &amp; Complete Questions as PDF" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-bold text-slate-200 hover:border-amber-400/40 hover:bg-white/10 transition-colors">
-                        <svg width="17" height="17" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg>
-                        <span>Exam PDF</span>
-                      </button>
-                      <button id="openGiveNameBtn" type="button" class="gold-btn flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-                        <span>Start Complete (${sub.doctorBank.giveName.length})</span>
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-                      </button>
-                    </div>
-                  </div>
-                ` : ""}
-
               ${sub.doctorBank ? (() => {
                 const att = progress.attempts[sub.doctorBank.id];
                 const saved = getSavedQuiz(sub.doctorBank.id, sub.doctorBank.questions.length);
@@ -2014,10 +1944,7 @@
                           <span>Original PDF</span>
                         </button>
                       ` : ""}
-                      <button id="printDoctorBankPdfBtn" type="button" title="Save Doctor Bank MCQs as PDF" class="${sub.doctorBank.pdfUrl ? "" : "col-span-2 "}inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:border-amber-400/40 hover:bg-white/10 transition-colors">
-                        <svg width="15" height="15" class="h-4 w-4 shrink-0 pro-ic-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 8.5V4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5v4" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" /><rect x="3" y="8.5" width="18" height="8.5" rx="2.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" /><rect x="7" y="14" width="10" height="7" rx="1.5" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" /><circle cx="17.5" cy="11.5" r="0.9" fill="currentColor" /></svg>
-                        <span>Exam PDF</span>
-                      </button>
+                      <button id="printDoctorBankPdfBtn" type="button" title="Download Doctor Bank MCQs as PDF" class="${sub.doctorBank.pdfUrl ? "" : "col-span-2 "}mnu-dl-gold-ui inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="17" height="17" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg><span>Exam PDF</span></button>
                       ${sol ? `
                         <button type="button" data-review-key="${escapeHtml(sub.doctorBank.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn col-span-2 flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/22 transition-colors">
                           <span class="inline-flex items-center gap-1.5">${IC.check}Review Saved MCQ Answers (${sol.pct}%)</span>
@@ -2027,6 +1954,70 @@
                   </div>
                 `;
               })() : ""}
+
+              ${sub.finalExam ? (() => {
+                const att = progress.attempts[sub.finalExam.id];
+                const saved = getSavedQuiz(sub.finalExam.id, sub.finalExam.questions.length);
+                const sol = getCompletedSolution(sub.finalExam.id);
+                return `
+                  <div class="group gold-rim surface-gold flex flex-col justify-between rounded-2xl p-5">
+                    <div>
+                      <div class="flex items-start gap-4">
+                        ${renderUiIconBadge(STUDIO_ASSETS.finalExam, "md", "#d4af37")}
+                        <div class="min-w-0 flex-1">
+                          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/90">${escapeHtml(sub.finalExam.badge)}</p>
+                          <h3 class="mt-1 text-base font-extrabold text-white sm:text-lg">${escapeHtml(sub.finalExam.title)}</h3>
+                          <p class="mt-1 text-xs leading-relaxed text-slate-300/90">${escapeHtml(sub.finalExam.subtitle)}</p>
+                        </div>
+                      </div>
+
+                      <div class="mt-3.5 flex flex-wrap gap-2">
+                        ${att ? `<span class="tabular-nums inline-flex items-center gap-1 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">✓ Best: ${att.bestPct}% (${att.bestCorrect}/${att.total})</span>` : ""}
+                        ${saved ? `<span class="tabular-nums inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1 text-xs font-bold text-amber-200">⏸ Paused • Q${saved.currentIndex + 1} (${saved.answeredCount}/${saved.total})</span>` : ""}
+                      </div>
+                    </div>
+
+                    <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4">
+                      ${sol ? `
+                        <button type="button" data-review-key="${escapeHtml(sub.finalExam.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-sm">
+                          <span>Review Answers</span>
+                        </button>
+                      ` : ""}
+                      <button id="printFinalExamPdfBtn" type="button" title="Download Final Exam as PDF" class="mnu-dl-gold-ui inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="17" height="17" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg><span>Exam PDF</span></button>
+                      <button id="startFinalExamBtn" type="button" class="gold-btn flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                        <span>${saved ? `Continue (Q${saved.currentIndex + 1})` : sol ? "Retake" : "Start Final Exam"}</span>
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                      </button>
+                      ${saved ? `<button id="restartFinalExamBtn" type="button" title="Start over from Q1" class="min-h-[44px] rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 transition-colors">Restart</button>` : ""}
+                    </div>
+                  </div>
+                `;
+              })() : ""}
+
+              ${sub.doctorBank && sub.doctorBank.giveName && sub.doctorBank.giveName.length > 0 ? `
+                  <div class="group gold-rim surface-obsidian flex flex-col justify-between rounded-2xl border border-amber-400/30 bg-gradient-to-br from-[#19140c] via-[#0b0d13] to-[#120e09] p-5">
+                    <div>
+                      <div class="flex items-start gap-4">
+                        ${renderUiIconBadge("notes", "md", "#f59e0b")}
+                        <div class="min-w-0 flex-1">
+                          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/90">Written &amp; Complete Bank</p>
+                          <h3 class="mt-1 text-base font-extrabold text-white sm:text-lg">${escapeHtml(sub.doctorBank.writtenLabel || "Written & Complete")} (${sub.doctorBank.giveName.length} Qs)</h3>
+                          <p class="mt-1 text-xs leading-relaxed text-slate-300/90">Dedicated complete, give-name &amp; short-answer questions separated from MCQs.</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4">
+                      <button id="printWrittenPdfBtn" type="button" title="Download Written &amp; Complete Questions as PDF" class="mnu-dl-gold-ui inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="17" height="17" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg><span>Exam PDF</span></button>
+                      <button id="openGiveNameBtn" type="button" class="gold-btn flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                        <span>Start Complete (${sub.doctorBank.giveName.length})</span>
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                ` : ""}
 
               <!-- My Mistakes Card -->
               <div class="group rose-rim surface-obsidian flex flex-col justify-between rounded-2xl border border-rose-400/25 bg-gradient-to-br from-[#190f13] via-[#0b0d13] to-[#110a0e] p-4">
@@ -4302,6 +4293,68 @@
     });
 
     document.getElementById("startGlobalMistakesBtn")?.addEventListener("click", startGlobalMistakesSession);
+
+    // Per-Subject Mistakes Hub Actions (Practice, Clear, Browse, Open Clean Subject)
+    document.getElementById("mistakesBackSubjectsBtn")?.addEventListener("click", () => {
+      navigateWithGuard("home");
+    });
+    document.querySelectorAll(".mistakes-open-sub-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const subId = btn.getAttribute("data-open-sub");
+        if (subId) openSubject(subId);
+      });
+    });
+    document.querySelectorAll(".practice-sub-mistakes-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const subId = btn.getAttribute("data-sub-id");
+        const sub = SUBJECTS.find((s) => s.id === subId);
+        if (!sub) return;
+        if (sub.dataFile && !sub.loaded) {
+          showToast("Loading subject questions…");
+          try { await ensureSubjectLoaded(sub); } catch (e) { showToast("Could not load subject."); return; }
+        }
+        const qs = getSubjectMistakeQuestions(sub);
+        if (!qs.length) { showToast("No mistakes saved for this subject."); return; }
+        state.selectedSubjectId = sub.id;
+        startQuizSession({
+          title: `${sub.name} — My Mistakes`,
+          subtitle: "Focused review of your missed questions. Correct answers clear automatically.",
+          quizKey: `${sub.id}-mistakes`,
+          rawQuestions: qs,
+          mode: "practice",
+          timerEnabled: false,
+          resumeIfSaved: false,
+          returnView: "mistakes",
+          returnSubjectId: sub.id
+        });
+      });
+    });
+    document.querySelectorAll(".clear-sub-mistakes-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const subId = btn.getAttribute("data-sub-id");
+        const sub = SUBJECTS.find((s) => s.id === subId);
+        if (!sub) return;
+        openModal(
+          "Clear Subject Mistakes?",
+          `Remove all saved mistakes for ${sub.name}?`,
+          [
+            { label: "Cancel", primary: false },
+            {
+              label: "Clear",
+              danger: true,
+              onClick: () => {
+                const ids = (progress.mistakes && progress.mistakes[sub.id]) || [];
+                if (progress.sr) ids.forEach((id) => delete progress.sr[id]);
+                if (progress.mistakes) progress.mistakes[sub.id] = [];
+                saveProgress(progress);
+                showToast(`Cleared ${sub.name} mistakes.`);
+                render();
+              }
+            }
+          ]
+        );
+      });
+    });
 
     document.getElementById("clearMistakesBtn")?.addEventListener("click", () => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);

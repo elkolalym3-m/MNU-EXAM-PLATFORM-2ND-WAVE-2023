@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mnu-pharmacy-v138';
+const CACHE_NAME = 'mnu-pharmacy-v141';
 const PDF_CACHE = 'mnu-pdfs-v4';
 const CDN_HOSTS = new Set();
 

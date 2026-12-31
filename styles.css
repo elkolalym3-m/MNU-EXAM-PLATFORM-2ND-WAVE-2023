@@ -4078,3 +4078,106 @@ html[data-theme="light"] #mobileBottomNav .glass-nav-tab[aria-current="page"]::a
   overscroll-behavior: contain !important;
   -webkit-overflow-scrolling: touch;
 }
+
+
+/* U. MNU v19.25 — Apple Liquid Glass Bottom Bar, Restored Two-Tone Blended Backdrop + Pharmacy Motifs & Unified Gold PDF UI */
+#pharmaBackdrop {
+  background:
+    radial-gradient(ellipse 85% 65% at 12% 8%, rgba(212, 175, 55, 0.20) 0%, rgba(180, 134, 28, 0.06) 44%, transparent 72%),
+    radial-gradient(ellipse 90% 70% at 88% 88%, rgba(79, 110, 247, 0.22) 0%, rgba(116, 86, 232, 0.08) 45%, transparent 74%),
+    linear-gradient(145deg, #070914 0%, #0b0d18 48%, #100e09 100%) !important;
+}
+html[data-theme="light"] #pharmaBackdrop {
+  background:
+    radial-gradient(ellipse 85% 65% at 12% 8%, rgba(235, 186, 60, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 85% 70% at 88% 88%, rgba(120, 152, 245, 0.16) 0%, transparent 72%),
+    linear-gradient(145deg, #faf7f0 0%, #f5efe0 100%) !important;
+}
+.pharma-motif-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(247, 224, 146, 0.15);
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-theme="light"] .pharma-motif-layer {
+  color: rgba(154, 110, 22, 0.13);
+}
+#mobileBottomNav .glass-nav-pill {
+  max-width: 312px !important;
+  height: 60px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 42%, rgba(16, 20, 36, 0.34) 100%) !important;
+  backdrop-filter: blur(36px) saturate(240%) brightness(1.12) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(240%) brightness(1.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.30) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.14),
+    inset 0 0 24px rgba(255, 255, 255, 0.06),
+    0 24px 48px -12px rgba(0, 0, 0, 0.78),
+    0 2px 12px rgba(0, 0, 0, 0.32) !important;
+}
+#mobileBottomNav .glass-nav-pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px 14px auto 14px;
+  height: 44%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 60%, transparent 100%) !important;
+  pointer-events: none;
+  z-index: 0;
+}
+#mobileBottomNav .glass-nav-tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 5px 8px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(245, 200, 80, 0.10) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  pointer-events: none;
+  z-index: -1;
+}
+html[data-theme="light"] #mobileBottomNav .glass-nav-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 252, 245, 0.56) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    inset 0 2px 1px #ffffff,
+    inset 0 -1px 1px rgba(180, 134, 28, 0.22),
+    0 20px 42px -12px rgba(15, 23, 42, 0.24) !important;
+}
+html[data-theme="light"] #mobileBottomNav .glass-nav-tab[aria-current="page"]::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(245, 210, 120, 0.22) 100%);
+  border-color: rgba(180, 134, 28, 0.26);
+}
+.mnu-dl-gold-ui {
+  background: linear-gradient(135deg, rgba(245, 198, 72, 0.20) 0%, rgba(212, 160, 36, 0.10) 100%);
+  border: 1px solid rgba(245, 200, 80, 0.44);
+  color: #fef3c7;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.26), 0 8px 20px -10px rgba(212, 175, 55, 0.32);
+}
+.mnu-dl-gold-ui:hover {
+  background: linear-gradient(135deg, rgba(245, 198, 72, 0.30) 0%, rgba(212, 160, 36, 0.18) 100%);
+  border-color: rgba(253, 224, 120, 0.68);
+  color: #fffbeb;
+  transform: translate3d(0, -1px, 0);
+}
+html[data-theme="light"] .mnu-dl-gold-ui {
+  background: linear-gradient(135deg, #f6e6b8 0%, #edd48b 100%);
+  border-color: rgba(168, 120, 22, 0.42);
+  color: #5c3a04;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 6px 16px -8px rgba(140, 98, 16, 0.24);
+}
+.pdf-split-pill .download-pdf-btn {
+  background: linear-gradient(135deg, rgba(245, 198, 72, 0.22) 0%, rgba(212, 160, 36, 0.12) 100%) !important;
+  border-left: 1px solid rgba(245, 200, 80, 0.38) !important;
+  color: #fef3c7 !important;
+}
+html[data-theme="light"] .pdf-split-pill .download-pdf-btn {
+  background: linear-gradient(135deg, #f6e6b8 0%, #edd48b 100%) !important;
+  border-left-color: rgba(168, 120, 22, 0.32) !important;
+  color: #5c3a04 !important;
+}
