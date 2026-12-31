@@ -281,10 +281,10 @@
       maxScrollBitmaps: isLowMem ? 3 : isMob ? 4 : isTablet ? 5 : 7,
       scrollEvictDist: isLowMem ? 1 : isMob ? 2 : 3,
       maxPx: isLowMem ? 1024 : isMob ? 1280 : 2400,
-      maxDprBase: isLowMem ? 1.15 : isMob ? 1.35 : 2.0,
+      maxDprBase: isLowMem ? 1.05 : isMob ? 1.2 : 1.75,
       maxDprZoom: isLowMem ? 1.35 : isMob ? 1.65 : 2.3,
       annotMaxW: (isMob || isLowMem) ? 1024 : 1800,
-      maxSlidePreloads: isLowMem ? 1 : isMob ? 1 : 3
+      maxSlidePreloads: isLowMem ? 1 : isMob ? 2 : 3
     };
   }
 
@@ -1506,7 +1506,6 @@
       badge.className = "pdf-page-badge tabular-nums";
       badge.textContent = `${p} / ${totalPages}`;
       card.appendChild(badge);
-      bindAnnotCanvas(card, () => p);
       frag.appendChild(card);
       scrollCards.push(card);
     }
@@ -1609,7 +1608,8 @@
       const vp1 = page.getViewport({ scale: 1, rotation: pageRotation });
       const baseFit = Math.min(slideBaseW / vp1.width, slideBaseH / vp1.height);
       const mp = getMemProfile();
-      const dpr = Math.min((window.devicePixelRatio || 1) * Math.max(1, scaleMul), mp.maxDprZoom, mp.maxPx / Math.max(1, slideBaseW));
+      const dprCap = scaleMul > 1.05 ? mp.maxDprZoom : mp.maxDprBase;
+      const dpr = Math.min((window.devicePixelRatio || 1) * Math.max(1, scaleMul), dprCap, mp.maxPx / Math.max(1, slideBaseW));
       const vp = page.getViewport({ scale: baseFit * dpr, rotation: pageRotation });
       const cssVp = page.getViewport({ scale: baseFit, rotation: pageRotation });
       const canvas = document.createElement("canvas");
@@ -1672,7 +1672,7 @@
       else if (!old) slideCardEl.prepend(pre.canvas);
       slidePreloadMap.delete(target);
       slideRenderedKey = `${target}@1`;
-      if (pre.page && pre.cssVp) renderTextLayerOnCard(pre.page, pre.cssVp, slideCardEl, target, session);
+      if (pre.page && pre.cssVp && (!getMemProfile().isMob || (drawerOpen && !!activeSearchQuery))) renderTextLayerOnCard(pre.page, pre.cssVp, slideCardEl, target, session);
       redrawCardAnnot(slideCardEl, target, null);
       if (loaderEl) loaderEl.classList.add("is-hidden");
     } else {
@@ -1682,7 +1682,7 @@
       if (old) { old.replaceWith(res.canvas); old.width = 0; old.height = 0; }
       else slideCardEl.prepend(res.canvas);
       slideRenderedKey = `${target}@${Math.round(Math.max(1, camScale) * 2) / 2}`;
-      if (res.page && res.cssVp) renderTextLayerOnCard(res.page, res.cssVp, slideCardEl, target, session);
+      if (res.page && res.cssVp && (!getMemProfile().isMob || (drawerOpen && !!activeSearchQuery))) renderTextLayerOnCard(res.page, res.cssVp, slideCardEl, target, session);
       redrawCardAnnot(slideCardEl, target, null);
       if (loaderEl) loaderEl.classList.add("is-hidden");
     }
@@ -2391,15 +2391,31 @@
       if (activeFetchCtrl) { try { activeFetchCtrl.abort(); } catch (e) {} activeFetchCtrl = null; }
       let doc = pdfDocCache.get(url);
       if (!doc) {
-        activeFetchCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const fetchOpts = activeFetchCtrl ? { signal: activeFetchCtrl.signal } : undefined;
-        const [pdfjs, res] = await Promise.all([loadPdfJs(), fetch(url, fetchOpts), annotReady]);
+        const [pdfjs] = await Promise.all([loadPdfJs(), annotReady]);
         if (!isOpenFlag || session !== renderSession) return;
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const buf = await res.arrayBuffer();
-        activeFetchCtrl = null;
-        if (!isOpenFlag || session !== renderSession) return;
-        doc = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, useWasm: false }).promise;
+        const absPdfUrl = new URL(url, document.baseURI).href;
+        if (location.protocol.startsWith("http")) {
+          const loadingTask = pdfjs.getDocument({
+            url: absPdfUrl,
+            rangeChunkSize: 65536,
+            disableRange: false,
+            disableStream: false,
+            disableAutoFetch: false,
+            isEvalSupported: false,
+            useWasm: true
+          });
+          doc = await loadingTask.promise;
+        } else {
+          activeFetchCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const fetchOpts = activeFetchCtrl ? { signal: activeFetchCtrl.signal } : undefined;
+          const res = await fetch(url, fetchOpts);
+          if (!isOpenFlag || session !== renderSession) return;
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const buf = await res.arrayBuffer();
+          activeFetchCtrl = null;
+          if (!isOpenFlag || session !== renderSession) return;
+          doc = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, useWasm: true }).promise;
+        }
         if (!isOpenFlag || session !== renderSession) { try { doc.destroy(); } catch (e) {} return; }
         const maxDocs = getMemProfile().maxDocs;
         while (pdfDocCache.size >= maxDocs) {
