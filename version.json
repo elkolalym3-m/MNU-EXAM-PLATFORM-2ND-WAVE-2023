@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.28",
-  "build": "2026-12-31-v19.28",
-  "releasedAt": "2026-12-31T09:46:00+02:00",
-  "notes": "MNU v19.28 — Forge UI Spring Accordion for Featured Assessments (Doctor Bank, Final Exam, Written & Complete, My Mistakes) + Bespoke Written Pen Icon"
+  "version": "2026-12-31-v19.29",
+  "build": "2026-12-31-v19.29",
+  "releasedAt": "2026-12-31T09:50:00+02:00",
+  "notes": "MNU v19.29 — Locked Zero-Drift Vertical PDF Scroll, Mobile PDF ReferenceError Fix & High-Contrast Light Mode Icons"
 }

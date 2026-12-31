@@ -1135,11 +1135,20 @@
     return Math.max(260, measured);
   }
 
+  function syncScrollZoomLock() {
+    if (!scrollBodyEl) return;
+    const zoomed = scrollZoom > 1.01;
+    scrollBodyEl.classList.toggle("is-zoomed", zoomed);
+    if (!zoomed && scrollBodyEl.scrollLeft !== 0) {
+      scrollBodyEl.scrollLeft = 0;
+    }
+  }
+
   function computeScrollFitScale(w) {
     const vw = document.documentElement.clientWidth || window.innerWidth || 1080;
     const safeW = Math.min(w > 120 ? w : getSafeScrollWidth(), vw);
     const isMob = safeW < 640;
-    const availW = Math.max(240, Math.min(safeW - (isMob ? 16 : 28), 960));
+    const availW = Math.max(240, Math.min(safeW - (isMob ? 20 : 36), 960));
     return availW / Math.max(1, basePageW);
   }
 
@@ -1193,7 +1202,7 @@
           cardEl.prepend(canvas);
         }
         scrollRenderedZoom.set(pageNum, targetZoom);
-        if (!mp.isMob || (searchBarEl && !searchBarEl.classList.contains("hidden"))) renderTextLayerOnCard(page, vp, cardEl, pageNum, session);
+        if (!mp.isMob || (drawerOpen && !!activeSearchQuery)) renderTextLayerOnCard(page, vp, cardEl, pageNum, session);
         redrawCardAnnot(cardEl, pageNum, null);
         if (loaderEl) loaderEl.classList.add("is-hidden");
 
@@ -1271,7 +1280,8 @@
       }
     }
 
-    scrollZoom = clamped;
+    scrollZoom = Math.abs(clamped - 1) < 0.02 ? 1 : clamped;
+    syncScrollZoomLock();
     syncZoomUI();
     suppressScrollSync = true;
 
@@ -1290,12 +1300,12 @@
       const targetCard = scrollCards[anc.page - 1];
       const newCRect = targetCard.getBoundingClientRect();
       const nextTop = scrollBodyEl.scrollTop + (newCRect.top - bRect.top) + anc.relY * newCRect.height - anc.viewY;
-      const nextLeft = scrollBodyEl.scrollLeft + (newCRect.left - bRect.left) + anc.relX * newCRect.width - anc.viewX;
+      const nextLeft = scrollZoom <= 1.01 ? 0 : scrollBodyEl.scrollLeft + (newCRect.left - bRect.left) + anc.relX * newCRect.width - anc.viewX;
       scrollBodyEl.scrollTop = Math.max(0, Math.round(nextTop));
       scrollBodyEl.scrollLeft = Math.max(0, Math.round(nextLeft));
     } else {
       scrollBodyEl.scrollTop = 0;
-      scrollBodyEl.scrollLeft = Math.max(0, Math.round((scrollBodyEl.scrollWidth - scrollBodyEl.clientWidth) * 0.5));
+      scrollBodyEl.scrollLeft = scrollZoom <= 1.01 ? 0 : Math.max(0, Math.round((scrollBodyEl.scrollWidth - scrollBodyEl.clientWidth) * 0.5));
     }
 
     requestAnimationFrame(() => { suppressScrollSync = false; });
@@ -1379,6 +1389,9 @@
   }
 
   scrollBodyEl?.addEventListener("scroll", () => {
+    if (scrollZoom <= 1.01 && scrollBodyEl.scrollLeft !== 0) {
+      scrollBodyEl.scrollLeft = 0;
+    }
     if (suppressScrollSync || isPinching || viewMode !== "scroll" || scrollPageRaf) return;
     scrollPageRaf = requestAnimationFrame(() => {
       scrollPageRaf = 0;
@@ -1421,20 +1434,21 @@
     suppressScrollSync = true;
     releaseCanvasesIn(scrollStackEl);
     scrollStackEl.replaceChildren(frag);
+    syncScrollZoomLock();
     syncZoomUI();
 
     const pIdx = Math.max(0, Math.min(scrollCards.length - 1, targetPage - 1));
     if (restoreScrollPos) {
       scrollBodyEl.scrollTop = restoreScrollPos.top || 0;
-      scrollBodyEl.scrollLeft = restoreScrollPos.left || 0;
+      scrollBodyEl.scrollLeft = scrollZoom <= 1.01 ? 0 : (restoreScrollPos.left || 0);
     } else if (pIdx > 0 && scrollCards[pIdx]) {
       const bRect = scrollBodyEl.getBoundingClientRect();
       const cRect = scrollCards[pIdx].getBoundingClientRect();
       scrollBodyEl.scrollTop = Math.max(0, Math.round(scrollBodyEl.scrollTop + (cRect.top - bRect.top) - 10));
-      scrollBodyEl.scrollLeft = Math.max(0, Math.round((scrollBodyEl.scrollWidth - scrollBodyEl.clientWidth) * 0.5));
+      scrollBodyEl.scrollLeft = scrollZoom <= 1.01 ? 0 : Math.max(0, Math.round((scrollBodyEl.scrollWidth - scrollBodyEl.clientWidth) * 0.5));
     } else {
       scrollBodyEl.scrollTop = 0;
-      scrollBodyEl.scrollLeft = Math.max(0, Math.round((scrollBodyEl.scrollWidth - scrollBodyEl.clientWidth) * 0.5));
+      scrollBodyEl.scrollLeft = scrollZoom <= 1.01 ? 0 : Math.max(0, Math.round((scrollBodyEl.scrollWidth - scrollBodyEl.clientWidth) * 0.5));
     }
     updatePageUI(targetPage);
     attachScrollObserver(session);
@@ -2218,7 +2232,7 @@
       const persistedPage = getSavedLastPage(url);
       const explicitPage = typeof initialPage === "number" && initialPage >= 1 ? Math.min(totalPages, Math.floor(initialPage)) : null;
       const startPage = explicitPage || (saved ? Math.max(1, Math.min(totalPages, saved.page || 1)) : (persistedPage ? Math.min(totalPages, persistedPage) : 1));
-      scrollZoom = saved && saved.scrollZoom ? saved.scrollZoom : 1;
+      scrollZoom = saved && saved.scrollZoom && Math.abs(saved.scrollZoom - 1) >= 0.02 ? saved.scrollZoom : 1;
       syncModeUI();
 
       if (viewMode === "slide") {
