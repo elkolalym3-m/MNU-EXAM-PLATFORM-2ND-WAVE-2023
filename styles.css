@@ -6124,7 +6124,6 @@ html[data-theme="light"] .pharma-motif-layer {
   gap: 10px !important;
 }
 .mnu-lec-primary-cta {
-  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 9px !important;
@@ -7456,4 +7455,140 @@ html[data-theme="light"] .kbd-key {
   border-color: rgba(15, 23, 42, 0.15) !important;
   color: #334155 !important;
   box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 rgba(15, 23, 42, 0.12) !important;
+}
+
+
+/* ============================================================================
+   MNU v20.18 — ZERO OVERLAPS (HEADER + BOTTOM NAV) &
+                REAL AUTHENTIC FLAGSHIP BUTTONS (ZERO AI-GOLD GLOW)
+   ============================================================================ */
+
+/* 1. Fix Header Overlap: Keep Ctrl+K hidden on mobile & header icons cleanly frameless */
+@media (max-width: 639px) {
+  #globalSearchBtn .kbd-key,
+  #globalSearchBtn kbd {
+    display: none !important;
+  }
+}
+#globalSearchBtn,
+#themeToggleBtn,
+#notifBellBtn,
+#installAppBtn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 999px !important;
+}
+#globalSearchBtn:hover,
+#themeToggleBtn:hover,
+#notifBellBtn:hover,
+#installAppBtn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] #globalSearchBtn:hover,
+html[data-theme="light"] #themeToggleBtn:hover,
+html[data-theme="light"] #notifBellBtn:hover,
+html[data-theme="light"] #installAppBtn:hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* 2. Fix Mobile Bottom Nav Overlap: Remove the gold SVG wave cutting through "Home" */
+#mobileBottomNav .glass-nav-wave-svg {
+  display: none !important;
+}
+#mobileBottomNav .glass-nav-tab {
+  position: relative !important;
+  z-index: 2 !important;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+#mobileBottomNav .glass-nav-dot {
+  display: none !important;
+}
+
+/* 3. Real, Authentic Flagship Primary Buttons (Apple / Linear / Stripe Satin Porcelain — Zero Loud AI Gold Glow!) */
+.mnu-resume-pill,
+.gold-btn,
+#sideSubmitBtn,
+.mnu-res-primary,
+.mnu-lec-primary-cta:not(.mnu-cta-emerald):not(.mnu-cta-rose) {
+  background: linear-gradient(180deg, #f8f8fa 0%, #e9e9ee 100%) !important;
+  color: #0b0d12 !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 8px 20px -10px rgba(0, 0, 0, 0.72),
+    0 1px 2px rgba(0, 0, 0, 0.32) !important;
+  filter: none !important;
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.24s ease,
+    box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.mnu-resume-pill:hover,
+.gold-btn:hover:not(:disabled),
+#sideSubmitBtn:hover,
+.mnu-res-primary:hover,
+.mnu-lec-primary-cta:not(.mnu-cta-emerald):not(.mnu-cta-rose):hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f1f5 100%) !important;
+  color: #050608 !important;
+  transform: translateY(-1.5px) !important;
+  filter: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 12px 26px -10px rgba(0, 0, 0, 0.82),
+    0 2px 6px rgba(0, 0, 0, 0.28) !important;
+}
+.mnu-resume-pill:active,
+.gold-btn:active:not(:disabled),
+#sideSubmitBtn:active,
+.mnu-res-primary:active,
+.mnu-lec-primary-cta:not(.mnu-cta-emerald):not(.mnu-cta-rose):active {
+  transform: scale(0.975) !important;
+}
+.mnu-resume-pill .mnu-resume-arrow,
+.mnu-resume-pill svg,
+.gold-btn svg,
+.mnu-lec-primary-cta:not(.mnu-cta-emerald):not(.mnu-cta-rose) svg {
+  color: #0b0d12 !important;
+}
+/* Remove artificial glint sweep animation that screams AI template */
+.gold-btn::after,
+.mnu-glint-sweep::before,
+.mnu-glint-sweep::after {
+  display: none !important;
+}
+
+/* Light Mode: Authentic Deep Carbon-Ink Primary Buttons (Apple.com / Linear style) */
+html[data-theme="light"] .mnu-resume-pill,
+html[data-theme="light"] .gold-btn,
+html[data-theme="light"] #sideSubmitBtn,
+html[data-theme="light"] .mnu-res-primary,
+html[data-theme="light"] .mnu-lec-primary-cta:not(.mnu-cta-emerald):not(.mnu-cta-rose) {
+  background: linear-gradient(180deg, #1f222b 0%, #111318 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.85) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 20px -10px rgba(15, 23, 42, 0.42) !important;
+}
+html[data-theme="light"] .mnu-resume-pill:hover,
+html[data-theme="light"] .gold-btn:hover:not(:disabled),
+html[data-theme="light"] #sideSubmitBtn:hover,
+html[data-theme="light"] .mnu-res-primary:hover,
+html[data-theme="light"] .mnu-lec-primary-cta:not(.mnu-cta-emerald):not(.mnu-cta-rose):hover {
+  background: linear-gradient(180deg, #2a2e39 0%, #171a22 100%) !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .mnu-resume-pill svg,
+html[data-theme="light"] .gold-btn svg,
+html[data-theme="light"] .mnu-lec-primary-cta:not(.mnu-cta-emerald):not(.mnu-cta-rose) svg {
+  color: #ffffff !important;
 }
