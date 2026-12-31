@@ -1,19 +1,27 @@
-const CACHE_NAME = 'mnu-pharmacy-v141';
+const CACHE_NAME = 'mnu-pharmacy-v142';
 const PDF_CACHE = 'mnu-pdfs-v4';
 const CDN_HOSTS = new Set();
 
-// Ultra-slim instant-boot App Shell precache (zero raster AI icon overhead!)
+// Ultra-slim instant-boot App Shell precache (including bespoke 3D WebP subject icons)
 const CORE_PRECACHE = [
   './',
   './index.html',
-  './manifest.json?v=136',
-  './styles.css?v=136',
-  './js/fx-engine.js?v=136',
-  './js/app.js?v=136',
+  './manifest.json?v=142',
+  './styles.css?v=142',
+  './js/fx-engine.js?v=142',
+  './js/app.js?v=142',
   './fonts/plus-jakarta-sans-latin.woff2',
   './fonts/cinzel-latin.woff2',
-  './favicon-32.png?v=136',
-  './assets/mnu-logo.webp?v=136'
+  './favicon-32.png?v=142',
+  './assets/mnu-logo.webp?v=142',
+  './assets/icons/ui-schedule.webp?v=142',
+  './assets/icons/sub-pharmacology.webp?v=142',
+  './assets/icons/sub-phytotherapy.webp?v=142',
+  './assets/icons/sub-microbiology.webp?v=142',
+  './assets/icons/sub-food-analysis.webp?v=142',
+  './assets/icons/sub-clinical.webp?v=142',
+  './assets/icons/sub-med-chem.webp?v=142',
+  './assets/icons/sub-drug-delivery.webp?v=142'
 ];
 
 self.addEventListener('install', (event) => {

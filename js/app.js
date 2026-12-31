@@ -7,7 +7,7 @@
 
   const APP_RELEASE = null;
   const APP_BUILD_ID = "2026-12-31-v19.20";
-  const ASSET_VER = "136";
+  const ASSET_VER = "142";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#d4af37",
     "medical-microbiology": "#3b82f6",
@@ -69,9 +69,24 @@
     mistakes: "#f43f5e"
   };
 
+  const ART_ICONS = {
+    "schedule": "./assets/icons/ui-schedule.webp",
+    "advanced-drug-delivery": "./assets/icons/sub-drug-delivery.webp",
+    "medicinal-chemistry-1": "./assets/icons/sub-med-chem.webp",
+    "clinical-pharmacy-practice": "./assets/icons/sub-clinical.webp",
+    "food-analysis": "./assets/icons/sub-food-analysis.webp",
+    "medical-microbiology": "./assets/icons/sub-microbiology.webp",
+    "phytotherapy": "./assets/icons/sub-phytotherapy.webp",
+    "pharmacology-3": "./assets/icons/sub-pharmacology.webp"
+  };
+
   function renderUiIconBadge(iconKey, size = "lg", accentOverride = null, extraCls = "") {
-    const paths = UI_ICONS[iconKey] || UI_ICONS["clinical-pharmacy-practice"];
     const accent = accentOverride || UI_ICON_ACCENTS[iconKey] || "#d4af37";
+    const artSrc = ART_ICONS[iconKey];
+    if (artSrc) {
+      return `<div class="ui-icon-badge is-art-icon ui-icon-${size}${extraCls ? ` ${extraCls}` : ""}" style="--icon-accent:${accent}" aria-hidden="true"><img src="${vUrl(artSrc)}" alt="" loading="eager" decoding="async" class="ui-art-icon-img" /></div>`;
+    }
+    const paths = UI_ICONS[iconKey] || UI_ICONS["clinical-pharmacy-practice"];
     return `<div class="ui-icon-badge ui-icon-${size}${extraCls ? ` ${extraCls}` : ""}" style="--icon-accent:${accent}" aria-hidden="true"><svg class="ui-icon-svg" viewBox="0 0 24 24" fill="none">${paths}</svg></div>`;
   }
 

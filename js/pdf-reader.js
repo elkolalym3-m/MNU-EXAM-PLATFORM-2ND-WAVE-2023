@@ -1948,162 +1948,24 @@
     if (isOpenFlag && !isPinching) overlay.classList.remove("is-pinching");
   }, { capture: true, passive: true });
 
-  // SCROLL MODE: Viewport-Clipped 120fps Two-Finger Pinch + Pan + Double-Tap Zoom + Ctrl+Wheel
+  // SCROLL MODE (v19.26): Locked Vertical Scroll — zero accidental pinch/double-tap auto-zoom while scrolling.
+  // Users zoom deliberately via explicit toolbar +/- buttons only.
   if (scrollBodyEl) {
-    let pStartDist = 0;
-    let pStartZoom = 1;
-    let pRatio = 1;
-    let pStartMidX = 0;
-    let pStartMidY = 0;
-    let pPanX = 0;
-    let pPanY = 0;
-    let pAnchor = null;
-    let lastTapTime = 0;
-    let lastTapX = 0;
-    let lastTapY = 0;
-
-    const tDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-
     scrollBodyEl.addEventListener("touchstart", (e) => {
-      if (!isOpenFlag || viewMode !== "scroll" || !curDoc || !scrollCards.length) return;
+      if (!isOpenFlag || viewMode !== "scroll") return;
       if (e.touches && e.touches.length >= 2) {
         e.preventDefault();
-        isPinching = true;
-        overlay.classList.add("is-pinching");
-        clearTimeout(scrollSharpenTimer);
-        pStartDist = Math.max(10, tDist(e.touches[0], e.touches[1]));
-        pStartZoom = scrollZoom;
-        pRatio = 1;
-        pPanX = 0;
-        pPanY = 0;
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-        pStartMidX = midX;
-        pStartMidY = midY;
-        const bRect = scrollBodyEl.getBoundingClientRect();
-        const originX = midX - bRect.left;
-        const originY = midY - bRect.top;
-
-        // Capture exact unscaled anchor BEFORE GPU preview transform starts!
-        let ancCard = scrollCards[Math.max(0, Math.min(scrollCards.length - 1, curPage - 1))];
-        let ancPage = curPage;
-        for (let i = 0; i < scrollCards.length; i++) {
-          const r = scrollCards[i].getBoundingClientRect();
-          if (r.top <= midY && r.bottom >= midY) { ancCard = scrollCards[i]; ancPage = i + 1; break; }
-        }
-        const cRect = ancCard.getBoundingClientRect();
-        pAnchor = {
-          page: ancPage,
-          relX: Math.max(0, Math.min(1, (midX - cRect.left) / Math.max(1, cRect.width))),
-          relY: Math.max(0, Math.min(1, (midY - cRect.top) / Math.max(1, cRect.height))),
-          viewX: originX,
-          viewY: originY
-        };
-        scrollBodyEl.style.transformOrigin = `${originX.toFixed(1)}px ${originY.toFixed(1)}px`;
       }
     }, { passive: false });
-
     scrollBodyEl.addEventListener("touchmove", (e) => {
-      if (!isPinching || viewMode !== "scroll") return;
-      e.preventDefault();
+      if (!isOpenFlag || viewMode !== "scroll") return;
       if (e.touches && e.touches.length >= 2) {
-        const dist = tDist(e.touches[0], e.touches[1]);
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-        pPanX = midX - pStartMidX;
-        pPanY = midY - pStartMidY;
-        const targetZ = Math.max(0.5, Math.min(5.0, pStartZoom * (dist / pStartDist)));
-        pRatio = targetZ / pStartZoom;
-        scrollBodyEl.style.transform = `translate3d(${pPanX.toFixed(1)}px, ${pPanY.toFixed(1)}px, 0) scale(${pRatio.toFixed(4)})`;
-        if (zoomLabel) zoomLabel.textContent = Math.abs(targetZ - 1) < 0.03 ? "Fit" : Math.round(targetZ * 100) + "%";
+        e.preventDefault();
       }
     }, { passive: false });
-
-    const finishScrollPinch = (e) => {
-      if (!isPinching || viewMode !== "scroll") return;
-      if (e && e.touches && e.touches.length >= 2) return;
-      isPinching = false;
-      overlay.classList.remove("is-pinching");
-      const rawNext = Math.max(0.5, Math.min(5.0, pStartZoom * pRatio));
-      const nextZoom = Math.abs(rawNext - 1) < 0.04 ? 1 : +(Math.round(rawNext * 20) / 20).toFixed(2);
-      scrollBodyEl.style.transform = "";
-      scrollBodyEl.style.transformOrigin = "";
-      if (pAnchor && (Math.abs(pPanX) > 2 || Math.abs(pPanY) > 2)) {
-        pAnchor.viewX += pPanX;
-        pAnchor.viewY += pPanY;
-      }
-      if (Math.abs(nextZoom - scrollZoom) >= 0.02) {
-        applyScrollZoom(nextZoom, pAnchor);
-      } else {
-        if (Math.abs(pPanX) > 2 || Math.abs(pPanY) > 2) {
-          scrollBodyEl.scrollLeft = Math.max(0, Math.round(scrollBodyEl.scrollLeft - pPanX));
-          scrollBodyEl.scrollTop = Math.max(0, Math.round(scrollBodyEl.scrollTop - pPanY));
-        }
-        syncZoomUI();
-      }
-      pPanX = 0;
-      pPanY = 0;
-      pAnchor = null;
-    };
-    scrollBodyEl.addEventListener("touchend", (e) => {
-      if (isPinching) { finishScrollPinch(e); return; }
-      // Double-tap to zoom (1x <-> 2.2x) in Pan mode!
-      if (activeTool !== "pan" || !curDoc || viewMode !== "scroll" || !e.changedTouches || e.changedTouches.length !== 1) return;
-      const now = Date.now();
-      const t = e.changedTouches[0];
-      if (now - lastTapTime < 280 && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < 32) {
-        lastTapTime = 0;
-        const nextZ = scrollZoom > 1.2 ? 1 : 2.2;
-        const bRect = scrollBodyEl.getBoundingClientRect();
-        let ancPage = curPage;
-        for (let i = 0; i < scrollCards.length; i++) {
-          const r = scrollCards[i].getBoundingClientRect();
-          if (r.top <= t.clientY && r.bottom >= t.clientY) { ancPage = i + 1; break; }
-        }
-        const ancCard = scrollCards[ancPage - 1];
-        if (!ancCard) return;
-        const cRect = ancCard.getBoundingClientRect();
-        glideScrollZoom(nextZ, {
-          page: ancPage,
-          relX: Math.max(0, Math.min(1, (t.clientX - cRect.left) / Math.max(1, cRect.width))),
-          relY: Math.max(0, Math.min(1, (t.clientY - cRect.top) / Math.max(1, cRect.height))),
-          viewX: t.clientX - bRect.left,
-          viewY: t.clientY - bRect.top
-        });
-      } else {
-        lastTapTime = now;
-        lastTapX = t.clientX;
-        lastTapY = t.clientY;
-      }
-    }, { passive: true });
-    scrollBodyEl.addEventListener("touchcancel", () => {
-      if (isPinching) finishScrollPinch({ touches: [] });
-    }, { passive: true });
-
-    // Smooth Exponential Ctrl + Wheel / Trackpad pinch in Scroll Mode
     scrollBodyEl.addEventListener("wheel", (e) => {
-      if (!isOpenFlag || viewMode !== "scroll" || !curDoc || (!e.ctrlKey && !e.metaKey)) return;
+      if (!isOpenFlag || viewMode !== "scroll" || (!e.ctrlKey && !e.metaKey)) return;
       e.preventDefault();
-      cancelAnimationFrame(scrollGlideRaf);
-      const factor = Math.exp(-Math.max(-80, Math.min(80, e.deltaY)) * 0.008);
-      const nextZ = Math.max(0.5, Math.min(5.0, +(scrollZoom * factor).toFixed(3)));
-      if (Math.abs(nextZ - scrollZoom) < 0.004) return;
-      const bRect = scrollBodyEl.getBoundingClientRect();
-      let ancPage = curPage;
-      for (let i = 0; i < scrollCards.length; i++) {
-        const r = scrollCards[i].getBoundingClientRect();
-        if (r.top <= e.clientY && r.bottom >= e.clientY) { ancPage = i + 1; break; }
-      }
-      const ancCard = scrollCards[ancPage - 1];
-      if (!ancCard) return;
-      const cRect = ancCard.getBoundingClientRect();
-      applyScrollZoom(nextZ, {
-        page: ancPage,
-        relX: Math.max(0, Math.min(1, (e.clientX - cRect.left) / Math.max(1, cRect.width))),
-        relY: Math.max(0, Math.min(1, (e.clientY - cRect.top) / Math.max(1, cRect.height))),
-        viewX: e.clientX - bRect.left,
-        viewY: e.clientY - bRect.top
-      }, 150);
     }, { passive: false });
   }
 
@@ -2147,13 +2009,7 @@
       stopPanInertia();
       if (e.touches.length >= 2) {
         e.preventDefault();
-        isPinching = true;
-        overlay.classList.add("is-pinching");
         panActive = false;
-        sPinchDist = Math.max(10, tDist(e.touches[0], e.touches[1]));
-        sPinchScale = camScale;
-        sLastMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-        sLastMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
       } else if (e.touches.length === 1 && activeTool === "pan") {
         const t = e.touches[0];
         if (camScale > 1.02) {
@@ -2169,17 +2025,8 @@
 
     slideStageEl.addEventListener("touchmove", (e) => {
       if (!isOpenFlag || viewMode !== "slide") return;
-      if (isPinching && e.touches.length >= 2) {
+      if (e.touches.length >= 2) {
         e.preventDefault();
-        const dist = tDist(e.touches[0], e.touches[1]);
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-        camPanX += midX - sLastMidX;
-        camPanY += midY - sLastMidY;
-        sLastMidX = midX;
-        sLastMidY = midY;
-        const nextS = Math.max(0.75, Math.min(5.0, sPinchScale * (dist / sPinchDist)));
-        setSlideCameraZoom(nextS, midX, midY, false);
       } else if (panActive && e.touches.length === 1) {
         e.preventDefault();
         const now = performance.now();
@@ -2195,15 +2042,8 @@
     }, { passive: false });
 
     slideStageEl.addEventListener("touchend", (e) => {
-      if (isPinching && e.touches.length < 2) {
-        isPinching = false;
-        overlay.classList.remove("is-pinching");
-        if (Math.abs(camScale - 1) < 0.05) { camScale = 1; camPanX = 0; camPanY = 0; applySlideCameraTransform(true); }
-        scheduleSlideSharpen(60);
-        return;
-      }
       if (panActive && e.touches.length === 0) { panActive = false; launchPanInertia(); return; }
-      if (!isPinching && activeTool === "pan" && camScale <= 1.02 && e.changedTouches && e.changedTouches.length === 1) {
+      if (activeTool === "pan" && camScale <= 1.02 && e.changedTouches && e.changedTouches.length === 1) {
         const t = e.changedTouches[0];
         const dx = t.clientX - swipeStartX;
         const dy = t.clientY - swipeStartY;
@@ -2213,27 +2053,13 @@
           else if (dx > 0 && curPage > 1) showSlidePage(curPage - 1);
           return;
         }
-        // Double-tap toggle 1x <-> 2.2x
-        const now = Date.now();
-        if (now - sLastTap < 280 && Math.hypot(t.clientX - sLastX, t.clientY - sLastY) < 32) {
-          sLastTap = 0;
-          setSlideCameraZoom(camScale > 1.2 ? 1 : 2.2, t.clientX, t.clientY, true);
-        } else {
-          sLastTap = now; sLastX = t.clientX; sLastY = t.clientY;
-        }
       }
     }, { passive: true });
     slideStageEl.addEventListener("touchcancel", () => {
       stopPanInertia();
-      const wasPinching = isPinching;
       isPinching = false;
       panActive = false;
       swipeTime = 0;
-      if (wasPinching) {
-        if (Math.abs(camScale - 1) < 0.05) { camScale = 1; camPanX = 0; camPanY = 0; }
-        applySlideCameraTransform(true);
-        scheduleSlideSharpen(80);
-      }
     }, { passive: true });
 
     // Desktop drag-pan with momentum + double-click zoom + exponential wheel zoom in Slide Mode
