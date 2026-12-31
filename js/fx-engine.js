@@ -347,11 +347,16 @@
       if (btnEl) {
         btnEl.style.setProperty("--zip-pct", "100%");
         btnEl.style.setProperty("--dl-pct", "100%");
-        btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-2">${ringSvg(100)}<span class="tabular-nums font-bold">Saving ZIP (100%)…</span></span>`;
+        btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-2">${ringSvg(100)}<span class="tabular-nums font-bold">Saving ${files.length} PDFs…</span></span>`;
       }
 
-      const blob = buildStoreZip(files);
-      const zipName = `${subjectName.replace(/[^a-z0-9]+/gi, "-")}-All-PDFs.zip`;
+      // v20.26: Direct Multi-PDF Download (NO ZIP!) — every file keeps a guaranteed clean .pdf extension
+      const pdfFiles = files.map((f) => {
+        const cleanName = String(f.name || "document.pdf").split("?")[0].split("#")[0];
+        const finalName = cleanName.toLowerCase().endsWith(".pdf") ? cleanName : `${cleanName}.pdf`;
+        return new File([f.bytes], finalName, { type: "application/pdf" });
+      });
+      const packTitle = `${subjectName} — All ${pdfFiles.length} PDFs`;
       const ua = navigator.userAgent || "";
       const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const isInApp = /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua) || (isIOS && !/Safari/i.test(ua));
@@ -360,10 +365,11 @@
       let needsTapToSave = false;
       if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
         try {
-          const zFile = new File([blob], zipName, { type: "application/zip" });
-          if (navigator.canShare({ files: [zFile] })) {
-            await navigator.share({ files: [zFile], title: zipName });
+          if (navigator.canShare({ files: pdfFiles })) {
+            await navigator.share({ files: pdfFiles, title: packTitle });
             shared = true;
+          } else {
+            needsTapToSave = true;
           }
         } catch (shErr) {
           if (shErr && shErr.name === "AbortError") {
@@ -377,27 +383,33 @@
       }
 
       if (needsTapToSave && typeof window.__mnuShowReadyDownloadHud === "function") {
-        window.__mnuShowReadyDownloadHud(zipName, blob, null, `ZIP Ready (${files.length} PDFs) — Tap to Save`);
+        window.__mnuShowReadyDownloadHud(packTitle, pdfFiles, null, `${pdfFiles.length} PDFs Ready — Tap to Save All`);
       } else if (!shared) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = zipName;
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 90000);
+        // Desktop & Android Chrome: save each real .pdf directly to Downloads (staggered to prevent browser throttle)
+        pdfFiles.forEach((pf, idx) => {
+          setTimeout(() => {
+            const u = URL.createObjectURL(pf);
+            const a = document.createElement("a");
+            a.href = u;
+            a.download = pf.name;
+            a.rel = "noopener";
+            a.style.display = "none";
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 90000);
+          }, idx * 320);
+        });
       }
 
       if (btnEl) {
         btnEl.classList.add("mnu-dl-done");
-        const doneTxt = needsTapToSave ? `ZIP Ready (${files.length} PDFs)` : `All ${files.length} PDFs Saved`;
+        const doneTxt = needsTapToSave ? `${pdfFiles.length} PDFs Ready` : `All ${pdfFiles.length} PDFs Saved`;
         btnEl.innerHTML = `<span class="relative z-[2] inline-flex items-center gap-1.5 font-extrabold"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>${doneTxt}</span></span>`;
       }
       if (typeof showToast === "function") {
         showToast(needsTapToSave
-          ? `ZIP ready (${files.length} PDFs) — tap "Tap to Save" below to save to Files.`
-          : `Downloaded all ${files.length} PDFs (Lectures + Doctor Bank)!`);
+          ? `All ${pdfFiles.length} PDFs ready — tap "Tap to Save ${pdfFiles.length} PDFs" below to save directly to Files.`
+          : `Downloading all ${pdfFiles.length} PDFs directly (Lectures + Doctor Bank)!`);
       }
       await new Promise((r) => setTimeout(r, 1200));
     } catch (err) {

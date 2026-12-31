@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v20.25",
-  "build": "2026-12-31-v20.25",
+  "version": "2026-12-31-v20.26",
+  "build": "2026-12-31-v20.26",
   "assetVer": "179",
-  "label": "MNU v20.25 — Clean Code Hygiene, Mojibake Fix & 100dvh Fullscreen Polish"
+  "label": "MNU v20.26 — Direct Multi-PDF Download (No ZIP) & Fixed .pdf Extension Sanitization"
 }

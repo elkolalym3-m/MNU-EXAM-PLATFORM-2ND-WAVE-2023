@@ -6,7 +6,7 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v20.25";
+  const APP_BUILD_ID = "2026-12-31-v20.26";
   const ASSET_VER = "179";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
@@ -1740,12 +1740,12 @@
     }
   }
 
-  let _readyHudBlobUrl = null;
-  function showInteractiveDownloadReadyHud(fileName, blob, directUrl, subtitleLabel) {
+  let _readyHudBlobUrls = [];
+  function showInteractiveDownloadReadyHud(fileName, blobOrFiles, directUrl, subtitleLabel) {
     clearTimeout(_dlHudHideTimer);
-    if (_readyHudBlobUrl) {
-      try { URL.revokeObjectURL(_readyHudBlobUrl); } catch (_) {}
-      _readyHudBlobUrl = null;
+    if (_readyHudBlobUrls.length) {
+      _readyHudBlobUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
+      _readyHudBlobUrls = [];
     }
     let hud = document.getElementById("mnuDlHud");
     if (!hud) {
@@ -1756,24 +1756,30 @@
       hud.setAttribute("aria-live", "polite");
       document.body.appendChild(hud);
     }
-    const mime = (blob && blob.type) || (fileName.toLowerCase().endsWith(".zip") ? "application/zip" : "application/pdf");
-    const sizeMb = blob ? `${(blob.size / (1024 * 1024)).toFixed(1)} MB` : "";
+    const isMulti = Array.isArray(blobOrFiles);
+    const filesList = isMulti ? blobOrFiles : null;
+    const singleBlob = isMulti ? null : blobOrFiles;
+    const totalBytes = isMulti
+      ? filesList.reduce((acc, f) => acc + (f ? f.size : 0), 0)
+      : (singleBlob ? singleBlob.size : 0);
+    const sizeMb = totalBytes > 0 ? `${(totalBytes / (1024 * 1024)).toFixed(1)} MB` : "";
     const labelText = subtitleLabel || `${fileName}${sizeMb ? ` (${sizeMb})` : ""}`;
+    const btnText = isMulti ? `Tap to Save ${filesList.length} PDFs` : "Tap to Save";
     hud.style.setProperty("--dl-pct", "100%");
     hud.classList.remove("is-err");
     hud.classList.add("is-done", "is-actionable");
-    const openLinkHtml = directUrl
+    const openLinkHtml = (!isMulti && directUrl)
       ? `<a class="mnu-dl-hud-open-link" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer">Open</a>`
       : "";
-    hud.innerHTML = `<div class="mnu-dl-hud-row"><svg class="h-4 w-4 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="mnu-dl-hud-label">${escapeHtml(labelText)}</span><span class="mnu-dl-hud-pct">Ready</span></div><div class="mnu-dl-hud-actions"><button type="button" class="mnu-dl-hud-save-btn" id="mnuReadySaveBtn"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Tap to Save</span></button>${openLinkHtml}<button type="button" class="mnu-dl-hud-close" id="mnuReadyCloseBtn" aria-label="Dismiss"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
+    hud.innerHTML = `<div class="mnu-dl-hud-row"><svg class="h-4 w-4 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="mnu-dl-hud-label">${escapeHtml(labelText)}</span><span class="mnu-dl-hud-pct">Ready</span></div><div class="mnu-dl-hud-actions"><button type="button" class="mnu-dl-hud-save-btn" id="mnuReadySaveBtn"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>${escapeHtml(btnText)}</span></button>${openLinkHtml}<button type="button" class="mnu-dl-hud-close" id="mnuReadyCloseBtn" aria-label="Dismiss"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
     requestAnimationFrame(() => hud.classList.add("is-visible"));
 
     const dismiss = () => {
       hud.classList.remove("is-visible", "is-actionable");
-      if (_readyHudBlobUrl) {
-        const u = _readyHudBlobUrl;
-        _readyHudBlobUrl = null;
-        setTimeout(() => { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+      if (_readyHudBlobUrls.length) {
+        const urls = _readyHudBlobUrls.slice();
+        _readyHudBlobUrls = [];
+        setTimeout(() => { urls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} }); }, 20000);
       }
     };
     const closeBtn = hud.querySelector("#mnuReadyCloseBtn");
@@ -1782,24 +1788,46 @@
     const saveBtn = hud.querySelector("#mnuReadySaveBtn");
     if (saveBtn) {
       saveBtn.addEventListener("click", async () => {
-        // Fresh synchronous user gesture: guaranteed to unlock iOS Share Sheet & Safari downloads!
-        if (blob && typeof navigator.share === "function" && typeof File === "function") {
+        // Fresh synchronous user gesture: unlocks native iOS Share Sheet for 1 or ALL PDFs at once!
+        if (typeof navigator.share === "function" && typeof File === "function") {
           try {
-            const f = new File([blob], fileName, { type: mime });
-            if (!navigator.canShare || navigator.canShare({ files: [f] })) {
-              await navigator.share({ files: [f], title: fileName });
+            const shareFiles = isMulti
+              ? filesList
+              : (singleBlob ? [new File([singleBlob], fileName, { type: singleBlob.type || "application/pdf" })] : []);
+            if (shareFiles.length && (!navigator.canShare || navigator.canShare({ files: shareFiles }))) {
+              await navigator.share({ files: shareFiles, title: fileName });
               dismiss();
-              updateDownloadHud(100, `Saved: ${fileName}`, "done");
+              updateDownloadHud(100, isMulti ? `Saved ${shareFiles.length} PDFs` : `Saved: ${fileName}`, "done");
               return;
             }
           } catch (e) {
             if (e && e.name === "AbortError") return;
           }
         }
-        if (blob) {
-          _readyHudBlobUrl = URL.createObjectURL(blob);
+        if (isMulti && filesList.length) {
+          dismiss();
+          filesList.forEach((f, idx) => {
+            setTimeout(() => {
+              const u = URL.createObjectURL(f);
+              _readyHudBlobUrls.push(u);
+              const a = document.createElement("a");
+              a.href = u;
+              a.download = f.name;
+              a.rel = "noopener";
+              a.style.display = "none";
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(() => a.remove(), 4000);
+            }, idx * 320);
+          });
+          updateDownloadHud(100, `Downloading ${filesList.length} PDFs…`, "done");
+          return;
+        }
+        if (singleBlob) {
+          const u = URL.createObjectURL(singleBlob);
+          _readyHudBlobUrls.push(u);
           const a = document.createElement("a");
-          a.href = _readyHudBlobUrl;
+          a.href = u;
           a.download = fileName;
           a.rel = "noopener";
           a.style.display = "none";
@@ -1816,7 +1844,7 @@
         }
       });
     }
-    _dlHudHideTimer = setTimeout(dismiss, 45000);
+    _dlHudHideTimer = setTimeout(dismiss, 60000);
   }
   window.__mnuShowReadyDownloadHud = showInteractiveDownloadReadyHud;
 
@@ -4512,14 +4540,19 @@
     document.getElementById("downloadAllPdfsBtn")?.addEventListener("click", (e) => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (!sub || !window.MNU_FX) return;
-      const items = (sub.lectures || []).filter((l) => !!l.pdfUrl).map((l) => ({
+      const cleanPdfFilename = (rawName, fallback) => {
+        const base = String(rawName || fallback || "document.pdf").split("?")[0].split("#")[0].split("/").pop() || "document.pdf";
+        const safe = base.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "document.pdf";
+        return safe.toLowerCase().endsWith(".pdf") ? safe : `${safe}.pdf`;
+      };
+      const items = (sub.lectures || []).filter((l) => !!l.pdfUrl).map((l, idx) => ({
         url: l.pdfUrl,
-        filename: l.pdfUrl.split("/").pop() || `Lecture-${l.number}.pdf`
+        filename: cleanPdfFilename(l.pdfName || l.pdfUrl, `Lecture-${String(l.number || idx + 1).padStart(2, "0")}.pdf`)
       }));
       if (sub.doctorBank && sub.doctorBank.pdfUrl) {
         items.push({
           url: sub.doctorBank.pdfUrl,
-          filename: sub.doctorBank.pdfName || sub.doctorBank.pdfUrl.split("/").pop() || "Doctor-Bank.pdf"
+          filename: cleanPdfFilename(sub.doctorBank.pdfName || sub.doctorBank.pdfUrl, "Doctor-Bank.pdf")
         });
       }
       window.MNU_FX.downloadAllPdfsZip(sub.name, items, e.currentTarget, showToast);
