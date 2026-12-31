@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.26",
-  "build": "2026-12-31-v19.26",
-  "releasedAt": "2026-12-31T03:30:00+02:00",
-  "notes": "MNU v19.26 — Locked Vertical PDF Scroll (Zero Auto/Accidental Zoom During Scrolling) + Bespoke 3D Neon-Violet & Gold Subject/Schedule Icons Across Platform UI"
+  "version": "2026-12-31-v19.27",
+  "build": "2026-12-31-v19.27",
+  "releasedAt": "2026-12-31T09:40:00+02:00",
+  "notes": "MNU v19.27 — Forge UI × Uiverse Craft Upgrade: Compact Spring-Driven Lecture Accordions (Exit-First Collapse), Bespoke Subject-Specific Multi-Tone Vector Squircles, Live Pulse Telemetry Status Pills & Depth Toast"
 }

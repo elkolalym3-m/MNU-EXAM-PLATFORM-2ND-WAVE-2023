@@ -4182,49 +4182,251 @@ html[data-theme="light"] .pdf-split-pill .download-pdf-btn {
   color: #5c3a04 !important;
 }
 
-/* V. MNU v19.26 — Bespoke 3D Neon-Violet & Gold Squircle Icons + Locked PDF Vertical Scroll */
-.ui-icon-badge.is-art-icon {
-  padding: 0 !important;
-  background: #0c0618 !important;
-  border: 1.5px solid rgba(168, 85, 247, 0.52) !important;
+/* V. MNU v19.27 — Forge UI × UI Lora × Uiverse Craft System
+      Spring-Driven Accordion Reveal (Exit-First Collapse, Zero Layout Jank),
+      Bespoke Subject-Specific Vector Glass Squircles, Micro-Telemetry Pills & Depth Toast */
+#pdfScrollBody {
+  touch-action: pan-y !important;
+}
+
+/* 1) Uiverse / Forge UI Layered Obsidian Glass Icon Squircles */
+.ui-icon-badge.forge-icon-squircle {
+  background:
+    radial-gradient(120% 100% at 24% 8%, color-mix(in srgb, var(--icon-accent) 28%, transparent) 0%, transparent 62%),
+    linear-gradient(155deg, rgba(24, 29, 46, 0.94) 0%, rgba(10, 13, 24, 0.98) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--icon-accent) 38%, rgba(255, 255, 255, 0.16)) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0 18px -4px rgba(168, 85, 247, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 0 22px -8px color-mix(in srgb, var(--icon-accent) 52%, transparent),
     0 10px 22px -10px rgba(0, 0, 0, 0.78) !important;
-  overflow: hidden;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1.28, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms ease !important;
 }
-.ui-icon-badge.is-art-icon::before,
-.ui-icon-badge.is-art-icon::after {
-  display: none !important;
+.ui-icon-badge.forge-icon-squircle .ui-icon-svg {
+  width: 56%;
+  height: 56%;
+  filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--icon-accent) 44%, transparent));
+  transition: transform 340ms cubic-bezier(0.22, 1.28, 0.36, 1);
 }
-.ui-icon-badge.is-art-icon .ui-art-icon-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  border-radius: inherit;
-  transform: scale(1.03);
-  transition: transform 320ms var(--spring-weighted-soft);
+.ui-icon-xl {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 17px !important;
+}
+@media (min-width: 640px) {
+  .ui-icon-xl {
+    width: 64px !important;
+    height: 64px !important;
+    border-radius: 19px !important;
+  }
 }
 @media (hover: hover) {
-  .group:hover .ui-icon-badge.is-art-icon {
-    border-color: rgba(245, 200, 80, 0.72) !important;
+  .group:hover .ui-icon-badge.forge-icon-squircle {
+    transform: translate3d(0, -2px, 0) scale(1.04);
+    border-color: color-mix(in srgb, var(--icon-accent) 68%, rgba(255, 255, 255, 0.28)) !important;
     box-shadow:
-      0 0 22px -4px rgba(168, 85, 247, 0.62),
-      0 0 14px -4px rgba(245, 200, 80, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 0 28px -6px color-mix(in srgb, var(--icon-accent) 68%, transparent),
       0 14px 26px -10px rgba(0, 0, 0, 0.85) !important;
   }
-  .group:hover .ui-icon-badge.is-art-icon .ui-art-icon-img {
+  .group:hover .ui-icon-badge.forge-icon-squircle .ui-icon-svg {
     transform: scale(1.08);
   }
 }
-html[data-theme="light"] .ui-icon-badge.is-art-icon {
-  background: #120824 !important;
-  border-color: rgba(139, 92, 246, 0.48) !important;
+html[data-theme="light"] .ui-icon-badge.forge-icon-squircle {
+  background:
+    radial-gradient(120% 100% at 24% 8%, color-mix(in srgb, var(--icon-accent) 22%, transparent) 0%, transparent 65%),
+    linear-gradient(155deg, #ffffff 0%, #f5efe2 100%) !important;
+  color: color-mix(in srgb, var(--icon-accent) 88%, #1c1917) !important;
+  border-color: color-mix(in srgb, var(--icon-accent) 34%, rgba(15, 23, 42, 0.10)) !important;
   box-shadow:
-    0 0 14px -4px rgba(139, 92, 246, 0.35),
-    0 10px 20px -10px rgba(15, 23, 42, 0.28) !important;
+    inset 0 1.5px 0 #ffffff,
+    0 10px 22px -10px color-mix(in srgb, var(--icon-accent) 28%, rgba(15, 23, 42, 0.16)) !important;
 }
-#pdfScrollBody {
-  touch-action: pan-y !important;
+
+/* 2) Forge UI Micro-Telemetry Status Pills (4 Days Left & Compact Tags) */
+.forge-status-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(12, 16, 28, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 16px -6px rgba(0, 0, 0, 0.65);
+}
+.forge-status-pill.is-gold {
+  color: #fef3c7;
+  border-color: rgba(245, 200, 80, 0.36);
+  background: linear-gradient(180deg, rgba(245, 200, 80, 0.16) 0%, rgba(28, 22, 10, 0.78) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 205, 0.28),
+    0 0 16px -6px rgba(245, 200, 80, 0.35),
+    0 6px 14px -6px rgba(0, 0, 0, 0.65);
+}
+.forge-status-pill.is-urgent {
+  color: #ffe4e6;
+  border-color: rgba(251, 113, 133, 0.44);
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.22) 0%, rgba(36, 12, 18, 0.82) 100%);
+}
+.forge-status-pill.is-done {
+  color: #d1fae5;
+  border-color: rgba(52, 211, 153, 0.36);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.16) 0%, rgba(10, 26, 20, 0.78) 100%);
+}
+.forge-pulse-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #f5c84c;
+  box-shadow: 0 0 8px rgba(245, 200, 76, 0.85);
+  flex-shrink: 0;
+}
+.forge-status-pill.is-urgent .forge-pulse-dot {
+  background: #fb7185;
+  box-shadow: 0 0 8px rgba(251, 113, 133, 0.9);
+}
+.forge-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  animation: forgePing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes forgePing {
+  0% { transform: scale(0.75); opacity: 0.75; }
+  75%, 100% { transform: scale(1.9); opacity: 0; }
+}
+html[data-theme="light"] .forge-status-pill.is-gold {
+  color: #6b4204;
+  border-color: rgba(180, 134, 28, 0.34);
+  background: linear-gradient(180deg, #fffaf0 0%, #f7e9c4 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -4px rgba(140, 98, 16, 0.22);
+}
+
+.forge-mini-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.forge-mini-tag.is-gold {
+  color: #fde68a;
+  background: rgba(245, 200, 80, 0.12);
+  border-color: rgba(245, 200, 80, 0.28);
+}
+.forge-mini-tag.is-emerald {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+html[data-theme="light"] .forge-mini-tag {
+  color: #475569;
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+
+/* 3) Forge UI Spring-Driven Accordion Reveal (Exit-First Collapse · Zero Layout Jank) */
+.forge-acc-item {
+  transition:
+    border-color 240ms ease,
+    background-color 240ms ease,
+    box-shadow 260ms ease;
+  overflow: hidden;
+}
+.forge-acc-item:hover {
+  border-color: rgba(245, 200, 80, 0.26);
+}
+.forge-acc-item.is-open {
+  border-color: rgba(245, 200, 80, 0.40);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 32px -14px rgba(0, 0, 0, 0.72);
+}
+.forge-acc-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1.25, 0.36, 1),
+    color 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+.forge-acc-item.is-open .forge-acc-chev {
+  transform: rotate(180deg);
+  color: #fde68a;
+  background: rgba(245, 200, 80, 0.14);
+  border-color: rgba(245, 200, 80, 0.32);
+}
+.forge-acc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1) 45ms;
+}
+.forge-acc-item.is-open .forge-acc-body {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 380ms cubic-bezier(0.22, 1.12, 0.36, 1) 0ms;
+}
+.forge-acc-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.forge-acc-content {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 130ms ease 0ms,
+    transform 150ms ease 0ms;
+}
+.forge-acc-item.is-open .forge-acc-content {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 240ms ease 55ms,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 45ms;
+}
+
+/* 4) Forge UI Depth Toast Notification */
+#toastEl {
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, rgba(24, 30, 48, 0.94) 0%, rgba(11, 14, 24, 0.97) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 18px 40px -10px rgba(0, 0, 0, 0.78) !important;
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+#toastEl.toast-enter {
+  animation: forgeToastPop 360ms cubic-bezier(0.22, 1.18, 0.36, 1) both !important;
+}
+@keyframes forgeToastPop {
+  from { opacity: 0; transform: translate3d(-50%, 14px, 0) scale(0.95); }
+  to { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
 }
