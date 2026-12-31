@@ -3543,22 +3543,10 @@ html.perf-lite .gn-item-card [data-gn-answer] {
     inset 0 1px 0 rgba(255, 248, 220, 0.22),
     0 18px 44px -10px rgba(0, 0, 0, 0.88);
 }
-#mobileBottomNav .glass-nav-wave-svg {
-  position: absolute;
-  top: 0;
-  left: -150%;
-  width: 400%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  transform: translate3d(-9.375%, 0, 0);
-  transition: transform 440ms cubic-bezier(0.22, 1.12, 0.36, 1);
-  will-change: transform;
-}
-#mobileBottomNav .glass-nav-pill[data-active-idx="0"] .glass-nav-wave-svg { transform: translate3d(-9.375%, 0, 0); }
-#mobileBottomNav .glass-nav-pill[data-active-idx="1"] .glass-nav-wave-svg { transform: translate3d(-3.125%, 0, 0); }
-#mobileBottomNav .glass-nav-pill[data-active-idx="2"] .glass-nav-wave-svg { transform: translate3d(3.125%, 0, 0); }
-#mobileBottomNav .glass-nav-pill[data-active-idx="3"] .glass-nav-wave-svg { transform: translate3d(9.375%, 0, 0); }
+
+
+
+
 .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .nav-count-badge {
   position: absolute;
@@ -3660,7 +3648,6 @@ html.perf-lite #mobileBottomNav .glass-nav-pill {
   background: rgba(14, 18, 28, 0.96) !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  #mobileBottomNav .glass-nav-wave-svg { transition: none !important; }
 }
 
 /* ==========================================================================
@@ -3866,14 +3853,9 @@ html[data-theme="light"] .mistakes-sub-card {
 #mobileBottomNav .glass-nav-pill {
   max-width: 316px;
 }
-#mobileBottomNav .glass-nav-wave-svg {
-  left: -100%;
-  width: 300%;
-  transform: translate3d(-11.1111%, 0, 0);
-}
-#mobileBottomNav .glass-nav-pill[data-active-idx="0"] .glass-nav-wave-svg { transform: translate3d(-11.1111%, 0, 0); }
-#mobileBottomNav .glass-nav-pill[data-active-idx="1"] .glass-nav-wave-svg { transform: translate3d(0%, 0, 0); }
-#mobileBottomNav .glass-nav-pill[data-active-idx="2"] .glass-nav-wave-svg { transform: translate3d(11.1111%, 0, 0); }
+
+
+
 
 /* R. MNU v19.19 — Solar Bold Duotone Platform-Wide, Frameless Header & Apple Liquid Glass Nav */
 .ui-icon-badge .ui-icon-svg { width: 60%; height: 60%; display: block; }
@@ -4050,7 +4032,6 @@ button:active .pro-dl-svg .dl-arrow-g {
   transform: translate3d(0, 2.6px, 0);
   animation: none;
 }
-#mobileBottomNav .glass-nav-wave-svg { opacity: 0.92; }
 #mobileBottomNav .wave-line-path {
   stroke-width: 1.65;
   filter: drop-shadow(0 0 6px rgba(235, 200, 112, 0.65)) !important;
@@ -6676,8 +6657,7 @@ html {
 }
 
 /* Mobile Bottom Glass Nav silky wave & tab glide */
-#mobileBottomNav .glass-nav-wave-svg,
-#mobileBottomNav .glass-nav-tab svg {
+#mobileBottomNav#mobileBottomNav .glass-nav-tab svg {
   transition: transform 0.58s var(--ease-butter), color 0.42s ease !important;
 }
 
@@ -7082,13 +7062,6 @@ html[data-theme="light"] .mnu-topic-pill {
                 PLATFORM-WIDE APPLE LIQUID GLASS BUTTON SYSTEM
    ============================================================================ */
 
-/* 1. Pure 2-Color Seamlessly Blended Backdrop (Zero Waves, Zero Bokeh Orbs, Zero Stripes) */
-.mnu-ambient-canvas,
-#mnuAmbientCanvas,
-.ambient-reflect-a,
-.ambient-reflect-b {
-  display: none !important;
-}
 
 html,
 body {
@@ -7499,9 +7472,6 @@ html[data-theme="light"] #installAppBtn:hover {
 }
 
 /* 2. Fix Mobile Bottom Nav Overlap: Remove the gold SVG wave cutting through "Home" */
-#mobileBottomNav .glass-nav-wave-svg {
-  display: none !important;
-}
 #mobileBottomNav .glass-nav-tab {
   position: relative !important;
   z-index: 2 !important;
@@ -7951,4 +7921,188 @@ html[data-theme="light"] .mnu-dl-hud-close {
   background: rgba(15, 23, 42, 0.06);
   border-color: rgba(15, 23, 42, 0.12);
   color: #334155;
+}
+
+/* ==========================================================================
+   MNU v20.28 — Silky 60fps Tactile Spring Choreography (GPU-Only)
+   ========================================================================== */
+:root {
+  --v28-silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --v28-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --v28-snap: cubic-bezier(0.3, 1.8, 0.5, 1);
+  --v28-sheet: cubic-bezier(0.22, 0.85, 0.25, 1);
+}
+
+/* Smooth GPU scroll progress hairline */
+#mnuSilkProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 9999;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.55), #f5d76e 55%, rgba(255, 245, 200, 0.95));
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
+  transition: opacity 220ms var(--v28-silk);
+}
+
+/* Staggered GPU-only Silk Entrance */
+@keyframes mnuSilkIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html:not(.perf-lite):not(.mnu-instant-back) .mnu-silk-in {
+  animation: mnuSilkIn 360ms var(--v28-silk) calc(var(--silk-i, 0) * 34ms) both;
+}
+
+/* Crisp, responsive tactile press & spring rebound across all interactive controls */
+.subject-card,
+.forge-acc-item,
+.quiz-opt-btn,
+.mnu-tile-btn,
+.mnu-lec-primary-cta,
+.gold-btn,
+.lec-util-chip,
+.study-dock-btn,
+.mnu-lg-pill,
+.mnu-res-tile,
+.view-pdf-btn,
+.download-pdf-btn,
+.review-solution-btn,
+#mobileBottomNav button {
+  transition:
+    transform 280ms var(--v28-spring),
+    border-color 200ms var(--v28-silk),
+    background-color 200ms var(--v28-silk),
+    box-shadow 260ms var(--v28-silk),
+    opacity 200ms var(--v28-silk);
+}
+
+.subject-card:active,
+.quiz-opt-btn:active,
+.mnu-tile-btn:active,
+.mnu-lec-primary-cta:active,
+.gold-btn:active,
+.lec-util-chip:active,
+.study-dock-btn:active,
+.mnu-lg-pill:active,
+.view-pdf-btn:active,
+.download-pdf-btn:active,
+.review-solution-btn:active,
+#mobileBottomNav button:active {
+  transform: scale(0.968) !important;
+  transition-duration: 95ms !important;
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .subject-card:hover,
+  .mnu-res-tile:hover,
+  .mnu-tile-btn:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+  .quiz-opt-btn:not(:disabled):hover {
+    transform: translate3d(0, -1.5px, 0) scale(1.006);
+  }
+  .gold-btn:hover,
+  .mnu-lec-primary-cta:hover {
+    transform: translate3d(0, -2px, 0) scale(1.012);
+  }
+}
+
+/* Silky Dialog & Liquid Glass Sheet Enter/Exit (@starting-style) */
+dialog#appModal,
+dialog#notifModal,
+dialog#searchModal,
+dialog#syncCodeModal {
+  transition:
+    opacity 240ms var(--v28-sheet),
+    transform 300ms var(--v28-spring),
+    overlay 260ms allow-discrete,
+    display 260ms allow-discrete;
+}
+
+dialog#appModal[open],
+dialog#notifModal[open],
+dialog#searchModal[open],
+dialog#syncCodeModal[open] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@starting-style {
+  dialog#appModal[open],
+  dialog#notifModal[open],
+  dialog#searchModal[open],
+  dialog#syncCodeModal[open] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.955);
+  }
+}
+
+dialog#appModal::backdrop,
+dialog#notifModal::backdrop,
+dialog#searchModal::backdrop,
+dialog#syncCodeModal::backdrop {
+  transition: opacity 240ms var(--v28-silk), backdrop-filter 260ms var(--v28-silk), overlay 260ms allow-discrete, display 260ms allow-discrete;
+}
+
+/* Smooth icon pop inside active bottom nav & interactive buttons */
+#mobileBottomNav button svg,
+.mnu-tile-ic svg,
+.mnu-lec-cta-icon svg {
+  transition: transform 280ms var(--v28-snap);
+}
+.mnu-tile-btn:hover .mnu-tile-ic svg,
+.mnu-lec-primary-cta:hover .mnu-lec-cta-icon svg {
+  transform: scale(1.12);
+}
+
+/* Subtle breathing gold aura on primary CTA without heavy blur cost */
+@keyframes mnuGoldSheenSweep {
+  0%, 72% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  80% { opacity: 0.42; }
+  100% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+}
+
+.mnu-lec-primary-cta {
+  position: relative;
+  overflow: hidden;
+}
+.mnu-lec-primary-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  animation: mnuGoldSheenSweep 5.8s var(--v28-silk) 1.4s infinite;
+}
+
+/* Respect Reduced Motion & Low-Power Mode */
+@media (prefers-reduced-motion: reduce) {
+  #mnuSilkProgress,
+  .mnu-lec-primary-cta::after {
+    display: none !important;
+  }
+  .mnu-silk-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+html.perf-lite .mnu-lec-primary-cta::after {
+  animation: none !important;
+  display: none !important;
 }

@@ -238,74 +238,6 @@
   /* ==========================================================================
      8. Zero-Dependency Pure-JS ZIP Builder (CRC32 + STORE Mode for PDFs)
      ========================================================================== */
-  const crcTable = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    crcTable[n] = c >>> 0;
-  }
-
-  function crc32(bytes) {
-    let c = 0xFFFFFFFF;
-    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-    return (c ^ 0xFFFFFFFF) >>> 0;
-  }
-
-  function buildStoreZip(files) {
-    const enc = new TextEncoder();
-    const parts = [];
-    const central = [];
-    let offset = 0;
-
-    for (const file of files) {
-      const nameBytes = enc.encode(file.name);
-      const data = file.bytes;
-      const crc = crc32(data);
-      const size = data.length;
-
-      const local = new Uint8Array(30 + nameBytes.length);
-      const lv = new DataView(local.buffer);
-      lv.setUint32(0, 0x04034b50, true);
-      lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true); // UTF-8
-      lv.setUint16(8, 0, true);      // STORE
-      lv.setUint32(14, crc, true);
-      lv.setUint32(18, size, true);
-      lv.setUint32(22, size, true);
-      lv.setUint16(26, nameBytes.length, true);
-      local.set(nameBytes, 30);
-
-      parts.push(local, data);
-
-      const cd = new Uint8Array(46 + nameBytes.length);
-      const cv = new DataView(cd.buffer);
-      cv.setUint32(0, 0x02014b50, true);
-      cv.setUint16(4, 20, true);
-      cv.setUint16(6, 20, true);
-      cv.setUint16(8, 0x0800, true);
-      cv.setUint16(10, 0, true);
-      cv.setUint32(16, crc, true);
-      cv.setUint32(20, size, true);
-      cv.setUint32(24, size, true);
-      cv.setUint16(28, nameBytes.length, true);
-      cv.setUint32(42, offset, true);
-      cd.set(nameBytes, 46);
-      central.push(cd);
-
-      offset += local.length + data.length;
-    }
-
-    const centralSize = central.reduce((a, b) => a + b.length, 0);
-    const eocd = new Uint8Array(22);
-    const ev = new DataView(eocd.buffer);
-    ev.setUint32(0, 0x06054b50, true);
-    ev.setUint16(8, files.length, true);
-    ev.setUint16(10, files.length, true);
-    ev.setUint32(12, centralSize, true);
-    ev.setUint32(16, offset, true);
-
-    return new Blob([...parts, ...central, eocd], { type: "application/zip" });
-  }
 
   let zipDownloading = false;
   async function downloadAllPdfsZip(subjectName, pdfItems, btnEl, showToast) {
@@ -771,30 +703,6 @@
      ========================================================================== */
 
   /* ==========================================================================
-     10b. MNU v20.2 Dreamy Slow-Silk 60fps Ambient 3D Wave & Bokeh Canvas
-     ========================================================================== */
-  let _ambientAccentHex = "#d4af37";
-  let _ambientRunning = false;
-  let _ambientRaf = 0;
-
-  function hexToRgbTuple(hex) {
-    const clean = (hex || "#d4af37").replace("#", "").trim();
-    const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
-    const num = parseInt(full, 16);
-    if (Number.isNaN(num)) return [212, 175, 55];
-    return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-  }
-
-  function syncAmbientAccent(hex) {
-    const rootAcc = getComputedStyle(document.documentElement).getPropertyValue("--subject-accent").trim();
-    _ambientAccentHex = hex || rootAcc || "#d4af37";
-  }
-
-  function initAmbientCanvas() {
-    // v20.25: Pure 2-tone CSS backdrop (legacy animated wave canvas removed)
-  }
-
-  /* ==========================================================================
      10c. MNU v20.2 Silky Damped 3D Perspective Tilt & Specular Spotlight
      ========================================================================== */
   function init3DTilt() {
@@ -876,11 +784,112 @@
   document.addEventListener("DOMContentLoaded", () => {
     initInteractiveLogo();
     initLivingIcons();
-    initAmbientCanvas();
     init3DTilt();
+    initSilkMotion();
   });
 
   // Expose unified FX API
+
+  /* ==========================================================================
+     11. MNU v20.28 Silky 60fps Choreography: Auto-Stagger, Scroll Hairline & Count-Up
+     ========================================================================== */
+  function initSilkMotion() {
+    if (isReducedMotion()) return;
+
+    // 1. Compositor-only gold scroll progress hairline at top of viewport
+    let bar = document.getElementById("mnuSilkProgress");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "mnuSilkProgress";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bar);
+    }
+    let scrollTicking = false;
+    const updateScrollBar = () => {
+      scrollTicking = false;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      if (maxScroll < 140) {
+        bar.style.opacity = "0";
+        bar.style.transform = "scaleX(0)";
+        return;
+      }
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.opacity = pct > 0.01 ? "1" : "0";
+      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    };
+    window.addEventListener("scroll", () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateScrollBar);
+      }
+    }, { passive: true });
+    updateScrollBar();
+
+    // 2. Auto-stagger newly rendered cards/options inside #appRoot (skips instant Back)
+    const STAGGER_SELECTORS = [
+      ".subject-card",
+      ".forge-acc-item",
+      ".quiz-opt-btn",
+      ".mnu-res-tile",
+      ".mnu-res-stat",
+      ".mnu-tile-btn",
+      ".sheen-card"
+    ];
+
+    const animateNumbers = (root) => {
+      root.querySelectorAll(".mnu-res-stat .tabular-nums, .mnu-res-stat strong, .mnu-res-stat .text-2xl, .mnu-res-stat .text-3xl").forEach((el) => {
+        if (el.dataset.mnuCounted) return;
+        const raw = (el.textContent || "").trim();
+        const m = raw.match(/^(\d+(?:\.\d+)?)(%|\/\d+)?$/);
+        if (!m) return;
+        const target = parseFloat(m[1]);
+        if (!Number.isFinite(target) || target <= 0) return;
+        const suffix = m[2] || "";
+        const isFloat = m[1].includes(".");
+        el.dataset.mnuCounted = "1";
+        const dur = 520;
+        const t0 = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const val = target * eased;
+          el.textContent = (isFloat ? val.toFixed(1) : Math.round(val)) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = raw;
+        };
+        requestAnimationFrame(step);
+      });
+    };
+
+    const tagStagger = (root) => {
+      if (!root || document.documentElement.classList.contains("perf-lite")) return;
+      if (document.documentElement.classList.contains("mnu-instant-back")) return;
+      STAGGER_SELECTORS.forEach((sel) => {
+        const nodes = root.querySelectorAll(sel);
+        let idx = 0;
+        nodes.forEach((el) => {
+          if (el.dataset.silkDone) return;
+          el.dataset.silkDone = "1";
+          el.style.setProperty("--silk-i", String(Math.min(idx, 8)));
+          el.classList.add("mnu-silk-in");
+          idx++;
+        });
+      });
+      animateNumbers(root);
+      updateScrollBar();
+    };
+
+    const appRoot = document.getElementById("appRoot") || document.body;
+    tagStagger(appRoot);
+    let moTimer = 0;
+    const mo = new MutationObserver(() => {
+      if (moTimer) cancelAnimationFrame(moTimer);
+      moTimer = requestAnimationFrame(() => tagStagger(appRoot));
+    });
+    mo.observe(appRoot, { childList: true, subtree: true });
+  }
+
   window.MNU_FX = {
     playAnswerSound,
     playFinishSound,
@@ -904,8 +913,6 @@
     attachLectureHoldHandlers,
     attachQuizSwipe,
     downloadAllPdfsZip,
-    initAmbientCanvas,
-    syncAmbientAccent,
     init3DTilt,
     attachHoldSubmit
   };

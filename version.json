@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v20.26",
-  "build": "2026-12-31-v20.26",
-  "assetVer": "179",
-  "label": "MNU v20.26 — Direct Multi-PDF Download (No ZIP) & Fixed .pdf Extension Sanitization"
+  "version": "2026-12-31-v20.28",
+  "build": "2026-12-31-v20.28",
+  "assetVer": "184",
+  "label": "MNU v20.28 — Zero Dead Code, Synced Caches & Silky 60fps Motion"
 }

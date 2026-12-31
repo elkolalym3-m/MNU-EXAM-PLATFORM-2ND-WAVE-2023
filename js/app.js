@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v20.26";
-  const ASSET_VER = "179";
+  const APP_BUILD_ID = "2026-12-31-v20.28";
+  const ASSET_VER = "184";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -28,11 +28,9 @@
     if (acc && acc !== "#d4af37") {
       rootEl.style.setProperty("--subject-accent", acc);
       rootEl.setAttribute("data-subject-accent", state.selectedSubjectId);
-      if (window.MNU_FX && window.MNU_FX.syncAmbientAccent) window.MNU_FX.syncAmbientAccent(acc);
     } else {
       rootEl.style.removeProperty("--subject-accent");
       rootEl.removeAttribute("data-subject-accent");
-      if (window.MNU_FX && window.MNU_FX.syncAmbientAccent) window.MNU_FX.syncAmbientAccent("#d4af37");
     }
   };
   const STORAGE_KEY = "mnu_2nd_wave_exam_progress_v2";
@@ -1350,9 +1348,7 @@
   /* ==========================================================================
      6. Print Helpers (Android/iOS/Desktop-Proof Exam Questions PDF + Lecture PDF)
      ========================================================================== */
-  let _examPrintToken = 0;
   let _examPrintStartedAt = 0;
-  let _examPrintGuardsBound = false;
 
   function clearExamPrintMode() {
     document.documentElement.classList.remove("printing-exam-pdf");
@@ -1365,27 +1361,6 @@
     }
   }
 
-  function ensureExamPrintCleanupGuards() {
-    if (_examPrintGuardsBound) return;
-    _examPrintGuardsBound = true;
-    // Android Chrome fires `afterprint` prematurely BEFORE the OS Print Spooler renders pages!
-    // Never wipe #examPrintRoot on `afterprint` — only clean up after the user genuinely returns to the app.
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && document.body.classList.contains("printing-exam-pdf")) {
-        const tok = _examPrintToken;
-        setTimeout(() => {
-          if (_examPrintToken === tok && document.visibilityState === "visible") clearExamPrintMode();
-        }, 900);
-      }
-    });
-    const onUserReturn = () => {
-      if (document.body.classList.contains("printing-exam-pdf") && Date.now() - _examPrintStartedAt > 600) {
-        clearExamPrintMode();
-      }
-    };
-    window.addEventListener("pointerdown", onUserReturn, { passive: true, capture: true });
-    window.addEventListener("keydown", onUserReturn, { passive: true, capture: true });
-  }
 
   function sanitizePdfWinAnsi(str) {
     return String(str == null ? "" : str)
