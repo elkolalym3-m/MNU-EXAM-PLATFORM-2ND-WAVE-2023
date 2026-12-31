@@ -398,25 +398,50 @@
 
   async function downloadPdf(url, filename) {
     if (!url) return;
-    const safeName = filename || url.split("/").pop().split("?")[0] || "lecture.pdf";
-    toast("Downloading PDF…");
+    if (typeof window.__mnuUniversalPdfDownload === "function") {
+      return window.__mnuUniversalPdfDownload(url, filename);
+    }
+    const safeName = (filename || url.split("/").pop().split("?")[0] || "document.pdf").replace(/[^a-zA-Z0-9._-]+/g, "-");
+    const absUrl = new URL(url, window.location.href).href;
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isInApp = /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua) || (isIOS && !/Safari/i.test(ua));
+    toast("Preparing PDF download…");
     try {
-      const res = await fetch(url);
+      const res = await fetch(absUrl, { cache: "no-cache" });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const blob = await res.blob();
-      const objUrl = URL.createObjectURL(blob);
+      const pdfBlob = new Blob([await res.blob()], { type: "application/pdf" });
+      if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
+        try {
+          const file = new File([pdfBlob], safeName, { type: "application/pdf" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: safeName });
+            toast("PDF ready: " + safeName);
+            return;
+          }
+        } catch (shErr) {
+          if (shErr && shErr.name === "AbortError") return;
+        }
+      }
+      if (isIOS || isInApp) {
+        const w = window.open(absUrl, "_blank", "noopener,noreferrer");
+        if (!w) window.location.href = absUrl;
+        return;
+      }
+      const objUrl = URL.createObjectURL(pdfBlob);
       const a = document.createElement("a");
       a.href = objUrl;
       a.download = safeName;
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => { a.remove(); URL.revokeObjectURL(objUrl); }, 1500);
-      toast("PDF downloaded: " + safeName);
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(objUrl); }, 60000);
+      toast("Downloaded: " + safeName);
     } catch (e) {
       const a = document.createElement("a");
-      a.href = url;
+      a.href = absUrl;
       a.download = safeName;
+      a.target = "_blank";
       a.rel = "noopener noreferrer";
       document.body.appendChild(a);
       a.click();

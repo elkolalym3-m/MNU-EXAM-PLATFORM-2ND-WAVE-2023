@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.36";
-  const ASSET_VER = "149";
+  const APP_BUILD_ID = "2026-12-31-v19.37";
+  const ASSET_VER = "150";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -1925,17 +1925,22 @@
                       <div class="forge-acc-inner">
                         <div class="forge-acc-content border-t border-white/[0.07] px-3.5 pb-3.5 pt-3">
                           <div class="grid grid-cols-2 gap-2">
-                            <button id="startDoctorBankBtn" type="button" class="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/45 bg-emerald-500/18 px-2.5 py-1.5 text-xs font-bold text-emerald-100 hover:bg-emerald-500/28 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                            <button id="startDoctorBankBtn" type="button" class="${sub.doctorBank.pdfUrl ? "" : "col-span-2 "}flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/45 bg-emerald-500/18 px-2.5 py-1.5 text-xs font-bold text-emerald-100 hover:bg-emerald-500/28 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
                               <span>${saved ? `Continue (Q${saved.currentIndex + 1})` : `MCQs (${sub.doctorBank.questions.length})`}</span>
                               <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                             </button>
                             ${sub.doctorBank.pdfUrl ? `
-                              <button type="button" data-pdf-url="${escapeHtml(sub.doctorBank.pdfUrl)}" data-pdf-title="${escapeHtml(`${sub.name} — ${sub.doctorBank.title}`)}" title="Open original Doctor Bank PDF" class="view-pdf-btn mnu-dl-gold-ui inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all">
-                                <svg width="15" height="15" class="h-3.5 w-3.5 shrink-0 pro-ic-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h7.5L19 8.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M13.5 3v5.5H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                                <span>Original PDF</span>
-                              </button>
+                              <div class="pdf-split-pill inline-flex min-h-[38px] items-stretch overflow-hidden rounded-xl">
+                                <button type="button" data-pdf-url="${escapeHtml(sub.doctorBank.pdfUrl)}" data-pdf-title="${escapeHtml(`${sub.name} — ${sub.doctorBank.title}`)}" title="Read Doctor Bank PDF inside platform" class="view-pdf-btn flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                                  <svg width="14" height="14" class="h-3.5 w-3.5 shrink-0 pro-ic-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h7.5L19 8.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M13.5 3v5.5H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                  <span>PDF</span>
+                                </button>
+                                <button type="button" data-pdf-url="${escapeHtml(sub.doctorBank.pdfUrl)}" data-pdf-name="${escapeHtml(sub.doctorBank.pdfName || sub.doctorBank.pdfUrl.split("/").pop() || "doctor-bank.pdf")}" title="Download Doctor Bank PDF" aria-label="Download Doctor Bank PDF" class="download-pdf-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-[11px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                                  <svg width="14" height="14" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg>
+                                  <span>Save</span>
+                                </button>
+                              </div>
                             ` : ""}
-                            <button id="printDoctorBankPdfBtn" type="button" title="Download Doctor Bank MCQs as PDF" class="${sub.doctorBank.pdfUrl ? "" : "col-span-2 "}mnu-dl-gold-ui inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Exam PDF</span></button>
                             ${saved ? `<button id="restartDoctorBankBtn" type="button" class="min-h-[38px] rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10">Restart</button>` : ""}
                             ${sol ? `
                               <button type="button" data-review-key="${escapeHtml(sub.doctorBank.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn col-span-2 flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/22 transition-colors">
@@ -1973,11 +1978,10 @@
                         <div class="forge-acc-content border-t border-white/[0.07] px-3.5 pb-3.5 pt-3">
                           <p class="mb-2.5 text-[11.5px] leading-relaxed text-slate-300/85">${escapeHtml(sub.finalExam.subtitle)}</p>
                           <div class="grid grid-cols-2 gap-2">
-                            <button id="startFinalExamBtn" type="button" class="gold-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                            <button id="startFinalExamBtn" type="button" class="gold-btn col-span-2 flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
                               <span>${saved ? `Continue (Q${saved.currentIndex + 1})` : sol ? "Retake" : "Start Final Exam"}</span>
                               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                             </button>
-                            <button id="printFinalExamPdfBtn" type="button" title="Download Final Exam as PDF" class="mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Exam PDF</span></button>
                             ${sol ? `<button type="button" data-review-key="${escapeHtml(sub.finalExam.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn col-span-2 flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 transition-colors"><span>Review Answers (${sol.pct}%)</span></button>` : ""}
                             ${saved ? `<button id="restartFinalExamBtn" type="button" class="col-span-2 min-h-[36px] rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 transition-colors">Restart from Q1</button>` : ""}
                           </div>
@@ -2004,11 +2008,10 @@
                       <div class="forge-acc-inner">
                         <div class="forge-acc-content border-t border-white/[0.07] px-3.5 pb-3.5 pt-3">
                           <div class="grid grid-cols-2 gap-2">
-                            <button id="openGiveNameBtn" type="button" class="gold-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                            <button id="openGiveNameBtn" type="button" class="gold-btn col-span-2 flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
                               <span>Start Complete (${sub.doctorBank.giveName.length})</span>
                               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                             </button>
-                            <button id="printWrittenPdfBtn" type="button" title="Download Written &amp; Complete Questions as PDF" class="mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-[0.97]"><svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg><span>Exam PDF</span></button>
                           </div>
                         </div>
                       </div>
@@ -2040,11 +2043,7 @@
                           ${mistakesCnt > 0 ? '<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>' : ""}
                         </button>
                         ${mistakesCnt > 0 ? `
-                          <button id="printMistakesPdfBtn" type="button" title="Save My Mistakes as PDF" class="mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all">
-                            <svg width="15" height="15" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M6 2.75A2.25 2.25 0 0 0 3.75 5v14A2.25 2.25 0 0 0 6 21.25h12A2.25 2.25 0 0 0 20.25 19V9.25L14.25 2.75H6Z"/><path fill="currentColor" d="M14 2.75v4.5a2 2 0 0 0 2 2h4.25L14 2.75Z" opacity=".55"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 10.25a.9.9 0 0 1 .9.9v4.1l1.55-1.55a.9.9 0 1 1 1.27 1.27l-3.08 3.08a.9.9 0 0 1-1.28 0l-3.08-3.08a.9.9 0 0 1 1.27-1.27l1.55 1.55v-4.1a.9.9 0 0 1 .9-.9Z"/></g></svg>
-                            <span>PDF</span>
-                          </button>
-                          <button id="clearMistakesBtn" type="button" title="Clear all saved mistakes" class="min-h-[38px] rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors">
+                          <button id="clearMistakesBtn" type="button" title="Clear all saved mistakes" class="min-h-[38px] rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors">
                             Clear
                           </button>
                         ` : ""}
@@ -2175,15 +2174,11 @@
                               </button>
                             </div>
                           ` : ""}
-                          <button type="button" data-lec-id="${lec.id}" class="start-lec-btn lec-cta-gold min-h-[38px] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-                            <span>${saved ? `Continue Q${saved.currentIndex + 1}` : sol ? "Retake" : `Exam (${lec.questions.length})`}</span>
+                          <button type="button" data-lec-id="${lec.id}" class="start-lec-btn lec-cta-gold col-span-2 min-h-[40px] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                            <span>${saved ? `Continue Q${saved.currentIndex + 1}` : sol ? "Retake" : `Start Exam (${lec.questions.length})`}</span>
                             <span class="lec-cta-arrow">
                               <svg width="12" height="12" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
                             </span>
-                          </button>
-                          <button type="button" data-pdf-lec="${lec.id}" title="Download exam questions as PDF" class="print-lec-pdf-btn mnu-dl-gold-ui inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
-                            <svg width="14" height="14" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg>
-                            <span>Exam PDF</span>
                           </button>
                         </div>
 
@@ -4483,27 +4478,63 @@
           .catch(() => showToast("Could not load PDF Studio."));
       });
     });
+    const smartDownloadPdf = async (url, rawName) => {
+      if (!url) return;
+      const safeName = (rawName || url.split("/").pop().split("?")[0] || "document.pdf").replace(/[^a-zA-Z0-9._-]+/g, "-");
+      const absUrl = new URL(url, window.location.href).href;
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isInApp = /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua) || (isIOS && !/Safari/i.test(ua));
+      showToast("Preparing PDF download…");
+      try {
+        const res = await fetch(absUrl, { cache: "no-cache" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const rawBlob = await res.blob();
+        const pdfBlob = new Blob([rawBlob], { type: "application/pdf" });
+        if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
+          try {
+            const file = new File([pdfBlob], safeName, { type: "application/pdf" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: safeName });
+              showToast("PDF ready: " + safeName);
+              return;
+            }
+          } catch (shErr) {
+            if (shErr && shErr.name === "AbortError") return;
+          }
+        }
+        if (isIOS || isInApp) {
+          const w = window.open(absUrl, "_blank", "noopener,noreferrer");
+          if (!w) window.location.href = absUrl;
+          return;
+        }
+        const objUrl = URL.createObjectURL(pdfBlob);
+        const a = document.createElement("a");
+        a.href = objUrl;
+        a.download = safeName;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(objUrl); }, 60000);
+        showToast("Downloaded: " + safeName);
+      } catch (err) {
+        const a = document.createElement("a");
+        a.href = absUrl;
+        a.download = safeName;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    };
+    window.__mnuUniversalPdfDownload = smartDownloadPdf;
     document.querySelectorAll(".download-pdf-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const url = btn.getAttribute("data-pdf-url");
-        const name = btn.getAttribute("data-pdf-name") || "lecture.pdf";
-        if (!url) return;
-        const triggerDirect = () => {
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = name;
-          a.rel = "noopener";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        };
-        ensurePdfStudioLoaded()
-          .then(() => {
-            if (window.__mnuDownloadPdf) window.__mnuDownloadPdf(url, name);
-            else triggerDirect();
-          })
-          .catch(() => triggerDirect());
+        const name = btn.getAttribute("data-pdf-name") || "document.pdf";
+        smartDownloadPdf(url, name);
       });
     });
 

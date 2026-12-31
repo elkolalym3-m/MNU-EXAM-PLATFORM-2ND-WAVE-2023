@@ -339,17 +339,35 @@
       }
 
       const blob = buildStoreZip(files);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${subjectName.replace(/[^a-z0-9]+/gi, "-")}-All-Lectures.zip`;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 2000);
+      const zipName = `${subjectName.replace(/[^a-z0-9]+/gi, "-")}-All-PDFs.zip`;
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isInApp = /Telegram|FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua) || (isIOS && !/Safari/i.test(ua));
 
-      playTickSound(true);
-      if (btnEl) celebrate(btnEl, 22);
-      if (typeof showToast === "function") showToast(`Downloaded ${files.length} lecture PDFs as ZIP!`);
+      let shared = false;
+      if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
+        try {
+          const zFile = new File([blob], zipName, { type: "application/zip" });
+          if (navigator.canShare({ files: [zFile] })) {
+            await navigator.share({ files: [zFile], title: zipName });
+            shared = true;
+          }
+        } catch (shErr) {
+          if (shErr && shErr.name === "AbortError") shared = true;
+        }
+      }
+      if (!shared) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = zipName;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 90000);
+      }
+
+      if (typeof showToast === "function") showToast(`Downloaded all ${files.length} PDFs (Lectures + Doctor Bank)!`);
     } catch (err) {
       if (typeof showToast === "function") showToast("Could not bundle all PDFs. Check your connection and try again.");
     } finally {

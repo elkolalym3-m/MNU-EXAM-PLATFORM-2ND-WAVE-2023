@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.36",
-  "build": "2026-12-31-v19.36",
-  "releasedAt": "2026-12-31T10:38:00+02:00",
-  "notes": "MNU v19.36 — Zero-Shiver 120fps GPU Transform PDF Pinch-to-Zoom & Crisp Single-Frame Toolbar Zoom"
+  "version": "2026-12-31-v19.37",
+  "build": "2026-12-31-v19.37",
+  "releasedAt": "2026-12-31T10:50:00+02:00",
+  "notes": "MNU v19.37 — Universal All-Phones/All-Browsers PDF & ZIP Downloads, Doctor Bank PDF Download Button & Removed Broken Exam PDF Buttons"
 }
