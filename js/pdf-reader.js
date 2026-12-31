@@ -1256,19 +1256,18 @@
   let scrollGlideRaf = 0;
   function applyScrollZoom(nextZoom, anchorObj = null, sharpenDelay = 140) {
     if (!curDoc || !scrollBodyEl || !scrollCards.length) return;
-    const clamped = Math.max(0.5, Math.min(5.0, +nextZoom.toFixed(3)));
+    const clamped = Math.max(1.0, Math.min(4.0, +nextZoom.toFixed(3)));
     const bRect = scrollBodyEl.getBoundingClientRect();
     if (bRect.width < 20 || bRect.height < 20) return;
 
     let anc = anchorObj;
     if (!anc) {
       const card = scrollCards[Math.max(0, Math.min(scrollCards.length - 1, curPage - 1))];
-      const atTop = scrollBodyEl.scrollTop <= 4 && curPage === 1;
-      if (card && !atTop) {
+      if (card) {
         const cRect = card.getBoundingClientRect();
         if (cRect.width > 10 && cRect.height > 10) {
-          const focusY = Math.max(cRect.top, Math.min(cRect.bottom, bRect.top + Math.min(160, bRect.height * 0.25)));
-          const focusX = bRect.left + bRect.width * 0.5;
+          const focusY = Math.max(cRect.top, Math.min(cRect.bottom, bRect.top + bRect.height * 0.35));
+          const focusX = Math.max(cRect.left, Math.min(cRect.right, bRect.left + bRect.width * 0.5));
           anc = {
             page: curPage,
             relY: Math.max(0, Math.min(1, (focusY - cRect.top) / cRect.height)),
@@ -1280,7 +1279,7 @@
       }
     }
 
-    scrollZoom = Math.abs(clamped - 1) < 0.02 ? 1 : clamped;
+    scrollZoom = clamped <= 1.02 ? 1 : clamped;
     syncScrollZoomLock();
     syncZoomUI();
     suppressScrollSync = true;
@@ -1303,9 +1302,8 @@
       const nextLeft = scrollZoom <= 1.01 ? 0 : scrollBodyEl.scrollLeft + (newCRect.left - bRect.left) + anc.relX * newCRect.width - anc.viewX;
       scrollBodyEl.scrollTop = Math.max(0, Math.round(nextTop));
       scrollBodyEl.scrollLeft = Math.max(0, Math.round(nextLeft));
-    } else {
-      scrollBodyEl.scrollTop = 0;
-      scrollBodyEl.scrollLeft = scrollZoom <= 1.01 ? 0 : Math.max(0, Math.round((scrollBodyEl.scrollWidth - scrollBodyEl.clientWidth) * 0.5));
+    } else if (scrollZoom <= 1.01) {
+      scrollBodyEl.scrollLeft = 0;
     }
 
     requestAnimationFrame(() => { suppressScrollSync = false; });
@@ -1962,24 +1960,99 @@
     if (isOpenFlag && !isPinching) overlay.classList.remove("is-pinching");
   }, { capture: true, passive: true });
 
-  // SCROLL MODE (v19.26): Locked Vertical Scroll — zero accidental pinch/double-tap auto-zoom while scrolling.
-  // Users zoom deliberately via explicit toolbar +/- buttons only.
+  // SCROLL MODE (v19.34): Deliberate 2-finger pinch-to-zoom (with deadzone) + zero self-drift / zero double-tap surprise.
+  // At 100% Fit: strictly locked vertical scroll. When zoomed in: free natural panning with zero auto-jumping.
   if (scrollBodyEl) {
+    let pStartDist = 0;
+    let pStartZoom = 1;
+    let pEngaged = false;
+    let pAnchor = null;
+    const getTouchDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+    const captureScrollAnchor = (clientX, clientY) => {
+      const bRect = scrollBodyEl.getBoundingClientRect();
+      let targetPage = curPage;
+      for (let i = 0; i < scrollCards.length; i++) {
+        const r = scrollCards[i].getBoundingClientRect();
+        if (clientY >= r.top - 12 && clientY <= r.bottom + 12) { targetPage = i + 1; break; }
+      }
+      const card = scrollCards[Math.max(0, Math.min(scrollCards.length - 1, targetPage - 1))];
+      if (!card) return null;
+      const cRect = card.getBoundingClientRect();
+      if (cRect.width < 10 || cRect.height < 10) return null;
+      return {
+        page: targetPage,
+        relX: Math.max(0, Math.min(1, (clientX - cRect.left) / cRect.width)),
+        relY: Math.max(0, Math.min(1, (clientY - cRect.top) / cRect.height)),
+        viewX: clientX - bRect.left,
+        viewY: clientY - bRect.top
+      };
+    };
+
     scrollBodyEl.addEventListener("touchstart", (e) => {
       if (!isOpenFlag || viewMode !== "scroll") return;
-      if (e.touches && e.touches.length >= 2) {
+      if (e.touches && e.touches.length === 2) {
         e.preventDefault();
+        cancelAnimationFrame(scrollGlideRaf);
+        clearTimeout(scrollSharpenTimer);
+        pStartDist = Math.max(12, getTouchDist(e.touches[0], e.touches[1]));
+        pStartZoom = scrollZoom;
+        pEngaged = false;
+        isPinching = true;
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        pAnchor = captureScrollAnchor(midX, midY);
       }
     }, { passive: false });
+
     scrollBodyEl.addEventListener("touchmove", (e) => {
       if (!isOpenFlag || viewMode !== "scroll") return;
-      if (e.touches && e.touches.length >= 2) {
+      if (e.touches && e.touches.length === 2 && isPinching && pStartDist > 0) {
         e.preventDefault();
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        if (!pEngaged) {
+          if (Math.abs(dist - pStartDist) < 10) return; // Deadzone prevents accidental micro-zoom
+          pEngaged = true;
+          pStartDist = dist;
+          pStartZoom = scrollZoom;
+        }
+        const bRect = scrollBodyEl.getBoundingClientRect();
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        if (pAnchor) {
+          pAnchor.viewX = midX - bRect.left;
+          pAnchor.viewY = midY - bRect.top;
+        }
+        const nextZ = Math.max(1.0, Math.min(4.0, pStartZoom * (dist / pStartDist)));
+        applyScrollZoom(nextZ, pAnchor, -1);
       }
     }, { passive: false });
+
+    const finishScrollPinch = () => {
+      if (!isPinching) return;
+      isPinching = false;
+      const wasEngaged = pEngaged;
+      pEngaged = false;
+      pStartDist = 0;
+      if (wasEngaged) {
+        if (scrollZoom <= 1.05) {
+          applyScrollZoom(1, pAnchor, 90);
+        } else {
+          scheduleScrollSharpen(110);
+        }
+      }
+      pAnchor = null;
+    };
+    scrollBodyEl.addEventListener("touchend", (e) => {
+      if (!e.touches || e.touches.length < 2) finishScrollPinch();
+    }, { passive: true });
+    scrollBodyEl.addEventListener("touchcancel", finishScrollPinch, { passive: true });
+
     scrollBodyEl.addEventListener("wheel", (e) => {
       if (!isOpenFlag || viewMode !== "scroll" || (!e.ctrlKey && !e.metaKey)) return;
       e.preventDefault();
+      const factor = Math.exp(-Math.max(-80, Math.min(80, e.deltaY)) * 0.006);
+      const anc = captureScrollAnchor(e.clientX, e.clientY);
+      applyScrollZoom(Math.max(1.0, Math.min(4.0, scrollZoom * factor)), anc, 140);
     }, { passive: false });
   }
 
@@ -2134,16 +2207,17 @@
         slideRenderedKey = "";
         scheduleSlideSharpen(60);
       } else if (scrollCards.length) {
+        // Only refit if container WIDTH actually changed (ignores mobile browser address-bar height jitters!)
         const w = getSafeScrollWidth();
-        const nextFit = computeScrollFitScale(w);
-        if (Math.abs(w - lastScrollBodyW) > 20 || Math.abs(nextFit - scrollFitScale) > 0.02) {
+        if (Math.abs(w - lastScrollBodyW) > 24) {
+          const nextFit = computeScrollFitScale(w);
           lastScrollBodyW = w;
           scrollFitScale = nextFit;
           scrollRenderedZoom.clear();
           applyScrollZoom(scrollZoom);
         }
       }
-    }, 100);
+    }, 120);
   };
   window.addEventListener("resize", handleResize, { passive: true });
   if ("ResizeObserver" in window) {

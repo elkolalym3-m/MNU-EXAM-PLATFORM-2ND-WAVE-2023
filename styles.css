@@ -4464,6 +4464,7 @@ html[data-theme="light"] .forge-mini-tag {
   overscroll-behavior-x: none !important;
   overscroll-behavior-y: contain !important;
   touch-action: pan-y !important;
+  scroll-behavior: auto !important;
 }
 #pdfScrollBody .pdf-scroll-stack {
   width: 100% !important;
