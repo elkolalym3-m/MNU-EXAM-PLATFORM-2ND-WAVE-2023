@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.29",
-  "build": "2026-12-31-v19.29",
-  "releasedAt": "2026-12-31T09:50:00+02:00",
-  "notes": "MNU v19.29 — Locked Zero-Drift Vertical PDF Scroll, Mobile PDF ReferenceError Fix & High-Contrast Light Mode Icons"
+  "version": "2026-12-31-v19.30",
+  "build": "2026-12-31-v19.30",
+  "releasedAt": "2026-12-31T09:55:00+02:00",
+  "notes": "MNU v19.30 — Clean Pro UI Link Preview (preview.jpg?v=4), Mobile-Visible Pharmacy Backdrop Emblem & Platform-Wide 120fps Silky Motion"
 }

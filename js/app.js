@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.29";
-  const ASSET_VER = "145";
+  const APP_BUILD_ID = "2026-12-31-v19.30";
+  const ASSET_VER = "146";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -2107,16 +2107,49 @@
 
               const isManualDone = !!(window.MNU_FX && window.MNU_FX.isLectureManuallyDone(lec.id));
               const isLecDone = !!att || isManualDone;
+              const lecNumRaw = String(lec.number ?? "").trim();
+              const lecNumCode = /^\d+$/.test(lecNumRaw) ? lecNumRaw.padStart(2, "0") : lecNumRaw.toUpperCase();
+              const lecLower = `${lec.id || ""} ${lec.title || ""}`.toLowerCase();
+              let lecTone = "tone-gold";
+              let lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M9.5 3h5v5.1l4.15 7.45A3 3 0 0 1 16.03 20H7.97a3 3 0 0 1-2.62-4.45L9.5 8.1V3Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8.5 3h7M10 3v5.2L5.6 16a2.5 2.5 0 0 0 2.18 3.7h8.44A2.5 2.5 0 0 0 18.4 16L14 8.2V3M7.8 14.5h8.4"/></svg>`;
+              if (isLecDone) {
+                lecTone = "tone-emerald";
+                lecSvg = `<svg class="mnu-draw-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" opacity=".22"/><path pathLength="1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.5 12.5l3 3 6-6.5"/></svg>`;
+              } else if (/insulin|diabet|glucose|hypoglyc/.test(lecLower)) {
+                lecTone = "tone-cyan";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".30" d="M12 3.2C9.2 7.1 6.5 10.6 6.5 14a5.5 5.5 0 1 0 11 0c0-3.4-2.7-6.9-5.5-10.8Z"/><path stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2C9.2 7.1 6.5 10.6 6.5 14a5.5 5.5 0 1 0 11 0c0-3.4-2.7-6.9-5.5-10.8Z"/><path stroke="currentColor" stroke-width="1.85" stroke-linecap="round" d="M12 11.5v5M9.5 14h5"/></svg>`;
+              } else if (/thyroid|endocrin/.test(lecLower)) {
+                lecTone = "tone-amber";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".30" d="M6.8 6.5C4.5 6.5 3.5 9.2 4 12.5c.5 3.2 2.2 5.2 4.3 5 1.5-.15 2.4-1.4 3.7-1.4s2.2 1.25 3.7 1.4c2.1.2 3.8-1.8 4.3-5 .5-3.3-.5-6-2.8-6-1.8 0-3.1 1.7-5.2 1.7S8.6 6.5 6.8 6.5Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6.8 6.5C4.5 6.5 3.5 9.2 4 12.5c.5 3.2 2.2 5.2 4.3 5 1.5-.15 2.4-1.4 3.7-1.4s2.2 1.25 3.7 1.4c2.1.2 3.8-1.8 4.3-5 .5-3.3-.5-6-2.8-6-1.8 0-3.1 1.7-5.2 1.7S8.6 6.5 6.8 6.5Z"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 4.2v15.6"/></svg>`;
+              } else if (/penicillin|chemotherapy|principle/.test(lecLower)) {
+                lecTone = "tone-violet";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M12 3l7.5 3.2v5.4c0 4.7-3.1 8.4-7.5 9.6-4.4-1.2-7.5-4.9-7.5-9.6V6.2L12 3Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3l7.5 3.2v5.4c0 4.7-3.1 8.4-7.5 9.6-4.4-1.2-7.5-4.9-7.5-9.6V6.2L12 3Z"/><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 8.8v6.4M8.8 12h6.4"/></svg>`;
+              } else if (/cephalosporin|carbapenem|vancomycin|polymyxin|monobactam/.test(lecLower)) {
+                lecTone = "tone-blue";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M13.4 4.9a4.6 4.6 0 0 1 6.5 6.5l-4.2 4.2-6.5-6.5 4.2-4.2Z"/><rect x="3.8" y="8.2" width="16.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)" stroke="currentColor" stroke-width="1.85"/><path stroke="currentColor" stroke-width="1.8" d="M9.3 9.3l5.4 5.4"/></svg>`;
+              } else if (/protein|aminoglycoside|macrolide|chloramphenicol/.test(lecLower)) {
+                lecTone = "tone-rose";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" opacity=".38"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><circle cx="6.2" cy="6.8" r="2.1" stroke="currentColor" stroke-width="1.7"/><circle cx="17.8" cy="6.8" r="2.1" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="19.2" r="2.1" stroke="currentColor" stroke-width="1.7"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M9.8 10L7.7 8.2M14.2 10l2.1-1.8M12 15v2.1"/></svg>`;
+              } else if (/tetracycline|quinolone|folate|uti|clindamycin/.test(lecLower)) {
+                lecTone = "tone-emerald";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".24" d="M7 4c0 4 10 4 10 8s-10 4-10 8h10c0-4-10-4-10-8s10-4 10-8H7Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7 3.5c0 4.2 10 4.3 10 8.5s-10 4.3-10 8.5M17 3.5c0 4.2-10 4.3-10 8.5s10 4.3 10 8.5M8.5 6.5h7M8.5 17.5h7"/></svg>`;
+              } else if (/tb|tubercul|mycobacter/.test(lecLower)) {
+                lecTone = "tone-orange";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M9.5 7.5C6.5 8 4 11.2 4 15.2c0 2.6 1.5 3.8 3.6 3.8 1.4 0 2.4-.9 2.4-2.5V7.5h-.5Zm5 0c3 .5 5.5 3.7 5.5 7.7 0 2.6-1.5 3.8-3.6 3.8-1.4 0-2.4-.9-2.4-2.5V7.5h.5Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4v8M12 10l-2.5-2.5C6.5 8 4 11.2 4 15.2c0 2.6 1.5 3.8 3.6 3.8 1.4 0 2.4-.9 2.4-2.5V10.5M12 10l2.5-2.5c3 .5 5.5 3.7 5.5 7.7 0 2.6-1.5 3.8-3.6 3.8-1.4 0-2.4-.9-2.4-2.5V10.5"/></svg>`;
+              } else if (/fungal|viral|antifung|antivir/.test(lecLower)) {
+                lecTone = "tone-fuchsia";
+                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="5.2" fill="currentColor" opacity=".30" stroke="currentColor" stroke-width="1.8"/><path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2M6 6l2.3 2.3M15.7 15.7L18 18M18 6l-2.3 2.3M8.3 15.7L6 18"/><circle cx="10.4" cy="11.2" r="1" fill="currentColor"/><circle cx="13.8" cy="13.2" r="1" fill="currentColor"/></svg>`;
+              }
               return `
                 <div data-lec-hay="${escapeHtml(lecHay)}" data-lec-acc-id="${escapeHtml(lec.id)}" class="lec-card-item forge-acc-item surface-obsidian rounded-2xl ${lecHidden}">
                   <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
-                    <div data-hold-lec="${escapeHtml(lec.id)}" role="button" tabindex="0" aria-pressed="${isLecDone ? "true" : "false"}" aria-label="${isLecDone ? "Completed" : "Mark completed"}: ${escapeHtml(lec.title)}" title="Hold to toggle completed" class="exam-medallion ${isLecDone ? "is-completed" : ""} tabular-nums flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
-                      <span class="relative z-10 text-[8px] font-bold uppercase tracking-wider ${isLecDone ? "text-emerald-300" : "text-amber-300/80"}">${isLecDone ? "Done" : "Exam"}</span>
-                      <span class="relative z-10 text-xs font-extrabold leading-none ${isLecDone ? "text-emerald-200" : "text-amber-200"}">${isLecDone ? `<svg class="mnu-draw-icon h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 13l4 4L19 7"/></svg>` : String(lec.number).padStart(2, "0")}</span>
+                    <div data-hold-lec="${escapeHtml(lec.id)}" role="button" tabindex="0" aria-pressed="${isLecDone ? "true" : "false"}" aria-label="${isLecDone ? "Completed" : "Mark completed"}: ${escapeHtml(lec.title)}" title="Hold to toggle completed" class="lec-glass-squircle ${lecTone} ${isLecDone ? "is-completed" : ""} shrink-0 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                      ${lecSvg}
                     </div>
                     <div class="min-w-0 flex-1">
                       <h3 class="text-sm font-bold text-white leading-snug sm:text-[15px]">${escapeHtml(lec.title)}</h3>
-                      <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                      <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        ${lecNumCode ? `<span class="forge-mini-tag is-code tabular-nums">${/^\d+$/.test(lecNumCode) ? `L${lecNumCode}` : escapeHtml(lecNumCode)}</span>` : ""}
                         <span class="forge-mini-tag tabular-nums">${lec.questions.length} Qs</span>
                         ${att ? `<span class="forge-mini-tag is-emerald tabular-nums">✓ ${att.bestPct}%</span>` : ""}
                         ${saved ? `<span class="forge-mini-tag is-gold tabular-nums">⏸ Q${saved.currentIndex + 1}</span>` : ""}
