@@ -12,8 +12,8 @@
   "orientation": "any",
   "prefer_related_applications": false,
   "categories": ["education", "medical"],
-  "background_color": "#f6f3ec",
-  "theme_color": "#f6f3ec",
+  "background_color": "#050609",
+  "theme_color": "#050609",
   "icons": [
     {
       "src": "/icon-round-192.png",

@@ -3933,3 +3933,102 @@ html[data-theme="light"] #mobileBottomNav .glass-nav-tab[aria-current="page"] sv
 #mobileBottomNav .glass-nav-tab svg { width: 21px !important; height: 21px !important; flex-shrink: 0; display: block; }
 #globalSearchBtn svg, #themeToggleBtn svg, #notifBellBtn svg, #installAppBtn svg { width: 19px !important; height: 19px !important; flex-shrink: 0; display: block; }
 .pro-dl-svg { width: 17px !important; height: 17px !important; flex-shrink: 0; }
+
+
+/* S. MNU v19.21 — Proportions Polish, Prominent Download All UI, Per-Lecture PDF Button & iOS SVG Locks */
+#mobileBottomNav .glass-nav-pill {
+  max-width: 308px !important;
+  height: 58px !important;
+}
+#mobileBottomNav .glass-nav-tab {
+  padding-top: 6px !important;
+  padding-bottom: 5px !important;
+  gap: 3px !important;
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+}
+#mobileBottomNav .glass-nav-tab svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+#globalSearchBtn svg,
+#themeToggleBtn svg,
+#notifBellBtn svg,
+#installAppBtn svg {
+  width: 19px !important;
+  height: 19px !important;
+  flex-shrink: 0 !important;
+}
+.pro-dl-svg {
+  width: 17px !important;
+  height: 17px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+.mnu-download-all-hero .pro-dl-svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+@media (max-width: 639px) {
+  .floating-nav {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  #navLogoBtn {
+    gap: 8px !important;
+  }
+  #headerBrandCopy p {
+    font-size: 9.5px !important;
+    letter-spacing: -0.01em !important;
+  }
+  #globalSearchBtn,
+  #themeToggleBtn,
+  #notifBellBtn,
+  #installAppBtn {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+  }
+  main, #appRoot {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.mnu-download-all-hero {
+  background: linear-gradient(135deg, rgba(245, 198, 72, 0.22) 0%, rgba(212, 160, 36, 0.12) 100%);
+  border: 1px solid rgba(245, 200, 80, 0.48);
+  color: #fef3c7;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.28), 0 12px 28px -12px rgba(212, 175, 55, 0.36);
+}
+.mnu-download-all-hero:hover {
+  background: linear-gradient(135deg, rgba(245, 198, 72, 0.32) 0%, rgba(212, 160, 36, 0.20) 100%);
+  border-color: rgba(253, 224, 120, 0.72);
+  transform: translate3d(0, -1px, 0);
+}
+html[data-theme="light"] .mnu-download-all-hero {
+  background: linear-gradient(135deg, #f6e6b8 0%, #edd48b 100%);
+  border-color: rgba(168, 120, 22, 0.45);
+  color: #5c3a04;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 20px -10px rgba(140, 98, 16, 0.28);
+}
+.pdf-split-pill .download-pdf-btn {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(245, 198, 72, 0.12);
+  color: #fde68a;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.pdf-split-pill .download-pdf-btn:hover {
+  background: rgba(245, 198, 72, 0.26);
+  color: #fffbeb;
+}
+html[data-theme="light"] .pdf-split-pill .download-pdf-btn {
+  border-left-color: rgba(168, 120, 22, 0.22);
+  background: rgba(212, 160, 36, 0.16);
+  color: #784c06;
+}
+html[data-theme="light"] .pdf-split-pill .download-pdf-btn:hover {
+  background: rgba(212, 160, 36, 0.28);
+  color: #452800;
+}

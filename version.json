@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.20",
-  "build": "2026-12-31-v19.20",
-  "releasedAt": "2026-12-31T02:15:00+02:00",
-  "notes": "MNU v19.20 — Fix Mistakes nav icon explicit dimensions on iOS Safari"
+  "version": "2026-12-31-v19.21",
+  "build": "2026-12-31-v19.21",
+  "releasedAt": "2026-12-31T02:20:00+02:00",
+  "notes": "MNU v19.21 — Universal Obsidian Dark Default, Balanced Mobile Proportions, Prominent Download All Lectures UI & Per-Lecture PDF Buttons"
 }
