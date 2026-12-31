@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.43";
-  const ASSET_VER = "156";
+  const APP_BUILD_ID = "2026-12-31-v19.44";
+  const ASSET_VER = "157";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -7052,7 +7052,7 @@
     };
   })();
 
-  // Silent Immediate Background PDF Pre-Cache into persistent mnu-pdfs-v6 (compressed 14.5 MB total, 2-way parallel)
+  // Silent Immediate Background PDF Pre-Cache into persistent mnu-pdfs-v7 (compressed 14.5 MB total, 2-way parallel)
   let _silentPdfCacheStarted = false;
   function startSilentPdfPrecache() {
     if (_silentPdfCacheStarted || typeof caches === "undefined" || !location.protocol.startsWith("http")) return;
@@ -7060,19 +7060,19 @@
     if (conn && (conn.saveData || conn.effectiveType === "slow-2g")) return;
     _silentPdfCacheStarted = true;
     const queue = [
-      "./pdfs/pharmacology-3/lec-02-thyroid.pdf",
-      "./pdfs/pharmacology-3/lec-05-protein-synthesis-aminoglycosides-macrolides.pdf",
-      "./pdfs/pharmacology-3/lec-08-cancer-chemotherapy.pdf",
-      "./pdfs/pharmacology-3/lec-03-chemotherapy-principles-penicillins.pdf",
-      "./pdfs/pharmacology-3/lec-07-antitb-antifungals.pdf",
-      "./pdfs/pharmacology-3/lec-04-cephalosporins-beta-lactams-polymyxins.pdf",
-      "./pdfs/pharmacology-3/lec-06-tetracyclines-quinolones-antifolates-uti.pdf",
-      "./pdfs/pharmacology-3/doctor-bank-pharmacology-3.pdf",
-      "./pdfs/pharmacology-3/lec-01-insulin-antidiabetic.pdf"
+      "./pdfs/pharmacology-3/lec-02-thyroid.pdf?v=157",
+      "./pdfs/pharmacology-3/lec-05-protein-synthesis-aminoglycosides-macrolides.pdf?v=157",
+      "./pdfs/pharmacology-3/lec-08-cancer-chemotherapy.pdf?v=157",
+      "./pdfs/pharmacology-3/lec-03-chemotherapy-principles-penicillins.pdf?v=157",
+      "./pdfs/pharmacology-3/lec-07-antitb-antifungals.pdf?v=157",
+      "./pdfs/pharmacology-3/lec-04-cephalosporins-beta-lactams-polymyxins.pdf?v=157",
+      "./pdfs/pharmacology-3/lec-06-tetracyclines-quinolones-antifolates-uti.pdf?v=157",
+      "./pdfs/pharmacology-3/doctor-bank-pharmacology-3.pdf?v=157",
+      "./pdfs/pharmacology-3/lec-01-insulin-antidiabetic.pdf?v=157"
     ];
     const run = async () => {
       try {
-        const cache = await caches.open("mnu-pdfs-v6");
+        const cache = await caches.open("mnu-pdfs-v7");
         let cursor = 0;
         const worker = async () => {
           while (cursor < queue.length) {
@@ -7084,7 +7084,7 @@
             const exists = await cache.match(abs);
             if (exists) continue;
             try {
-              const res = await fetch(abs, { priority: "low" });
+              const res = await fetch(abs, { priority: "low", cache: "no-cache" });
               if (res && res.status === 200) await cache.put(abs, res);
             } catch (e) {}
           }
