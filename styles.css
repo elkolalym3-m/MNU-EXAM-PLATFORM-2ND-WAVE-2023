@@ -7622,3 +7622,259 @@ html.perf-lite #mobileBottomNav {
 .mnu-hero-actions {
   display: none !important;
 }
+
+
+/* MNU v20.20 — Remove legacy .scroll-edge-bottom (bottom: 56px black cutoff strip) */
+.scroll-edge-bottom {
+  display: none !important;
+}
+
+
+/* ============================================================================
+   MNU v20.21 — UI MOMENT INTERACTIVE ICON MICRO-MOTION & PHOSPHOR POLISH
+   ============================================================================ */
+
+.uim-micro-ic {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* 1. Bell Pendulum Swing (UI Moment style) */
+@keyframes uimBellSwing {
+  0%   { transform: rotate(0deg); }
+  18%  { transform: rotate(-14deg); }
+  36%  { transform: rotate(12deg); }
+  54%  { transform: rotate(-8deg); }
+  72%  { transform: rotate(5deg); }
+  100% { transform: rotate(0deg); }
+}
+.uim-ic-bell {
+  transform-origin: 50% 18%;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#notifBellBtn:hover .uim-ic-bell,
+#notifBellBtn:active .uim-ic-bell {
+  animation: uimBellSwing 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 2. Search Lens Zoom & Tilt */
+#globalSearchBtn svg {
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#globalSearchBtn:hover svg {
+  transform: scale(1.12) rotate(-9deg);
+}
+#globalSearchBtn:active svg {
+  transform: scale(0.94);
+}
+
+/* 3. Theme Celestial Tilt */
+#themeToggleBtn svg {
+  transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#themeToggleBtn:hover svg {
+  transform: rotate(-18deg) scale(1.1);
+}
+#themeToggleBtn:active svg {
+  transform: rotate(35deg) scale(0.92);
+}
+
+/* 4. Cloud / Download Vertical Drop Bounce */
+@keyframes uimDropBounce {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(2.5px); }
+  70%  { transform: translateY(-1px); }
+  100% { transform: translateY(0); }
+}
+#installAppBtn:hover .uim-ic-drop,
+.mnu-tile-btn:hover .pro-dl-svg,
+.mnu-res-tile:hover .pro-dl-svg {
+  animation: uimDropBounce 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 5. Back / Forward Directional Glide */
+.uim-ic-back,
+.ui-ic-left,
+.ui-ic-right {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+button:hover .uim-ic-back,
+button:hover .ui-ic-left {
+  transform: translateX(-3px);
+}
+button:hover .ui-ic-right {
+  transform: translateX(3px);
+}
+
+/* 6. Retake / Refresh Clockwise Spin */
+.uim-ic-spin {
+  transition: transform 0.58s cubic-bezier(0.16, 1, 0.3, 1);
+}
+button:hover .uim-ic-spin {
+  transform: rotate(180deg);
+}
+button:active .uim-ic-spin {
+  transform: rotate(300deg) scale(0.94);
+}
+
+/* 7. Share / Flag / Pop Spring */
+.uim-ic-pop {
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+button:hover .uim-ic-pop {
+  transform: scale(1.14) translateY(-1px);
+}
+button:active .uim-ic-pop {
+  transform: scale(0.92);
+}
+
+/* 8. Close X Subtle 90deg Twist */
+.uim-ic-x {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+button:hover .uim-ic-x {
+  transform: rotate(90deg) scale(1.06);
+}
+
+/* 9. Topic Squircle Icons Tactile Spring Float */
+.lec-glass-squircle svg,
+.ui-icon-badge svg {
+  transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.forge-acc-head:hover .lec-glass-squircle svg,
+.forge-acc-head:hover .ui-icon-badge svg,
+.subject-card:hover .ui-icon-badge svg {
+  transform: scale(1.10) rotate(-3deg) !important;
+}
+
+/* 10. Accordion Chevron Silky Rotation */
+.uim-chev {
+  transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.forge-acc-item.is-open .uim-chev,
+[aria-expanded="true"] .uim-chev {
+  transform: rotate(180deg);
+}
+
+/* 11. Checkmark Pop-In */
+@keyframes uimPopIn {
+  0%   { transform: scale(0.7); opacity: 0.4; }
+  65%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.uim-check-ic {
+  animation: uimPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uim-ic-bell, .uim-ic-drop, .uim-ic-spin, .uim-ic-pop, .uim-ic-x, .uim-check-ic, .uim-chev {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ============================================================================
+   MNU v20.22 — ZERO PRIMITIVE RECTANGULAR BADGES PLATFORM-WIDE
+                ALL CHIPS, COUNTDOWNS & TAGS -> SCULPTED APPLE LIQUID GLASS CAPSULES
+   ============================================================================ */
+
+/* Base Liquid Glass Capsule for ALL inline badges/chips across the entire platform */
+main#appRoot span.border.rounded-lg,
+main#appRoot span.border.rounded-md,
+main#appRoot span.border.rounded-full:not(.nav-count-badge):not(.status-available-dot),
+dialog span.border.rounded-lg,
+dialog span.border.rounded-md,
+dialog span.border.rounded-full {
+  border-radius: 999px !important;
+  padding: 4px 11px !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.11) 0%, rgba(16, 20, 32, 0.62) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 6px 14px -10px rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(14px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(170%) !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.2 !important;
+}
+
+/* Warm Champagne / Schedule Countdown Capsules (e.g. Sat 9 Jan · 9d left) — Clean Frosted Glass, Zero Muddy Brown Box */
+main#appRoot span.border.rounded-lg[class*="amber"],
+main#appRoot span.border.rounded-md[class*="amber"],
+main#appRoot span.border.rounded-full[class*="amber"] {
+  background:
+    radial-gradient(circle at 22% 15%, rgba(242, 204, 110, 0.22) 0%, transparent 72%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 20, 28, 0.68) 100%) !important;
+  border-color: rgba(242, 206, 118, 0.34) !important;
+  color: #f3e0a8 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 212, 0.30),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+    0 6px 16px -10px rgba(0, 0, 0, 0.76) !important;
+}
+
+/* Emerald Capsules (Correct / Best / Strong / Done) */
+main#appRoot span.border.rounded-lg[class*="emerald"],
+main#appRoot span.border.rounded-md[class*="emerald"],
+main#appRoot span.border.rounded-full[class*="emerald"] {
+  background:
+    radial-gradient(circle at 22% 15%, rgba(16, 185, 129, 0.26) 0%, transparent 72%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 24, 20, 0.66) 100%) !important;
+  border-color: rgba(52, 211, 153, 0.38) !important;
+  color: #a7f3d0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.28),
+    0 6px 14px -10px rgba(16, 185, 129, 0.35) !important;
+}
+
+/* Rose Capsules (Mistakes / Due Now / Urgent / Wrong) */
+main#appRoot span.border.rounded-lg[class*="rose"],
+main#appRoot span.border.rounded-md[class*="rose"],
+main#appRoot span.border.rounded-full[class*="rose"] {
+  background:
+    radial-gradient(circle at 22% 15%, rgba(244, 63, 94, 0.26) 0%, transparent 72%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.11) 0%, rgba(30, 12, 18, 0.66) 100%) !important;
+  border-color: rgba(251, 113, 133, 0.40) !important;
+  color: #fecdd3 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 228, 0.28),
+    0 6px 14px -10px rgba(244, 63, 94, 0.35) !important;
+}
+
+/* Light Mode Liquid Glass Capsules */
+html[data-theme="light"] main#appRoot span.border.rounded-lg,
+html[data-theme="light"] main#appRoot span.border.rounded-md,
+html[data-theme="light"] main#appRoot span.border.rounded-full:not(.nav-count-badge):not(.status-available-dot) {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 241, 232, 0.86) 100%) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 4px 10px -8px rgba(15, 23, 42, 0.18) !important;
+}
+html[data-theme="light"] main#appRoot span.border.rounded-lg[class*="amber"],
+html[data-theme="light"] main#appRoot span.border.rounded-md[class*="amber"],
+html[data-theme="light"] main#appRoot span.border.rounded-full[class*="amber"] {
+  background:
+    radial-gradient(circle at 22% 15%, rgba(212, 165, 45, 0.16) 0%, transparent 72%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 242, 224, 0.90) 100%) !important;
+  border-color: rgba(180, 134, 32, 0.34) !important;
+  color: #7c560d !important;
+}
+html[data-theme="light"] main#appRoot span.border.rounded-lg[class*="emerald"],
+html[data-theme="light"] main#appRoot span.border.rounded-md[class*="emerald"],
+html[data-theme="light"] main#appRoot span.border.rounded-full[class*="emerald"] {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(232, 250, 242, 0.90) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.34) !important;
+  color: #065f46 !important;
+}
+html[data-theme="light"] main#appRoot span.border.rounded-lg[class*="rose"],
+html[data-theme="light"] main#appRoot span.border.rounded-md[class*="rose"],
+html[data-theme="light"] main#appRoot span.border.rounded-full[class*="rose"] {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 238, 241, 0.90) 100%) !important;
+  border-color: rgba(244, 63, 94, 0.34) !important;
+  color: #9f1239 !important;
+}

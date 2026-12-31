@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v20.19";
-  const ASSET_VER = "175";
+  const APP_BUILD_ID = "2026-12-31-v20.22";
+  const ASSET_VER = "178";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -2187,7 +2187,7 @@
                     <span class="tabular-nums inline-flex items-center rounded-lg border border-amber-400/20 bg-amber-400/[0.07] px-2.5 py-1 text-[10px] font-semibold text-amber-200/90 sm:text-[11px]">
                       ${sch && st ? `${sch.day} ${formatShortDate(sch.date)} · ${st.shortLabel}` : "Coming Soon"}
                     </span>
-                    <svg class="h-3.5 w-3.5 text-slate-500 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                    <svg class="h-4 w-4 text-slate-400 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-amber-200 ui-ic-right" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="m176 128l-80 80V48Z" opacity=".2"/><path d="m181.66 122.34l-80-80A8 8 0 0 0 88 48v160a8 8 0 0 0 13.66 5.66l80-80a8 8 0 0 0 0-11.32M104 188.69V67.31L164.69 128Z"/></g></svg>
                   </div>
                 </button>
               `).join("")}
@@ -2319,8 +2319,8 @@
                         <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(sub.doctorBank.title)}</h3>
                         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span class="forge-mini-tag is-emerald tabular-nums">${sub.doctorBank.questions.length} MCQs</span>
-                          ${att ? `<span class="forge-mini-tag is-emerald tabular-nums">✓ ${att.bestPct}%</span>` : ""}
-                          ${saved ? `<span class="forge-mini-tag is-gold tabular-nums">⏸ Q${saved.currentIndex + 1}</span>` : ""}
+                          ${att ? `<span class="forge-mini-tag is-emerald tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic uim-check-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg><span>${att.bestPct}%</span></span>` : ""}
+                          ${saved ? `<span class="forge-mini-tag is-gold tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88M112 96v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0"/></g></svg><span>Q${saved.currentIndex + 1}</span></span>` : ""}
                         </div>
                       </div>
                       <span class="forge-acc-chev shrink-0" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
@@ -2381,8 +2381,8 @@
                         <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(sub.finalExam.title)}</h3>
                         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span class="forge-mini-tag is-gold tabular-nums">${sub.finalExam.questions.length} Qs</span>
-                          ${att ? `<span class="forge-mini-tag is-emerald tabular-nums">✓ ${att.bestPct}%</span>` : ""}
-                          ${saved ? `<span class="forge-mini-tag is-gold tabular-nums">⏸ Q${saved.currentIndex + 1}</span>` : ""}
+                          ${att ? `<span class="forge-mini-tag is-emerald tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic uim-check-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg><span>${att.bestPct}%</span></span>` : ""}
+                          ${saved ? `<span class="forge-mini-tag is-gold tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88M112 96v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0"/></g></svg><span>Q${saved.currentIndex + 1}</span></span>` : ""}
                         </div>
                       </div>
                       <span class="forge-acc-chev shrink-0" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
@@ -2502,9 +2502,7 @@
             </div>
             ${lecList.length > 4 ? `
               <div class="relative w-full sm:w-72">
-                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M192 112a80 80 0 1 1-80-80a80 80 0 0 1 80 80" opacity=".2"/><path d="m229.66 218.34l-50.06-50.06a88.21 88.21 0 1 0-11.32 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72a72.08 72.08 0 0 1-72-72"/></g></svg>
                 <input
                   id="lectureFilterInput"
                   type="search"
@@ -2539,32 +2537,32 @@
               const lecNumCode = /^\d+$/.test(lecNumRaw) ? lecNumRaw.padStart(2, "0") : lecNumRaw.toUpperCase();
               const lecLower = `${lec.id || ""} ${lec.title || ""}`.toLowerCase();
               let lecTone = "tone-gold";
-              let lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M9.5 3h5v5.1l4.15 7.45A3 3 0 0 1 16.03 20H7.97a3 3 0 0 1-2.62-4.45L9.5 8.1V3Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8.5 3h7M10 3v5.2L5.6 16a2.5 2.5 0 0 0 2.18 3.7h8.44A2.5 2.5 0 0 0 18.4 16L14 8.2V3M7.8 14.5h8.4"/></svg>`;
-              /* Keep real lecture topic icon & color even when completed */
+              let lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M208 216H48a8 8 0 0 1-6.86-12.12l30.48-50.8c13.23-2.48 32-1.41 56.37 10.92c32.25 16.33 54.75 12.91 67.5 7.65l19.34 32.23A8 8 0 0 1 208 216" opacity=".2"/><path d="M221.69 199.77L160 96.92V40h8a8 8 0 0 0 0-16H88a8 8 0 0 0 0 16h8v56.92L34.31 199.77A16 16 0 0 0 48 224h160a16 16 0 0 0 13.72-24.23Zm-110.83-96.52a7.93 7.93 0 0 0 1.14-4.11V40h32v59.14a7.93 7.93 0 0 0 1.14 4.11L183.36 167c-12 2.37-29.07 1.37-51.75-10.11c-15.91-8.05-31.05-12.32-45.22-12.81ZM48 208l28.54-47.58c14.25-1.73 30.31 1.85 47.82 10.72c19 9.61 35 12.88 48 12.88a69.9 69.9 0 0 0 19.55-2.7L208 208Z"/></g></svg>`;
+              /* Keep real lecture topic icon & color even when completed (Authentic Phosphor Duotone) */
               if (/insulin|diabet|glucose|hypoglyc/.test(lecLower)) {
                 lecTone = "tone-cyan";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".30" d="M12 3.2C9.2 7.1 6.5 10.6 6.5 14a5.5 5.5 0 1 0 11 0c0-3.4-2.7-6.9-5.5-10.8Z"/><path stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2C9.2 7.1 6.5 10.6 6.5 14a5.5 5.5 0 1 0 11 0c0-3.4-2.7-6.9-5.5-10.8Z"/><path stroke="currentColor" stroke-width="1.85" stroke-linecap="round" d="M12 11.5v5M9.5 14h5"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="m196 116l-89.66 89.66a8 8 0 0 1-5.65 2.34H48v-52.69a8 8 0 0 1 2.34-5.65L140 60Z" opacity=".2"/><path d="m237.66 66.34l-48-48a8 8 0 0 0-11.32 11.32L196.69 48L168 76.69l-34.34-34.35a8 8 0 0 0-11.32 11.32l6.35 6.34l-84 84A15.86 15.86 0 0 0 40 155.31v49.38l-21.66 21.65a8 8 0 0 0 11.32 11.32L51.31 216h49.38a15.86 15.86 0 0 0 11.31-4.69l84-84l6.34 6.35a8 8 0 0 0 11.32-11.32L179.31 88L208 59.31l18.34 18.35a8 8 0 0 0 11.32-11.32M100.69 200H56v-44.69l18-18l20.34 20.35a8 8 0 0 0 11.32-11.32L85.31 126L98 113.31l20.34 20.35a8 8 0 0 0 11.32-11.32L109.31 102L140 71.31L184.69 116Z"/></g></svg>`;
               } else if (/thyroid|endocrin/.test(lecLower)) {
                 lecTone = "tone-amber";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".30" d="M6.8 6.5C4.5 6.5 3.5 9.2 4 12.5c.5 3.2 2.2 5.2 4.3 5 1.5-.15 2.4-1.4 3.7-1.4s2.2 1.25 3.7 1.4c2.1.2 3.8-1.8 4.3-5 .5-3.3-.5-6-2.8-6-1.8 0-3.1 1.7-5.2 1.7S8.6 6.5 6.8 6.5Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6.8 6.5C4.5 6.5 3.5 9.2 4 12.5c.5 3.2 2.2 5.2 4.3 5 1.5-.15 2.4-1.4 3.7-1.4s2.2 1.25 3.7 1.4c2.1.2 3.8-1.8 4.3-5 .5-3.3-.5-6-2.8-6-1.8 0-3.1 1.7-5.2 1.7S8.6 6.5 6.8 6.5Z"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 4.2v15.6"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M225.12 119.71c-7.86 30.94-29.31 32.71-37.36 32.23h-1A36 36 0 1 1 128 180a36 36 0 1 1-58.72-28.06h-1c-8 .48-29.5-1.29-37.36-32.23C22.79 87.84 15.78 48 47.07 48S128 95.8 128 127.67C128 95.8 177.64 48 208.93 48s24.28 39.84 16.19 71.71" opacity=".2"/><path d="M232.7 50.48C229 45.7 221.84 40 209 40c-16.85 0-38.46 11.28-57.81 30.16A140 140 0 0 0 136 87.53V56a8 8 0 0 0-16 0v31.53a140 140 0 0 0-15.15-17.37C85.49 51.28 63.88 40 47 40c-12.84 0-20 5.7-23.7 10.48c-6.82 8.77-12.18 24.08-.21 71.2c6.05 23.83 19.51 33 30.63 36.42A44 44 0 0 0 128 205.27a44 44 0 0 0 74.28-47.17c11.12-3.4 24.57-12.59 30.63-36.42c6.72-26.44 11.94-55.58-.21-71.2M92 208a28.12 28.12 0 0 1-3.14-56a8 8 0 1 0-1.76-15.9a43.64 43.64 0 0 0-20.74 7.9c-8.43.09-22-3.57-27.76-26.26c-2.88-11.35-11.6-45.88-2.66-57.44C37.37 58.46 40.09 56 47 56c27.27 0 73 44.88 73 71.67V180a28 28 0 0 1-28 28m125.4-90.26c-5.77 22.69-19.33 26.34-27.77 26.26a43.6 43.6 0 0 0-20.74-7.95a8 8 0 1 0-1.76 15.9A28.11 28.11 0 1 1 136 180v-52.33C136 100.88 181.69 56 209 56c6.95 0 9.66 2.46 11.1 4.3c8.95 11.56.18 46.09-2.7 57.44"/></g></svg>`;
               } else if (/penicillin|chemotherapy|principle/.test(lecLower)) {
                 lecTone = "tone-violet";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M12 3l7.5 3.2v5.4c0 4.7-3.1 8.4-7.5 9.6-4.4-1.2-7.5-4.9-7.5-9.6V6.2L12 3Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3l7.5 3.2v5.4c0 4.7-3.1 8.4-7.5 9.6-4.4-1.2-7.5-4.9-7.5-9.6V6.2L12 3Z"/><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 8.8v6.4M8.8 12h6.4"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M216 56v56c0 96-88 120-88 120s-88-24-88-120V56a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8" opacity=".2"/><path d="M88 128a8 8 0 0 1 8-8h24V96a8 8 0 0 1 16 0v24h24a8 8 0 0 1 0 16h-24v24a8 8 0 0 1-16 0v-24H96a8 8 0 0 1-8-8m136-72v56c0 52.72-25.52 84.67-46.93 102.19c-23.06 18.86-46 25.27-47 25.53a8 8 0 0 1-4.2 0c-1-.26-23.91-6.67-47-25.53C57.52 196.67 32 164.72 32 112V56a16 16 0 0 1 16-16h160a16 16 0 0 1 16 16m-16 0H48v56c0 37.3 13.82 67.51 41.07 89.81A128.3 128.3 0 0 0 128 223.62a129.3 129.3 0 0 0 39.41-22.2C194.34 179.16 208 149.07 208 112Z"/></g></svg>`;
               } else if (/cephalosporin|carbapenem|vancomycin|polymyxin|monobactam/.test(lecLower)) {
                 lecTone = "tone-blue";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M13.4 4.9a4.6 4.6 0 0 1 6.5 6.5l-4.2 4.2-6.5-6.5 4.2-4.2Z"/><rect x="3.8" y="8.2" width="16.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)" stroke="currentColor" stroke-width="1.85"/><path stroke="currentColor" stroke-width="1.8" d="M9.3 9.3l5.4 5.4"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="m160 160l-50.75 50.75a45.26 45.26 0 0 1-64 0a45.26 45.26 0 0 1 0-64L96 96Z" opacity=".2"/><path d="M216.43 39.6a53.27 53.27 0 0 0-75.33 0L39.6 141.09a53.26 53.26 0 0 0 75.32 75.31l101.51-101.49a53.32 53.32 0 0 0 0-75.31M103.61 205.09a37.26 37.26 0 0 1-52.7-52.69L96 107.31L148.7 160Zm101.5-101.49L160 148.69L107.32 96l45.1-45.09a37.26 37.26 0 0 1 52.69 52.69m-15.43-21.26a8 8 0 0 1 0 11.32l-24 24a8 8 0 1 1-11.31-11.32l24-24a8 8 0 0 1 11.31 0"/></g></svg>`;
               } else if (/protein|aminoglycoside|macrolide|chloramphenicol/.test(lecLower)) {
                 lecTone = "tone-rose";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" opacity=".38"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><circle cx="6.2" cy="6.8" r="2.1" stroke="currentColor" stroke-width="1.7"/><circle cx="17.8" cy="6.8" r="2.1" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="19.2" r="2.1" stroke="currentColor" stroke-width="1.7"/><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M9.8 10L7.7 8.2M14.2 10l2.1-1.8M12 15v2.1"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M210.26 210.26c-17.23 17.23-68-5.63-113.46-51.06S28.51 63 45.74 45.74s68 5.63 113.46 51.06s68.29 96.2 51.06 113.46" opacity=".2"/><path d="M196.12 128c24.65-34.61 37.22-70.38 19.74-87.86S162.61 35.23 128 59.88C93.39 35.23 57.62 22.66 40.14 40.14S35.23 93.39 59.88 128c-24.65 34.61-37.22 70.38-19.74 87.86c5.63 5.63 13.15 8.14 21.91 8.14c18.48 0 42.48-11.17 66-27.88C151.47 212.83 175.47 224 194 224c8.76 0 16.29-2.52 21.91-8.14c17.43-17.48 4.86-53.25-19.79-87.86m8.43-76.55c7.64 7.64 2.48 32.4-18.52 63.28a300 300 0 0 0-21.19-23.57A300 300 0 0 0 141.27 70c30.88-21 55.64-26.2 63.28-18.55M176.29 128a289 289 0 0 1-22.76 25.53A289 289 0 0 1 128 176.29a289 289 0 0 1-25.53-22.76A289 289 0 0 1 79.71 128A298.6 298.6 0 0 1 128 79.71a289 289 0 0 1 25.53 22.76A289 289 0 0 1 176.29 128M51.45 51.45c2.2-2.21 5.83-3.35 10.62-3.35c11.82 0 30.69 6.9 52.65 21.9a304 304 0 0 0-23.56 21.16A300 300 0 0 0 70 114.73C49 83.85 43.81 59.09 51.45 51.45m0 153.1c-7.64-7.64-2.45-32.4 18.55-63.28a300 300 0 0 0 21.19 23.57A304 304 0 0 0 114.73 186c-30.88 21-55.64 26.2-63.28 18.55m153.1 0c-7.64 7.65-32.4 2.48-63.28-18.52a304 304 0 0 0 23.57-21.19A300 300 0 0 0 186 141.27c21 30.88 26.19 55.64 18.55 63.28M140 128a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/></g></svg>`;
               } else if (/tetracycline|quinolone|folate|uti|clindamycin/.test(lecLower)) {
                 lecTone = "tone-emerald";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".24" d="M7 4c0 4 10 4 10 8s-10 4-10 8h10c0-4-10-4-10-8s10-4 10-8H7Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7 3.5c0 4.2 10 4.3 10 8.5s-10 4.3-10 8.5M17 3.5c0 4.2-10 4.3-10 8.5s10 4.3 10 8.5M8.5 6.5h7M8.5 17.5h7"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M103.8 140.1L128 128l24.2 12.1a72 72 0 0 1 39.8 64.4v3.5H64v-3.5a72 72 0 0 1 39.8-64.4M192 51.5V48H64v3.5a72 72 0 0 0 39.8 64.4L128 128l24.2-12.1A72 72 0 0 0 192 51.5" opacity=".2"/><path d="M200 204.5V232a8 8 0 0 1-16 0v-27.5a63.67 63.67 0 0 0-35.38-57.25l-48.4-24.19A79.58 79.58 0 0 1 56 51.5V24a8 8 0 0 1 16 0v27.5a63.67 63.67 0 0 0 35.38 57.25l48.4 24.19A79.58 79.58 0 0 1 200 204.5m-40-4.5H72.17a63.6 63.6 0 0 1 3.23-16h72.71a8 8 0 0 0 0-16H83.46a63.7 63.7 0 0 1 14.65-15.08A8 8 0 1 0 88.64 140A80.27 80.27 0 0 0 56 204.5V232a8 8 0 0 0 16 0v-16h88a8 8 0 0 0 0-16m32-184a8 8 0 0 0-8 8v16H96a8 8 0 0 0 0 16h87.83a63.6 63.6 0 0 1-3.23 16h-72.71a8 8 0 1 0 0 16h64.65a63.7 63.7 0 0 1-14.65 15.08a8 8 0 0 0 9.47 12.9A80.27 80.27 0 0 0 200 51.5V24a8 8 0 0 0-8-8"/></g></svg>`;
               } else if (/tb|tubercul|mycobacter/.test(lecLower)) {
                 lecTone = "tone-orange";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".28" d="M9.5 7.5C6.5 8 4 11.2 4 15.2c0 2.6 1.5 3.8 3.6 3.8 1.4 0 2.4-.9 2.4-2.5V7.5h-.5Zm5 0c3 .5 5.5 3.7 5.5 7.7 0 2.6-1.5 3.8-3.6 3.8-1.4 0-2.4-.9-2.4-2.5V7.5h.5Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4v8M12 10l-2.5-2.5C6.5 8 4 11.2 4 15.2c0 2.6 1.5 3.8 3.6 3.8 1.4 0 2.4-.9 2.4-2.5V10.5M12 10l2.5-2.5c3 .5 5.5 3.7 5.5 7.7 0 2.6-1.5 3.8-3.6 3.8-1.4 0-2.4-.9-2.4-2.5V10.5"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M184 132a56 56 0 1 1-56-56a56 56 0 0 1 56 56" opacity=".2"/><path d="M185.68 104.28q-1.4-2.88-3.06-5.6a60 60 0 0 0-26.92-78a8 8 0 0 0-7.4 14.19a44 44 0 0 1 22.42 49.53a63.85 63.85 0 0 0-85.46 0a44 44 0 0 1 22.44-49.53a8 8 0 1 0-7.4-14.19a60 60 0 0 0-26.93 78a63 63 0 0 0-3.05 5.58A60.07 60.07 0 0 0 16 164a8 8 0 0 0 16 0a44.09 44.09 0 0 1 32.89-42.58A63.94 63.94 0 0 0 109 193.11a44 44 0 0 1-56.65 8a8 8 0 1 0-8.62 13.47A60 60 0 0 0 126.74 196h2.52a60 60 0 0 0 83.05 18.59a8 8 0 1 0-8.62-13.47a44 44 0 0 1-56.65-8a63.94 63.94 0 0 0 44.07-71.69A44.09 44.09 0 0 1 224 164a8 8 0 0 0 16 0a60.07 60.07 0 0 0-54.32-59.72M128 84a47.9 47.9 0 0 1 35.56 15.79a44 44 0 0 1-71.13 0A47.9 47.9 0 0 1 128 84m.12 49.92l-.12.2l-.12-.2zM80 132a47.6 47.6 0 0 1 1.44-11.65a44 44 0 0 1 36 58.46A48.07 48.07 0 0 1 80 132m58.57 46.81a44 44 0 0 1 36-58.46a48 48 0 0 1-36 58.46"/></g></svg>`;
               } else if (/fungal|viral|antifung|antivir/.test(lecLower)) {
                 lecTone = "tone-fuchsia";
-                lecSvg = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="5.2" fill="currentColor" opacity=".30" stroke="currentColor" stroke-width="1.8"/><path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2M6 6l2.3 2.3M15.7 15.7L18 18M18 6l-2.3 2.3M8.3 15.7L6 18"/><circle cx="10.4" cy="11.2" r="1" fill="currentColor"/><circle cx="13.8" cy="13.2" r="1" fill="currentColor"/></svg>`;
+                lecSvg = `<svg class="uim-topic-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M128 40a88 88 0 1 0 88 88a88 88 0 0 0-88-88m-20 88a20 20 0 1 1 20-20a20 20 0 0 1-20 20" opacity=".2"/><path d="M136 108a28 28 0 1 0-28 28a28 28 0 0 0 28-28m-28 12a12 12 0 1 1 12-12a12 12 0 0 1-12 12m68-8a16 16 0 1 1-16 16a16 16 0 0 1 16-16m-32 64a16 16 0 1 1-16-16a16 16 0 0 1 16 16m96-56h-16.34a95.52 95.52 0 0 0-22.39-53.95l12.39-12.39a8 8 0 0 0-11.32-11.32L190 54.73a95.52 95.52 0 0 0-54-22.39V16a8 8 0 0 0-16 0v16.34a95.52 95.52 0 0 0-53.95 22.39L53.66 42.34a8 8 0 0 0-11.32 11.32l12.39 12.39a95.52 95.52 0 0 0-22.39 54H16a8 8 0 0 0 0 16h16.34A95.52 95.52 0 0 0 54.73 190l-12.39 12.34a8 8 0 0 0 11.32 11.32l12.39-12.39a95.52 95.52 0 0 0 54 22.39V240a8 8 0 0 0 16 0v-16.34A95.52 95.52 0 0 0 190 201.27l12.39 12.39a8 8 0 0 0 11.32-11.32L201.27 190a95.52 95.52 0 0 0 22.39-54H240a8 8 0 0 0 0-16m-112 88a80 80 0 1 1 80-80a80.09 80.09 0 0 1-80 80"/></g></svg>`;
               }
               return `
                 <div data-lec-hay="${escapeHtml(lecHay)}" data-lec-acc-id="${escapeHtml(lec.id)}" class="lec-card-item forge-acc-item ${lecTone} surface-obsidian rounded-2xl ${lecHidden}">
@@ -2577,8 +2575,8 @@
                       <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                         ${lecNumCode ? `<span class="forge-mini-tag is-code tabular-nums">${/^\d+$/.test(lecNumCode) ? `L${lecNumCode}` : escapeHtml(lecNumCode)}</span>` : ""}
                         <span class="forge-mini-tag tabular-nums">${lec.questions.length} Qs</span>
-                        ${att ? `<span class="forge-mini-tag is-emerald tabular-nums">✓ ${att.bestPct}%</span>` : ""}
-                        ${saved ? `<span class="forge-mini-tag is-gold tabular-nums">⏸ Q${saved.currentIndex + 1}</span>` : ""}
+                        ${att ? `<span class="forge-mini-tag is-emerald tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic uim-check-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg><span>${att.bestPct}%</span></span>` : ""}
+                        ${saved ? `<span class="forge-mini-tag is-gold tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88M112 96v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0"/></g></svg><span>Q${saved.currentIndex + 1}</span></span>` : ""}
                         ${extra ? `<span class="forge-mini-tag is-emerald tabular-nums">+${extra.length} Extra</span>` : ""}
                       </div>
                     </div>
@@ -2735,9 +2733,7 @@
                 }).join("")}
               </div>
               <div class="no-print relative w-full sm:w-56">
-                <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M192 112a80 80 0 1 1-80-80a80 80 0 0 1 80 80" opacity=".2"/><path d="m229.66 218.34l-50.06-50.06a88.21 88.21 0 1 0-11.32 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72a72.08 72.08 0 0 1-72-72"/></g></svg>
                 <input
                   id="studySearchInput"
                   type="search"
@@ -3512,7 +3508,7 @@
 
             <p class="mt-4 text-[11px] font-bold uppercase tracking-[0.22em]" style="color:${ringColor}">${verdict}</p>
             <h1 class="mt-1.5 text-xl font-extrabold text-white sm:text-2xl">${escapeHtml(qz.title)}</h1>
-            ${qz.completedAt ? `<p class="mt-1 text-[11px] font-medium text-emerald-300/85">✓ Saved on this device · ${formatSafeSessionDate(qz.completedAt)}</p>` : ""}
+            ${qz.completedAt ? `<p class="mt-1 text-[11px] font-medium text-emerald-300/85" class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300/85"><svg class="uim-micro-ic uim-check-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg><span>Saved on this device · ${formatSafeSessionDate(qz.completedAt)}</span></p>` : ""}
 
             <div class="mnu-res-stats">
               <div class="mnu-res-stat" style="--st-c:#10b981">
@@ -3533,7 +3529,7 @@
               ${wrong + skipped > 0 ? `
                 <button id="retryWrongBtn" type="button" class="mnu-res-primary mnu-glint-sweep">
                   <span>Retry Missed (${wrong + skipped})</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".22"/><path fill="currentColor" d="M12.47 8.47a.75.75 0 0 1 1.06 0l3 3a.75.75 0 0 1 0 1.06l-3 3a.75.75 0 1 1-1.06-1.06l1.72-1.72H8a.75.75 0 0 1 0-1.5h6.19l-1.72-1.72a.75.75 0 0 1 0-1.06Z"/></svg>
+                  <svg class="h-4 w-4 ui-ic-right" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m45.66-93.66a8 8 0 0 1 0 11.32l-32 32a8 8 0 0 1-11.32-11.32L148.69 136H88a8 8 0 0 1 0-16h60.69l-18.35-18.34a8 8 0 0 1 11.32-11.32Z"/></g></svg>
                 </button>
               ` : ""}
               <div class="mnu-res-grid">
@@ -3542,15 +3538,15 @@
                   <span>Save PDF</span>
                 </button>
                 <button id="shareResultBtn" type="button" style="--rt-c:#10b981" class="mnu-res-tile">
-                  <span class="mnu-res-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path fill="currentColor" opacity=".36" d="M9.17 10.97 15.6 7.5a.75.75 0 0 1 .72 1.32L9.88 12.3a.75.75 0 0 1-.71-1.32Zm0 2.06a.75.75 0 0 1 .71-1.32l6.44 3.47a.75.75 0 1 1-.72 1.32l-6.43-3.47Z"/><circle cx="17.5" cy="6.5" r="3" fill="currentColor"/><circle cx="17.5" cy="17.5" r="3" fill="currentColor"/><circle cx="6.5" cy="12" r="3" fill="currentColor"/></svg></span>
+                  <span class="mnu-res-tile-ic" aria-hidden="true"><svg class="uim-ic-pop" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M208 200a32 32 0 1 1-32-32a32 32 0 0 1 32 32M176 88a32 32 0 1 0-32-32a32 32 0 0 0 32 32" opacity=".2"/><path d="M176 160a39.9 39.9 0 0 0-28.62 12.09l-46.1-29.63a39.8 39.8 0 0 0 0-28.92l46.1-29.63a40 40 0 1 0-8.66-13.45l-46.1 29.63a40 40 0 1 0 0 55.82l46.1 29.63A40 40 0 1 0 176 160m0-128a24 24 0 1 1-24 24a24 24 0 0 1 24-24M64 152a24 24 0 1 1 24-24a24 24 0 0 1-24 24m112 72a24 24 0 1 1 24-24a24 24 0 0 1-24 24"/></g></svg></span>
                   <span>Share</span>
                 </button>
                 <button id="retakeFullBtn" type="button" style="--rt-c:#8b5cf6" class="mnu-res-tile">
-                  <span class="mnu-res-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path fill="currentColor" opacity=".34" d="M12 3.25A8.75 8.75 0 1 0 20.75 12a.75.75 0 0 1 1.5 0A10.25 10.25 0 1 1 12 1.75a.75.75 0 0 1 0 1.5Z"/><path fill="currentColor" d="M12 1.75a10.25 10.25 0 0 1 7.25 3v-2a.75.75 0 0 1 1.5 0v4a.75.75 0 0 1-.75.75h-4a.75.75 0 0 1 0-1.5h2.2A8.75 8.75 0 0 0 12 3.25a.75.75 0 0 1 0-1.5Z"/></svg></span>
+                  <span class="mnu-res-tile-ic" aria-hidden="true"><svg class="uim-ic-spin" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M216 128a88 88 0 1 1-88-88a88 88 0 0 1 88 88" opacity=".2"/><path d="M224 48v48a8 8 0 0 1-8 8h-48a8 8 0 0 1 0-16h28.69l-14.63-14.63a79.56 79.56 0 0 0-56.13-23.43h-.45a79.52 79.52 0 0 0-55.89 22.77a8 8 0 0 1-11.18-11.44a96 96 0 0 1 135 .79L208 76.69V48a8 8 0 0 1 16 0m-37.59 135.29a80 80 0 0 1-112.47-.66L59.31 168H88a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v48a8 8 0 0 0 16 0v-28.69l14.63 14.63A95.43 95.43 0 0 0 130 222.06h.53a95.36 95.36 0 0 0 67.07-27.33a8 8 0 0 0-11.18-11.44Z"/></g></svg></span>
                   <span>Retake</span>
                 </button>
                 <button id="backAfterResultBtn" type="button" style="--rt-c:#94a3b8" class="mnu-res-tile">
-                  <span class="mnu-res-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".28"/><path fill="currentColor" d="M11.53 8.47a.75.75 0 0 1 0 1.06L9.81 11.25H16a.75.75 0 0 1 0 1.5H9.81l1.72 1.72a.75.75 0 1 1-1.06 1.06l-3-3a.75.75 0 0 1 0-1.06l3-3a.75.75 0 0 1 1.06 0Z"/></svg></span>
+                  <span class="mnu-res-tile-ic" aria-hidden="true"><svg class="uim-ic-back" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m48-88a8 8 0 0 1-8 8h-60.69l18.35 18.34a8 8 0 0 1-11.32 11.32l-32-32a8 8 0 0 1 0-11.32l32-32a8 8 0 0 1 11.32 11.32L107.31 120H168a8 8 0 0 1 8 8"/></g></svg></span>
                   <span>${qz.returnView === "progress" ? "Progress" : "Subject"}</span>
                 </button>
               </div>
@@ -3570,7 +3566,7 @@
                   <span>Practice Weak Topics (${weakTopics.length})</span>${IC.right}
                 </button>
               ` : `
-                <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-300">All Topics Strong ✓</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300"><svg class="uim-micro-ic uim-check-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg><span>All Topics Strong</span></span>
               `}
             </div>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -3710,9 +3706,7 @@
           </div>
 
           <div class="mt-4 relative max-w-md">
-            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M192 112a80 80 0 1 1-80-80a80 80 0 0 1 80 80" opacity=".2"/><path d="m229.66 218.34l-50.06-50.06a88.21 88.21 0 1 0-11.32 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72a72.08 72.08 0 0 1-72-72"/></g></svg>
             <input
               id="gnSearchInput"
               type="search"
@@ -3847,7 +3841,7 @@
             <span class="tabular-nums rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-semibold text-slate-300">
               ${timerOn ? `${defaultMins} Min Timer` : "No Time Limit"}
             </span>
-            ${att ? `<span class="tabular-nums rounded-lg border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">✓ Best: ${att.bestPct}%</span>` : ""}
+            ${att ? `<span class="tabular-nums inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300"><svg class="uim-micro-ic uim-check-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg><span>Best: ${att.bestPct}%</span></span>` : ""}
           </div>
 
           <h1 class="mt-3 text-xl font-extrabold tracking-tight text-white sm:text-2xl">${escapeHtml(cfg.title)}</h1>
@@ -6345,7 +6339,7 @@
             <div class="flex shrink-0 items-center gap-1.5">
               ${isAndroid ? '<button id="inAppOpenChromeBtn" type="button" class="gold-btn rounded-xl px-3 py-1.5 text-[11px] font-bold">Open in Chrome</button>' : ""}
               <button id="inAppCopyLinkBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.08] px-2.5 py-1.5 text-[11px] font-bold text-slate-100 hover:bg-white/15">Copy Link</button>
-              <button id="inAppDismissBtn" type="button" aria-label="Dismiss" class="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-xs text-slate-300 hover:bg-white/15">✕</button>
+              <button id="inAppDismissBtn" type="button" aria-label="Dismiss" class="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-xs text-slate-300 hover:bg-white/15"><svg class="h-3.5 w-3.5 uim-ic-x" viewBox="0 0 256 256" fill="none" aria-hidden="true"><path fill="currentColor" d="M208.49 191.51a12 12 0 0 1-17 17L128 145l-63.51 63.49a12 12 0 0 1-17-17L111 128L47.51 64.49a12 12 0 0 1 17-17L128 111l63.51-63.52a12 12 0 0 1 17 17L145 128Z"/></svg></button>
             </div>
           `;
           if (wrap && wrap.parentNode) {
