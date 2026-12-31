@@ -759,7 +759,10 @@
   }
 
   function initAmbientCanvas() {
-    if (isReducedMotion() || isPerfLite()) return;
+    // v20.17: Pure 2-tone blended CSS backdrop (zero animated wave canvas)
+    const c = document.getElementById("mnuAmbientCanvas");
+    if (c) c.style.display = "none";
+    return;
     const canvas = document.getElementById("mnuAmbientCanvas");
     if (!canvas || canvas.dataset.v20Bound) return;
     canvas.dataset.v20Bound = "1";
