@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.30";
-  const ASSET_VER = "146";
+  const APP_BUILD_ID = "2026-12-31-v19.32";
+  const ASSET_VER = "147";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -1866,33 +1866,31 @@
         </nav>
 
         <!-- Subject Masthead -->
-        <section data-vt-subject-hero class="sheen-card gold-rim surface-gold subject-accent-card mt-3 rounded-3xl p-4 sm:p-6">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <section data-vt-subject-hero class="sheen-card gold-rim surface-gold subject-accent-card mt-3 rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-3.5 sm:gap-4">
+              <div class="flex items-center gap-3.5">
                 ${renderUiIconBadge(sub.icon, "lg", getSubjectAccent(sub.id))}
                 <div class="min-w-0">
-                  <p class="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">Level 4 Pharmacy</p>
-                  <h1 class="mt-0.5 text-xl font-extrabold tracking-tight text-white sm:text-3xl leading-tight">${escapeHtml(sub.name)}</h1>
+                  <h1 class="text-xl font-extrabold tracking-tight text-white sm:text-3xl leading-tight">${escapeHtml(sub.name)}</h1>
+                  <div class="tabular-nums mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                    <span class="forge-mini-tag is-gold">${lecList.length} Lectures</span>
+                    <span class="forge-mini-tag">${totalQ} MCQs</span>
+                    <span class="forge-mini-tag is-emerald">${doneLecs.length}/${lecList.length} Done${avgBest !== null ? ` · ${avgBest}%` : ""}</span>
+                  </div>
                 </div>
-              </div>
-              <p class="mt-3 max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">${escapeHtml(sub.description)}</p>
-              <div class="tabular-nums mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                <span class="rounded-lg border border-amber-400/30 bg-amber-400/12 px-2.5 py-1 text-amber-200">${lecList.length} Lectures</span>
-                <span class="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-slate-200">${totalQ} MCQs</span>
-                <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-1 text-emerald-300">
-                  ${doneLecs.length}/${lecList.length} Done${avgBest !== null ? ` • Avg ${avgBest}%` : ""}
-                </span>
               </div>
             </div>
             ${totalPdfCount >= 1 ? `
               <div class="sm:shrink-0">
-                <button id="downloadAllPdfsBtn" type="button" title="Download all ${totalPdfCount} lecture PDFs in one ZIP archive" class="mnu-download-all-hero w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-xs font-extrabold transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-                  <svg width="19" height="19" class="shrink-0 pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".32" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg>
-                  <span class="flex flex-col items-start text-left leading-tight">
-                    <span class="text-[12.5px] font-extrabold tracking-tight">Download All Lectures</span>
-                    <span class="text-[10px] font-semibold opacity-80">${totalPdfCount} PDFs • ZIP Archive</span>
+                <button id="downloadAllPdfsBtn" type="button" title="Download all ${totalPdfCount} lecture PDFs as ZIP" class="mnu-download-all-hero lg-dl-pill w-full sm:w-auto inline-flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                  <span class="inline-flex items-center gap-2.5">
+                    <span class="lg-dl-icon-orb" aria-hidden="true">
+                      <svg width="17" height="17" class="pro-dl-svg" viewBox="0 0 24 24" fill="none"><path fill="currentColor" opacity=".28" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><path fill="currentColor" d="M5.75 17.75C5.75 18.44 6.31 19 7 19H17C17.69 19 18.25 18.44 18.25 17.75V16.75C18.25 16.34 18.59 16 19 16C19.41 16 19.75 16.34 19.75 16.75V17.75C19.75 19.27 18.52 20.5 17 20.5H7C5.48 20.5 4.25 19.27 4.25 17.75V16.75C4.25 16.34 4.59 16 5 16C5.41 16 5.75 16.34 5.75 16.75V17.75Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg>
+                    </span>
+                    <span class="text-[13px] font-extrabold tracking-tight">Download All PDFs</span>
                   </span>
+                  <span class="lg-dl-count tabular-nums">${totalPdfCount} ZIP</span>
                 </button>
               </div>
             ` : ""}
@@ -1901,11 +1899,10 @@
 
         ${sub.finalExam || sub.doctorBank || lecList.length > 0 ? `
           <!-- Featured Assessments -->
-          <section class="mt-7">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/85">High-Yield Banks</p>
-            <h2 class="mt-0.5 text-lg font-extrabold text-white sm:text-xl">Featured Assessments</h2>
+          <section class="mt-6">
+            <h2 class="text-base font-extrabold tracking-tight text-white sm:text-lg">Featured Assessments</h2>
 
-            <div class="mt-3 flex flex-col gap-2.5">
+            <div class="mt-2.5 flex flex-col gap-2.5">
               ${sub.doctorBank ? (() => {
                 const att = progress.attempts[sub.doctorBank.id];
                 const saved = getSavedQuiz(sub.doctorBank.id, sub.doctorBank.questions.length);
@@ -1915,9 +1912,8 @@
                     <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
                       ${renderUiIconBadge(STUDIO_ASSETS.doctorBank, "sm", "#10b981")}
                       <div class="min-w-0 flex-1">
-                        <span class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-emerald-300/90">${escapeHtml(sub.doctorBank.badge)}</span>
                         <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(sub.doctorBank.title)}</h3>
-                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span class="forge-mini-tag is-emerald tabular-nums">${sub.doctorBank.questions.length} MCQs</span>
                           ${att ? `<span class="forge-mini-tag is-emerald tabular-nums">✓ ${att.bestPct}%</span>` : ""}
                           ${saved ? `<span class="forge-mini-tag is-gold tabular-nums">⏸ Q${saved.currentIndex + 1}</span>` : ""}
@@ -1963,9 +1959,8 @@
                     <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
                       ${renderUiIconBadge(STUDIO_ASSETS.finalExam, "sm", "#d4af37")}
                       <div class="min-w-0 flex-1">
-                        <span class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-amber-300/90">${escapeHtml(sub.finalExam.badge)}</span>
                         <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(sub.finalExam.title)}</h3>
-                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span class="forge-mini-tag is-gold tabular-nums">${sub.finalExam.questions.length} Qs</span>
                           ${att ? `<span class="forge-mini-tag is-emerald tabular-nums">✓ ${att.bestPct}%</span>` : ""}
                           ${saved ? `<span class="forge-mini-tag is-gold tabular-nums">⏸ Q${saved.currentIndex + 1}</span>` : ""}
@@ -1998,11 +1993,9 @@
                     <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
                       ${renderUiIconBadge("notes", "sm", "#f59e0b")}
                       <div class="min-w-0 flex-1">
-                        <span class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-amber-300/90">Written &amp; Complete Bank</span>
                         <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(sub.doctorBank.writtenLabel || "Written & Complete")}</h3>
-                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span class="forge-mini-tag is-gold tabular-nums">${sub.doctorBank.giveName.length} Qs</span>
-                          <span class="forge-mini-tag">Give-Name &amp; Short Answer</span>
                         </div>
                       </div>
                       <span class="forge-acc-chev shrink-0" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
@@ -2028,9 +2021,8 @@
                 <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
                   ${renderUiIconBadge(STUDIO_ASSETS.mistakes, "sm", "#f43f5e")}
                   <div class="min-w-0 flex-1">
-                    <span class="text-[9.5px] font-bold uppercase tracking-[0.16em] text-rose-300/90">Spaced Review</span>
                     <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">My Mistakes</h3>
-                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <span class="forge-status-pill ${mistakesCnt > 0 ? "is-urgent" : "is-done"} tabular-nums !py-0.5 !px-2 !text-[10px]">
                         ${mistakesCnt > 0 ? `<span class="forge-pulse-dot" aria-hidden="true"></span>` : ""}
                         <span>${mistakesCnt > 0 ? (dueCnt > 0 ? `${dueCnt} Due Now` : `${mistakesCnt} Saved`) : "Clean ✓"}</span>
