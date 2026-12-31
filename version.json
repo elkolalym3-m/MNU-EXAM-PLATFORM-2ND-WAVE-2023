@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31-v19.21",
-  "build": "2026-12-31-v19.21",
-  "releasedAt": "2026-12-31T02:20:00+02:00",
-  "notes": "MNU v19.21 — Universal Obsidian Dark Default, Balanced Mobile Proportions, Prominent Download All Lectures UI & Per-Lecture PDF Buttons"
+  "version": "2026-12-31-v19.22",
+  "build": "2026-12-31-v19.22",
+  "releasedAt": "2026-12-31T02:45:00+02:00",
+  "notes": "MNU v19.22 — Fix Mistakes Nav, Native-Smooth Zero-Crash PDF Viewer, Universal Real Exam PDF Export, Standalone Written & Complete Card, Motion Download UI & Balanced Nav Glow"
 }

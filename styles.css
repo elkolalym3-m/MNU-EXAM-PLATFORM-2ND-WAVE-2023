@@ -4032,3 +4032,49 @@ html[data-theme="light"] .pdf-split-pill .download-pdf-btn:hover {
   background: rgba(212, 160, 36, 0.28);
   color: #452800;
 }
+
+
+/* T. MNU v19.22 — Motion UI Download Icon, Balanced Nav Glow & Native-Feel PDF Overscroll Lock */
+@keyframes mnuDlFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 2.2px, 0); }
+}
+.pro-dl-svg .dl-arrow-g {
+  transition: transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.mnu-download-all-hero .pro-dl-svg .dl-arrow-g {
+  animation: mnuDlFloat 2.4s ease-in-out infinite;
+}
+button:hover .pro-dl-svg .dl-arrow-g,
+button:active .pro-dl-svg .dl-arrow-g {
+  transform: translate3d(0, 2.6px, 0);
+  animation: none;
+}
+#mobileBottomNav .glass-nav-wave-svg { opacity: 0.92; }
+#mobileBottomNav .wave-line-path {
+  stroke-width: 1.65;
+  filter: drop-shadow(0 0 6px rgba(235, 200, 112, 0.65)) !important;
+}
+#mobileBottomNav .glass-nav-tab { position: relative; z-index: 2; }
+#mobileBottomNav .glass-nav-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 38px;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 208, 110, 0.24) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+html[data-theme="light"] #mobileBottomNav .glass-nav-tab[aria-current="page"]::after {
+  background: radial-gradient(circle, rgba(180, 134, 28, 0.18) 0%, transparent 72%);
+}
+#pdfViewerOverlay,
+#pdfScrollBody,
+.pdf-stage {
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+}

@@ -266,22 +266,22 @@
   // Adaptive cross-device memory & GPU bitmap caps (prevents iOS Safari Jetsam & budget Android OOM exits!)
   function getMemProfile() {
     const vw = window.innerWidth || 800;
-    const isMob = vw < 640;
-    const isTablet = vw >= 640 && vw < 1024;
+    const isMob = vw < 640 || /iPad|iPhone|iPod|Android/i.test(navigator.userAgent);
+    const isTablet = !isMob && vw >= 640 && vw < 1024;
     const dm = navigator.deviceMemory || 0;
     const isLowMem = document.documentElement.classList.contains("perf-lite") || (dm > 0 && dm <= 4);
     return {
       isMob,
       isLowMem,
-      maxDocs: (isMob || isLowMem) ? 2 : 3,
-      maxThumbDocs: (isMob || isLowMem) ? 2 : 3,
-      maxScrollBitmaps: isLowMem ? 3 : isMob ? 5 : isTablet ? 7 : 8,
-      scrollEvictDist: isLowMem ? 1 : isMob ? 2 : 4,
-      maxPx: isLowMem ? 1200 : isMob ? 1600 : 2800,
-      maxDprBase: isLowMem ? 1.25 : isMob ? 1.5 : 2.1,
-      maxDprZoom: isLowMem ? 1.5 : isMob ? 1.8 : 2.5,
-      annotMaxW: (isMob || isLowMem) ? 1280 : 1800,
-      maxSlidePreloads: isLowMem ? 1 : isMob ? 2 : 3
+      maxDocs: (isMob || isLowMem) ? 1 : 3,
+      maxThumbDocs: (isMob || isLowMem) ? 1 : 3,
+      maxScrollBitmaps: isLowMem ? 2 : isMob ? 3 : isTablet ? 5 : 7,
+      scrollEvictDist: isLowMem ? 1 : isMob ? 1 : 3,
+      maxPx: isLowMem ? 1024 : isMob ? 1280 : 2400,
+      maxDprBase: isLowMem ? 1.15 : isMob ? 1.35 : 2.0,
+      maxDprZoom: isLowMem ? 1.35 : isMob ? 1.65 : 2.3,
+      annotMaxW: (isMob || isLowMem) ? 1024 : 1800,
+      maxSlidePreloads: isLowMem ? 1 : isMob ? 1 : 3
     };
   }
 
@@ -314,6 +314,7 @@
         if (far) {
           const fc = far.querySelector(".pdf-render-canvas");
           if (fc) { try { fc.width = 0; fc.height = 0; } catch (e) {} fc.remove(); }
+          const ac = far.querySelector(".pdf-annot-canvas"); if (ac && (ac.width || ac.height)) { try { ac.width = 0; ac.height = 0; } catch (e) {} }
           const tl = far.querySelector(".pdf-text-layer");
           if (tl) tl.remove();
         }
@@ -1192,7 +1193,7 @@
           cardEl.prepend(canvas);
         }
         scrollRenderedZoom.set(pageNum, targetZoom);
-        renderTextLayerOnCard(page, vp, cardEl, pageNum, session);
+        if (!mp.isMob || (searchBarEl && !searchBarEl.classList.contains("hidden"))) renderTextLayerOnCard(page, vp, cardEl, pageNum, session);
         redrawCardAnnot(cardEl, pageNum, null);
         if (loaderEl) loaderEl.classList.add("is-hidden");
 
@@ -1218,7 +1219,7 @@
           renderScrollPage(Number(en.target.dataset.page), en.target, session, scrollZoom);
         }
       }
-    }, { root: scrollBodyEl, rootMargin: "360px 0px 480px 0px", threshold: 0.01 });
+    }, { root: scrollBodyEl, rootMargin: (getMemProfile().isMob ? "180px 0px 240px 0px" : "320px 0px 420px 0px"), threshold: 0.01 });
     scrollCards.forEach((c) => scrollPageIO.observe(c));
   }
 
@@ -2698,7 +2699,7 @@
   closeBtn?.addEventListener("click", () => close(false));
   // Click backdrop scrim outside shell on desktop to close cleanly
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay && !handleBack()) close(false);
+    /* Prevent accidental exit on margin tap/pinch/scroll; close only via explicit Close button or Escape */
   });
 
   // Close color popover when touching stage
