@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v20.18";
-  const ASSET_VER = "174";
+  const APP_BUILD_ID = "2026-12-31-v20.19";
+  const ASSET_VER = "175";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -2042,18 +2042,7 @@
                   </div>
                 </div>
               </div>
-              <div class="mnu-hero-actions">
-                ${resumeTarget ? `
-                  <button type="button" data-subject-id="${resumeTarget.id}" class="mnu-resume-pill mnu-glint-sweep">
-                    <span>Continue: ${escapeHtml(resumeTarget.name.split(" ").slice(0, 2).join(" "))}</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".22"/><path fill="currentColor" d="M12.47 8.47a.75.75 0 0 1 1.06 0l3 3a.75.75 0 0 1 0 1.06l-3 3a.75.75 0 1 1-1.06-1.06l1.72-1.72H8a.75.75 0 0 1 0-1.5h6.19l-1.72-1.72a.75.75 0 0 1 0-1.06Z"/></svg>
-                  </button>
-                ` : ""}
-                <span class="mnu-mastery-chip">
-                  <span class="status-available-dot" aria-hidden="true"></span>
-                  <span>${totalDoneLecs}/${totalUnlockedLecs} Mastered</span>
-                </span>
-              </div>
+
             </div>
           </div>`;
           })()}
