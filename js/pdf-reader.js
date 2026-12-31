@@ -278,13 +278,13 @@
       isLowMem,
       maxDocs: (isMob || isLowMem) ? 1 : 3,
       maxThumbDocs: (isMob || isLowMem) ? 1 : 3,
-      maxScrollBitmaps: isLowMem ? 3 : isMob ? 4 : isTablet ? 5 : 7,
-      scrollEvictDist: isLowMem ? 1 : isMob ? 2 : 3,
+      maxScrollBitmaps: isLowMem ? 5 : isMob ? 8 : isTablet ? 10 : 14,
+      scrollEvictDist: isLowMem ? 2 : isMob ? 4 : 6,
       maxPx: isLowMem ? 1024 : isMob ? 1280 : 2400,
       maxDprBase: isLowMem ? 1.05 : isMob ? 1.2 : 1.75,
       maxDprZoom: isLowMem ? 1.35 : isMob ? 1.65 : 2.3,
       annotMaxW: (isMob || isLowMem) ? 1024 : 1800,
-      maxSlidePreloads: isLowMem ? 1 : isMob ? 2 : 3
+      maxSlidePreloads: isLowMem ? 2 : isMob ? 4 : 6
     };
   }
 
@@ -308,6 +308,24 @@
     }
   }
 
+  let _posterThumbCanvas = null;
+  function captureLowResPoster(srcCanvas) {
+    try {
+      if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
+      const targetW = Math.min(280, srcCanvas.width);
+      const targetH = Math.max(1, Math.round(srcCanvas.height * (targetW / srcCanvas.width)));
+      if (!_posterThumbCanvas) _posterThumbCanvas = document.createElement("canvas");
+      _posterThumbCanvas.width = targetW;
+      _posterThumbCanvas.height = targetH;
+      const pctx = _posterThumbCanvas.getContext("2d", { alpha: false });
+      if (!pctx) return null;
+      pctx.drawImage(srcCanvas, 0, 0, targetW, targetH);
+      return _posterThumbCanvas.toDataURL("image/jpeg", 0.62);
+    } catch (e) {
+      return null;
+    }
+  }
+
   function evictFarScrollPages(keepPage, customDist = null) {
     const mp = getMemProfile();
     const dist = customDist !== null ? customDist : mp.scrollEvictDist;
@@ -316,8 +334,24 @@
         const far = scrollCards[p - 1];
         if (far) {
           const fc = far.querySelector(".pdf-render-canvas");
-          if (fc) { try { fc.width = 0; fc.height = 0; } catch (e) {} fc.remove(); }
-          const ac = far.querySelector(".pdf-annot-canvas"); if (ac && (ac.width || ac.height)) { try { ac.width = 0; ac.height = 0; } catch (e) {} }
+          if (fc) {
+            // Notability Zero-Flash: keep a tiny ~10KB JPEG poster so the slide NEVER disappears/flashes white when scrolling back!
+            if (!far.querySelector(".pdf-lq-poster")) {
+              const posterUrl = captureLowResPoster(fc);
+              if (posterUrl) {
+                const img = document.createElement("img");
+                img.className = "pdf-lq-poster";
+                img.src = posterUrl;
+                img.alt = "";
+                img.decoding = "async";
+                far.prepend(img);
+              }
+            }
+            try { fc.width = 0; fc.height = 0; } catch (e) {}
+            fc.remove();
+          }
+          const ac = far.querySelector(".pdf-annot-canvas");
+          if (ac && (ac.width || ac.height)) { try { ac.width = 0; ac.height = 0; } catch (e) {} }
           const tl = far.querySelector(".pdf-text-layer");
           if (tl) tl.remove();
         }
@@ -1689,7 +1723,7 @@
 
     // Background preload next & prev slide for 0ms flipping (adaptive mobile RAM cap)
     const maxPre = getMemProfile().maxSlidePreloads;
-    const neighbors = [target + 1, target - 1].filter((n) => n >= 1 && n <= totalPages && !slidePreloadMap.has(n));
+    const neighbors = [target + 1, target - 1, target + 2, target - 2].filter((n) => n >= 1 && n <= totalPages && !slidePreloadMap.has(n));
     for (const n of neighbors) {
       if (session !== renderSession || !isOpenFlag || viewMode !== "slide") break;
       try {
@@ -2394,7 +2428,19 @@
         const [pdfjs] = await Promise.all([loadPdfJs(), annotReady]);
         if (!isOpenFlag || session !== renderSession) return;
         const absPdfUrl = new URL(url, document.baseURI).href;
-        if (location.protocol.startsWith("http")) {
+        let cachedBuf = null;
+        if (typeof caches !== "undefined" && location.protocol.startsWith("http")) {
+          try {
+            const pdfCache = await caches.open("mnu-pdfs-v4");
+            const hit = await pdfCache.match(absPdfUrl);
+            if (hit && hit.ok) cachedBuf = await hit.arrayBuffer();
+          } catch (e) {}
+        }
+        if (!isOpenFlag || session !== renderSession) return;
+        if (cachedBuf && cachedBuf.byteLength > 100) {
+          // Instant <15ms local open from silent pre-cache (ZERO network latency!)
+          doc = await pdfjs.getDocument({ data: new Uint8Array(cachedBuf), isEvalSupported: false, useWasm: true }).promise;
+        } else if (location.protocol.startsWith("http")) {
           const loadingTask = pdfjs.getDocument({
             url: absPdfUrl,
             rangeChunkSize: 65536,
@@ -2405,6 +2451,13 @@
             useWasm: true
           });
           doc = await loadingTask.promise;
+          // Quietly store full PDF into mnu-pdfs-v4 for 0ms repeat & offline opens
+          setTimeout(() => {
+            if (typeof caches === "undefined") return;
+            fetch(absPdfUrl, { priority: "low" }).then((r) => {
+              if (r && r.status === 200) caches.open("mnu-pdfs-v4").then((c) => c.put(absPdfUrl, r)).catch(() => {});
+            }).catch(() => {});
+          }, 1200);
         } else {
           activeFetchCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
           const fetchOpts = activeFetchCtrl ? { signal: activeFetchCtrl.signal } : undefined;

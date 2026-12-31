@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v19.40";
-  const ASSET_VER = "153";
+  const APP_BUILD_ID = "2026-12-31-v19.41";
+  const ASSET_VER = "154";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -7051,4 +7051,49 @@
       onToggle: () => syncHistoryState()
     };
   })();
+
+  // Silent Background PDF Pre-Cache into persistent mnu-pdfs-v4 (invisible, idle-priority, smallest-first)
+  let _silentPdfCacheStarted = false;
+  function startSilentPdfPrecache() {
+    if (_silentPdfCacheStarted || typeof caches === "undefined" || !location.protocol.startsWith("http")) return;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || conn.effectiveType === "slow-2g" || conn.effectiveType === "2g")) return;
+    _silentPdfCacheStarted = true;
+    const urls = [
+      "./pdfs/pharmacology-3/doctor-bank-pharmacology-3.pdf",
+      "./pdfs/pharmacology-3/lec-02-thyroid.pdf",
+      "./pdfs/pharmacology-3/lec-01-insulin-antidiabetic.pdf",
+      "./pdfs/pharmacology-3/lec-05-protein-synthesis-aminoglycosides-macrolides.pdf",
+      "./pdfs/pharmacology-3/lec-08-cancer-chemotherapy.pdf",
+      "./pdfs/pharmacology-3/lec-03-chemotherapy-principles-penicillins.pdf",
+      "./pdfs/pharmacology-3/lec-04-cephalosporins-beta-lactams-polymyxins.pdf",
+      "./pdfs/pharmacology-3/lec-07-antitb-antifungals.pdf",
+      "./pdfs/pharmacology-3/lec-06-tetracyclines-quinolones-antifolates-uti.pdf"
+    ];
+    const run = async () => {
+      try {
+        const cache = await caches.open("mnu-pdfs-v4");
+        for (const rel of urls) {
+          // Pause silently if user is actively viewing a PDF so we never compete for bandwidth
+          while (document.documentElement.classList.contains("pdf-studio-open")) {
+            await new Promise((r) => setTimeout(r, 2500));
+          }
+          const abs = new URL(rel, document.baseURI).href;
+          const exists = await cache.match(abs);
+          if (exists) continue;
+          try {
+            const res = await fetch(abs, { priority: "low" });
+            if (res && res.status === 200) await cache.put(abs, res);
+          } catch (e) {}
+          await new Promise((r) => setTimeout(r, 450));
+        }
+      } catch (e) {}
+    };
+    setTimeout(() => {
+      if (typeof requestIdleCallback === "function") requestIdleCallback(() => run(), { timeout: 4000 });
+      else run();
+    }, 2400);
+  }
+  startSilentPdfPrecache();
+
 })();
