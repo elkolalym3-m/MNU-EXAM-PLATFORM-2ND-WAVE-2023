@@ -8221,3 +8221,85 @@ html[data-theme="light"] .forge-mini-tag.is-emerald {
 html[data-theme="light"] .lec-extra-badge {
   background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
 }
+
+/* ==========================================================================
+   MNU v20.34 — High-Clarity Quiz Option Feedback & Crisp Check/X Badges
+   ========================================================================== */
+.quiz-opt-btn.option-tile.option-correct {
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.24) 0%, rgba(6, 78, 59, 0.34) 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.85) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.32),
+    0 0 0 1px rgba(16, 185, 129, 0.28),
+    0 12px 26px -10px rgba(16, 185, 129, 0.45) !important;
+  opacity: 1 !important;
+}
+.quiz-opt-btn.option-tile.option-correct .quiz-opt-text {
+  color: #ecfdf5 !important;
+  font-weight: 700 !important;
+}
+.quiz-opt-btn.option-tile.option-correct > span:first-child {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(145deg, #34d399 0%, #10b981 100%) !important;
+  border: 1.5px solid #a7f3d0 !important;
+  color: #022c22 !important;
+  box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.65) !important;
+}
+
+.quiz-opt-btn.option-tile.option-wrong {
+  background: linear-gradient(155deg, rgba(244, 63, 94, 0.24) 0%, rgba(136, 19, 55, 0.34) 100%) !important;
+  border: 1.5px solid rgba(251, 113, 133, 0.85) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 205, 211, 0.28),
+    0 0 0 1px rgba(244, 63, 94, 0.28),
+    0 12px 26px -10px rgba(244, 63, 94, 0.42) !important;
+  opacity: 1 !important;
+}
+.quiz-opt-btn.option-tile.option-wrong .quiz-opt-text {
+  color: #fff1f2 !important;
+  font-weight: 700 !important;
+}
+.quiz-opt-btn.option-tile.option-wrong > span:first-child {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(145deg, #fb7185 0%, #e11d48 100%) !important;
+  border: 1.5px solid #fecdd3 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -2px rgba(244, 63, 94, 0.65) !important;
+}
+
+.quiz-opt-btn.option-tile.option-selected {
+  background: linear-gradient(155deg, rgba(212, 175, 55, 0.22) 0%, rgba(120, 82, 14, 0.26) 100%) !important;
+  border: 1.5px solid rgba(245, 208, 97, 0.85) !important;
+  box-shadow: 0 10px 24px -10px rgba(212, 175, 55, 0.4) !important;
+}
+
+/* Crisp, full-size Check & X SVG inside option badges (never tiny or clipped!) */
+.quiz-opt-btn > span:first-child svg.mnu-draw-icon {
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px !important;
+  min-height: 17px !important;
+  stroke-width: 3.2 !important;
+  display: block !important;
+  overflow: visible !important;
+}
+
+/* Light Mode high-clarity overrides */
+html[data-theme="light"] .quiz-opt-btn.option-tile.option-correct {
+  background: linear-gradient(155deg, #d1fae5 0%, #ecfdf5 100%) !important;
+  border-color: #10b981 !important;
+}
+html[data-theme="light"] .quiz-opt-btn.option-tile.option-correct .quiz-opt-text {
+  color: #064e3b !important;
+}
+html[data-theme="light"] .quiz-opt-btn.option-tile.option-wrong {
+  background: linear-gradient(155deg, #ffe4e6 0%, #fff1f2 100%) !important;
+  border-color: #f43f5e !important;
+}
+html[data-theme="light"] .quiz-opt-btn.option-tile.option-wrong .quiz-opt-text {
+  color: #881337 !important;
+}

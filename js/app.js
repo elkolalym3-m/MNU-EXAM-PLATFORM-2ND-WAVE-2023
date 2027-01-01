@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2027-01-01-v20.33";
-  const ASSET_VER = "189";
+  const APP_BUILD_ID = "2027-01-01-v20.34";
+  const ASSET_VER = "190";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -6605,7 +6605,7 @@
     };
 
     document.addEventListener("touchstart", (e) => {
-      if (!loading && e.touches && e.touches.length === 1 && window.scrollY <= 2 && !(!!document.querySelector("dialog[open]") || !!(window.__mnuIsPdfOpen && window.__mnuIsPdfOpen()))) {
+      if (!loading && (state.view === "home" || state.view === "subject") && e.touches && e.touches.length === 1 && window.scrollY <= 0 && !(!!document.querySelector("dialog[open]") || !!(window.__mnuIsPdfOpen && window.__mnuIsPdfOpen()))) {
         const tx = e.touches[0].clientX;
         // Leave 32px left/right edge zone free for native Android/iOS swipe-back gestures!
         if (tx <= 32 || tx >= (window.innerWidth || 400) - 32) return;
@@ -6622,14 +6622,14 @@
       if (window.scrollY > 2) { reset(); return; }
       const dy = e.touches[0].clientY - sy;
       const dx = Math.abs(e.touches[0].clientX - sx);
-      if (dy <= 6 || dx > 1.1 * dy) { if (pull > 0) reset(); return; }
-      pull = Math.min(96, 0.46 * dy);
-      const ratio = Math.min(1, pull / 66);
+      if (dy <= 28 || dx > 0.75 * dy) { if (pull > 0) reset(); return; }
+      pull = Math.min(110, 0.42 * (dy - 24));
+      const ratio = Math.min(1, pull / 92);
       el.classList.add("ptr-active");
-      el.style.opacity = String(Math.min(1, 1.15 * ratio));
+      el.style.opacity = String(Math.min(1, 1.1 * ratio));
       el.style.transform = `translate3d(-50%, ${Math.round(pull - 52)}px, 0) scale(${(0.92 + 0.08 * ratio).toFixed(3)})`;
       icon.style.transform = `rotate(${Math.round(270 * ratio)}deg)`;
-      const nextArmed = pull >= 66;
+      const nextArmed = pull >= 92;
       if (nextArmed !== armed) {
         armed = nextArmed;
         el.classList.toggle("ptr-armed", armed);
