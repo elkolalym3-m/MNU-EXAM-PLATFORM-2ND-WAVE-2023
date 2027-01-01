@@ -187,13 +187,14 @@
       description: "Diabetes mellitus & antidiabetic drugs, thyroid pharmacology, antimicrobial chemotherapy, anti-TB & antifungals, and cancer chemotherapy.",
       icon: "pharmacology-3",
       examCount: 8,
-      questionCount: 640,
+      questionCount: 693,
       lectureIds: [
         "phrm-lec-1", "phrm-lec-2", "phrm-lec-3", "phrm-lec-4",
         "phrm-lec-5", "phrm-lec-6", "phrm-lec-7", "phrm-lec-8"
       ],
       specialKeys: {
         "final-exam-pharmacology-3": { kind: "final", label: "Final Exam" },
+        "doctor-bank-pharma3-dr-marwa-revision": { kind: "doctor", label: "مراجعة د. مروة" },
         "doctor-bank-pharma3-dr-marwa": { kind: "doctor", label: "Dr. Marwa Bank" },
         "doctor-bank-pharma3-dr-merihan": { kind: "doctor", label: "Dr. Merihan Bank" }
       },
@@ -7288,8 +7289,9 @@
       "./pdfs/pharmacology-3/lec-07-antitb-antifungals.pdf",
       "./pdfs/pharmacology-3/lec-04-cephalosporins-beta-lactams-polymyxins.pdf",
       "./pdfs/pharmacology-3/lec-06-tetracyclines-quinolones-antifolates-uti.pdf",
+      "./pdfs/pharmacology-3/dr-marwa-revision.pdf",
       "./pdfs/pharmacology-3/dr-marwa-doctor-bank.pdf",
-        "./pdfs/pharmacology-3/dr-merihan-doctor-bank.pdf",
+      "./pdfs/pharmacology-3/dr-merihan-doctor-bank.pdf",
       "./pdfs/pharmacology-3/lec-01-insulin-antidiabetic.pdf"
     ];
     const run = async () => {
