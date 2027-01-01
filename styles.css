@@ -8303,3 +8303,103 @@ html[data-theme="light"] .quiz-opt-btn.option-tile.option-wrong {
 html[data-theme="light"] .quiz-opt-btn.option-tile.option-wrong .quiz-opt-text {
   color: #881337 !important;
 }
+
+/* ==========================================================================
+   MNU v20.35 — Unmistakable Full-Colored Correct/Wrong Cards & Big Crisp Icons
+   (High specificity with main#appRoot to override v20.22 capsule padding: 4px 11px)
+   ========================================================================== */
+main#appRoot button.quiz-opt-btn.option-tile > span:first-child {
+  padding: 0 !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* CORRECT OPTION — Full Vibrant Emerald Green Card + Big White Checkmark */
+main#appRoot button.quiz-opt-btn.option-tile.option-correct {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.34) 0%, rgba(5, 150, 105, 0.24) 100%) !important;
+  border: 2px solid #34d399 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.38),
+    0 0 0 1px rgba(16, 185, 129, 0.35),
+    0 12px 28px -10px rgba(16, 185, 129, 0.55) !important;
+  opacity: 1 !important;
+}
+main#appRoot button.quiz-opt-btn.option-tile.option-correct .quiz-opt-text {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+main#appRoot button.quiz-opt-btn.option-tile.option-correct > span:first-child {
+  background: linear-gradient(145deg, #34d399 0%, #059669 100%) !important;
+  border: 2px solid #a7f3d0 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.72) !important;
+}
+
+/* WRONG OPTION — Full Vibrant Crimson/Rose Red Card + Big White Cross */
+main#appRoot button.quiz-opt-btn.option-tile.option-wrong {
+  background: linear-gradient(145deg, rgba(244, 63, 94, 0.34) 0%, rgba(190, 18, 60, 0.24) 100%) !important;
+  border: 2px solid #fb7185 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 205, 211, 0.34),
+    0 0 0 1px rgba(244, 63, 94, 0.35),
+    0 12px 28px -10px rgba(244, 63, 94, 0.52) !important;
+  opacity: 1 !important;
+}
+main#appRoot button.quiz-opt-btn.option-tile.option-wrong .quiz-opt-text {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+main#appRoot button.quiz-opt-btn.option-tile.option-wrong > span:first-child {
+  background: linear-gradient(145deg, #fb7185 0%, #e11d48 100%) !important;
+  border: 2px solid #fecdd3 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px -2px rgba(244, 63, 94, 0.72) !important;
+}
+
+/* SELECTED OPTION (Exam Mode before submit) — Full Warm Gold Card */
+main#appRoot button.quiz-opt-btn.option-tile.option-selected {
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.28) 0%, rgba(146, 102, 14, 0.22) 100%) !important;
+  border: 2px solid #f5d061 !important;
+  box-shadow: 0 10px 24px -10px rgba(212, 175, 55, 0.48) !important;
+}
+main#appRoot button.quiz-opt-btn.option-tile.option-selected > span:first-child {
+  background: linear-gradient(145deg, #f5d061 0%, #d97706 100%) !important;
+  border: 2px solid #fef3c7 !important;
+  color: #0b0d13 !important;
+}
+
+/* Large, Bold, Unclipped Check & X SVG Icons (20x20px) */
+main#appRoot button.quiz-opt-btn.option-tile > span:first-child svg.mnu-draw-icon {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  stroke: #ffffff !important;
+  stroke-width: 3.3 !important;
+  display: block !important;
+  overflow: visible !important;
+}
+
+/* LIGHT MODE — Full Vibrant Green & Red Cards */
+html[data-theme="light"] main#appRoot button.quiz-opt-btn.option-tile.option-correct {
+  background: linear-gradient(145deg, #bbf7d0 0%, #dcfce7 100%) !important;
+  border: 2px solid #10b981 !important;
+  box-shadow: 0 8px 22px -10px rgba(16, 185, 129, 0.45) !important;
+}
+html[data-theme="light"] main#appRoot button.quiz-opt-btn.option-tile.option-correct .quiz-opt-text {
+  color: #064e3b !important;
+}
+html[data-theme="light"] main#appRoot button.quiz-opt-btn.option-tile.option-wrong {
+  background: linear-gradient(145deg, #fecdd3 0%, #ffe4e6 100%) !important;
+  border: 2px solid #f43f5e !important;
+  box-shadow: 0 8px 22px -10px rgba(244, 63, 94, 0.42) !important;
+}
+html[data-theme="light"] main#appRoot button.quiz-opt-btn.option-tile.option-wrong .quiz-opt-text {
+  color: #881337 !important;
+}
