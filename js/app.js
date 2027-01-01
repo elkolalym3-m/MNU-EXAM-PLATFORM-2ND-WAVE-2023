@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2027-01-01-v20.32";
-  const ASSET_VER = "188";
+  const APP_BUILD_ID = "2027-01-01-v20.33";
+  const ASSET_VER = "189";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -1784,7 +1784,7 @@
               ? filesList
               : (singleBlob ? [new File([singleBlob], fileName, { type: singleBlob.type || "application/pdf" })] : []);
             if (shareFiles.length && (!navigator.canShare || navigator.canShare({ files: shareFiles }))) {
-              await navigator.share({ files: shareFiles, title: fileName });
+              await navigator.share({ files: shareFiles });
               dismiss();
               updateDownloadHud(100, isMulti ? `Saved ${shareFiles.length} PDFs` : `Saved: ${fileName}`, "done");
               return;
@@ -1892,7 +1892,7 @@
         try {
           const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
           if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
-            await navigator.share({ files: [pdfFile], title: examTitle || fileName });
+            await navigator.share({ files: [pdfFile] });
             finishBtnDownloadProgress(triggerBtn, true);
             updateDownloadHud(100, `Saved: ${fileName}`, "done");
             return;
@@ -1964,7 +1964,7 @@
         try {
           const file = new File([pdfBlob], fileName, { type: "application/pdf" });
           if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: title || fileName });
+            await navigator.share({ files: [file] });
             return;
           }
         } catch (e) {
@@ -2447,7 +2447,7 @@
                                   <span class="mnu-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M4 10.5V2.75H20V10.5C20 13.5641 20 15.0962 18.9958 16.0481C17.9916 17 16.3753 17 13.1429 17H10.8571C7.62465 17 6.00841 17 5.00421 16.0481C4 15.0962 4 13.5641 4 10.5Z" opacity=".48"/><path fill="currentColor" d="M12.75 17V20.5361L14.3359 21.3291C14.7061 21.5144 14.8558 21.9646 14.6709 22.335C14.4857 22.7054 14.0355 22.8559 13.665 22.6709L12 21.8389L10.3359 22.6709C9.96545 22.8561 9.51434 22.7054 9.3291 22.335C9.14421 21.9646 9.29471 21.5143 9.66504 21.3291L11.25 20.5361V17H12.75Z"/><path fill="currentColor" d="M22 1.25C22.4142 1.25 22.75 1.58579 22.75 2C22.75 2.41421 22.4142 2.75 22 2.75H2C1.58579 2.75 1.25 2.41421 1.25 2C1.25 1.58579 1.58579 1.25 2 1.25H22Z"/></svg></span>
                                   <span class="mnu-tile-lbl">PDF</span>
                                 </button>
-                                <button type="button" data-pdf-url="${escapeHtml(db.pdfUrl)}" data-pdf-name="${escapeHtml(db.pdfName || db.pdfUrl.split("/").pop() || "doctor-bank.pdf")}" title="Download Doctor Bank PDF" aria-label="Download Doctor Bank PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                                <button type="button" data-pdf-url="${escapeHtml(db.pdfUrl)}" data-pdf-name="${escapeHtml(db.pdfName || db.pdfUrl.split("?")[0].split("/").pop() || "doctor-bank.pdf")}" title="Download Doctor Bank PDF" aria-label="Download Doctor Bank PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
                                   <span class="mnu-tile-ic" aria-hidden="true"><svg class="pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".36" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg></span>
                                   <span class="mnu-tile-lbl">Save</span>
                                 </button>
@@ -2713,7 +2713,7 @@
                                 <span class="mnu-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M4 10.5V2.75H20V10.5C20 13.5641 20 15.0962 18.9958 16.0481C17.9916 17 16.3753 17 13.1429 17H10.8571C7.62465 17 6.00841 17 5.00421 16.0481C4 15.0962 4 13.5641 4 10.5Z" opacity=".48"/><path fill="currentColor" d="M12.75 17V20.5361L14.3359 21.3291C14.7061 21.5144 14.8558 21.9646 14.6709 22.335C14.4857 22.7054 14.0355 22.8559 13.665 22.6709L12 21.8389L10.3359 22.6709C9.96545 22.8561 9.51434 22.7054 9.3291 22.335C9.14421 21.9646 9.29471 21.5143 9.66504 21.3291L11.25 20.5361V17H12.75Z"/><path fill="currentColor" d="M22 1.25C22.4142 1.25 22.75 1.58579 22.75 2C22.75 2.41421 22.4142 2.75 22 2.75H2C1.58579 2.75 1.25 2.41421 1.25 2C1.25 1.58579 1.58579 1.25 2 1.25H22Z"/></svg></span>
                                 <span class="mnu-tile-lbl">Slides</span>
                               </button>
-                              <button type="button" data-pdf-url="${escapeHtml(lec.pdfUrl)}" data-pdf-name="${escapeHtml(lec.pdfName || lec.pdfUrl.split("/").pop() || "lecture.pdf")}" title="Download Lecture PDF" aria-label="Download Lecture PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                              <button type="button" data-pdf-url="${escapeHtml(lec.pdfUrl)}" data-pdf-name="${escapeHtml(lec.pdfName || lec.pdfUrl.split("?")[0].split("/").pop() || "lecture.pdf")}" title="Download Lecture PDF" aria-label="Download Lecture PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
                                 <span class="mnu-tile-ic" aria-hidden="true"><svg class="pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".36" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg></span>
                                 <span class="mnu-tile-lbl">PDF</span>
                               </button>
@@ -2802,7 +2802,7 @@
                   <span class="mnu-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M4 10.5V2.75H20V10.5C20 13.5641 20 15.0962 18.9958 16.0481C17.9916 17 16.3753 17 13.1429 17H10.8571C7.62465 17 6.00841 17 5.00421 16.0481C4 15.0962 4 13.5641 4 10.5Z" opacity=".48"/><path fill="currentColor" d="M12.75 17V20.5361L14.3359 21.3291C14.7061 21.5144 14.8558 21.9646 14.6709 22.335C14.4857 22.7054 14.0355 22.8559 13.665 22.6709L12 21.8389L10.3359 22.6709C9.96545 22.8561 9.51434 22.7054 9.3291 22.335C9.14421 21.9646 9.29471 21.5143 9.66504 21.3291L11.25 20.5361V17H12.75Z"/><path fill="currentColor" d="M22 1.25C22.4142 1.25 22.75 1.58579 22.75 2C22.75 2.41421 22.4142 2.75 22 2.75H2C1.58579 2.75 1.25 2.41421 1.25 2C1.25 1.58579 1.58579 1.25 2 1.25H22Z"/></svg></span>
                   <span class="mnu-tile-lbl">Slides</span>
                 </button>
-                <button type="button" data-pdf-url="${escapeHtml(lec.pdfUrl)}" data-pdf-name="${escapeHtml(lec.pdfName || lec.pdfUrl.split("/").pop() || "lecture.pdf")}" title="Download Lecture PDF" aria-label="Download Lecture PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf !flex-row !min-h-[38px] !px-3 !py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                <button type="button" data-pdf-url="${escapeHtml(lec.pdfUrl)}" data-pdf-name="${escapeHtml(lec.pdfName || lec.pdfUrl.split("?")[0].split("/").pop() || "lecture.pdf")}" title="Download Lecture PDF" aria-label="Download Lecture PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf !flex-row !min-h-[38px] !px-3 !py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
                   <span class="mnu-tile-ic" aria-hidden="true"><svg class="pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".36" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg></span>
                   <span class="mnu-tile-lbl">PDF</span>
                 </button>
@@ -5057,7 +5057,9 @@
     });
     const smartDownloadPdf = async (url, rawName, triggerBtn = null) => {
       if (!url) return;
-      const safeName = (rawName || url.split("/").pop().split("?")[0] || "document.pdf").replace(/[^a-zA-Z0-9._-]+/g, "-");
+      const _rawBase = String(rawName || url.split("/").pop() || "document.pdf").split("?")[0].split("#")[0].split("/").pop() || "document.pdf";
+      const _cleanBase = _rawBase.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "document.pdf";
+      const safeName = _cleanBase.toLowerCase().endsWith(".pdf") ? _cleanBase : `${_cleanBase}.pdf`;
       const absUrl = new URL(url, window.location.href).href;
       const ua = navigator.userAgent || "";
       const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -5114,7 +5116,7 @@
           try {
             const file = new File([pdfBlob], safeName, { type: "application/pdf" });
             if (navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: safeName });
+              await navigator.share({ files: [file] });
               finishBtnDownloadProgress(triggerBtn, true);
               updateDownloadHud(100, `Saved: ${safeName}`, "done");
               return;
@@ -7286,7 +7288,8 @@
       "./pdfs/pharmacology-3/lec-07-antitb-antifungals.pdf",
       "./pdfs/pharmacology-3/lec-04-cephalosporins-beta-lactams-polymyxins.pdf",
       "./pdfs/pharmacology-3/lec-06-tetracyclines-quinolones-antifolates-uti.pdf",
-      "./pdfs/pharmacology-3/doctor-bank-pharmacology-3.pdf",
+      "./pdfs/pharmacology-3/dr-marwa-doctor-bank.pdf",
+        "./pdfs/pharmacology-3/dr-merihan-doctor-bank.pdf",
       "./pdfs/pharmacology-3/lec-01-insulin-antidiabetic.pdf"
     ];
     const run = async () => {

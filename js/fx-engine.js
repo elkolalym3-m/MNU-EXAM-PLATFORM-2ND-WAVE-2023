@@ -298,7 +298,7 @@
       if ((isIOS || isInApp) && navigator.share && navigator.canShare) {
         try {
           if (navigator.canShare({ files: pdfFiles })) {
-            await navigator.share({ files: pdfFiles, title: packTitle });
+            await navigator.share({ files: pdfFiles });
             shared = true;
           } else {
             needsTapToSave = true;
