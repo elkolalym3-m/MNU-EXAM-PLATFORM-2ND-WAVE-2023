@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2026-12-31-v20.28";
-  const ASSET_VER = "184";
+  const APP_BUILD_ID = "2027-01-01-v20.30";
+  const ASSET_VER = "186";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -194,7 +194,8 @@
       ],
       specialKeys: {
         "final-exam-pharmacology-3": { kind: "final", label: "Final Exam" },
-        "doctor-bank-pharmacology-3": { kind: "doctor", label: "Doctor Bank" }
+        "doctor-bank-pharma3-dr-marwa": { kind: "doctor", label: "Dr. Marwa Bank" },
+        "doctor-bank-pharma3-dr-merihan": { kind: "doctor", label: "Dr. Merihan Bank" }
       },
       dataFile: "data/pharmacology-3.js",
       loaded: false,
@@ -648,7 +649,7 @@
       collect(lec.questions);
       collect(lec.extraQuestions);
     }
-    if (sub.doctorBank) collect(sub.doctorBank.questions);
+    getDoctorBanks(sub).forEach((db) => collect(db.questions));
     if (sub.finalExam) collect(sub.finalExam.questions);
 
     const now = Date.now();
@@ -696,9 +697,19 @@
   /* ==========================================================================
      3. Subject Data Loading & Key Resolution (Full Parity for Main, Extra, Final, Doctor)
      ========================================================================== */
+  function getDoctorBanks(sub) {
+    if (!sub) return [];
+    if (Array.isArray(sub.doctorBanks) && sub.doctorBanks.length) return sub.doctorBanks;
+    return sub.doctorBank ? [sub.doctorBank] : [];
+  }
+
+  function getGiveNameBank(sub) {
+    return getDoctorBanks(sub).find((b) => Array.isArray(b.giveName) && b.giveName.length > 0) || null;
+  }
+
   function applyStudioIconsToSubject(sub) {
     if (sub.finalExam) sub.finalExam.icon = STUDIO_ASSETS.finalExam;
-    if (sub.doctorBank) sub.doctorBank.icon = STUDIO_ASSETS.doctorBank;
+    getDoctorBanks(sub).forEach((db) => { db.icon = STUDIO_ASSETS.doctorBank; });
   }
 
   function ensureSubjectLoaded(sub) {
@@ -707,6 +718,7 @@
       const d = window.__MNU_SUBJECT_DATA[sub.id];
       sub.lectures = d.lectures || [];
       sub.doctorBank = d.doctorBank || null;
+      sub.doctorBanks = Array.isArray(d.doctorBanks) ? d.doctorBanks : null;
       sub.finalExam = d.finalExam || null;
       applyStudioIconsToSubject(sub);
       sub.loaded = true;
@@ -722,6 +734,7 @@
           if (d) {
             sub.lectures = d.lectures || [];
             sub.doctorBank = d.doctorBank || null;
+            sub.doctorBanks = Array.isArray(d.doctorBanks) ? d.doctorBanks : null;
             sub.finalExam = d.finalExam || null;
             applyStudioIconsToSubject(sub);
             sub.loaded = true;
@@ -755,7 +768,7 @@
     for (const l of sub.lectures || []) {
       total += (l.questions || []).length + (l.extraQuestions || []).length;
     }
-    if (sub.doctorBank && Array.isArray(sub.doctorBank.questions)) total += sub.doctorBank.questions.length;
+    for (const db of getDoctorBanks(sub)) { if (Array.isArray(db.questions)) total += db.questions.length; }
     if (sub.finalExam && Array.isArray(sub.finalExam.questions)) total += sub.finalExam.questions.length;
     return total;
   }
@@ -778,8 +791,9 @@
         if (sub.finalExam && sub.finalExam.id === quizKey) {
           return { subjectId: sub.id, kind: "final", label: `${sub.name} — ${sub.finalExam.title}` };
         }
-        if (sub.doctorBank && sub.doctorBank.id === quizKey) {
-          return { subjectId: sub.id, kind: "doctor", label: `${sub.name} — ${sub.doctorBank.title}` };
+        const matchedDb = getDoctorBanks(sub).find((db) => db.id === quizKey);
+        if (matchedDb) {
+          return { subjectId: sub.id, kind: "doctor", label: `${sub.name} — ${matchedDb.title}` };
         }
       } else {
         if ((sub.lectureIds || []).includes(baseKey)) {
@@ -2333,7 +2347,7 @@
     const lecList = sub.lectures || [];
     const totalQ = getSubjectTotalQuestions(sub);
     const pdfLecs = lecList.filter((l) => !!l.pdfUrl);
-    const totalPdfCount = pdfLecs.length + (sub.doctorBank && sub.doctorBank.pdfUrl ? 1 : 0);
+    const totalPdfCount = pdfLecs.length + getDoctorBanks(sub).filter((db) => !!db.pdfUrl).length;
     const doneLecs = lecList.filter((l) => progress.attempts[l.id] || (window.MNU_FX && window.MNU_FX.isLectureManuallyDone(l.id)));
     const attemptedLecs = lecList.filter((l) => progress.attempts[l.id]);
     const avgBest = attemptedLecs.length > 0
@@ -2394,24 +2408,25 @@
           </div>
         </section>
 
-        ${sub.finalExam || sub.doctorBank || lecList.length > 0 ? `
+        ${sub.finalExam || getDoctorBanks(sub).length > 0 || lecList.length > 0 ? `
           <!-- Featured Assessments -->
           <section class="mt-6">
             <h2 class="text-base font-extrabold tracking-tight text-white sm:text-lg">Featured Assessments</h2>
 
             <div class="mt-2.5 flex flex-col gap-2.5">
-              ${sub.doctorBank ? (() => {
-                const att = progress.attempts[sub.doctorBank.id];
-                const saved = getSavedQuiz(sub.doctorBank.id, sub.doctorBank.questions.length);
-                const sol = getCompletedSolution(sub.doctorBank.id);
+              ${getDoctorBanks(sub).map((db) => {
+                const att = progress.attempts[db.id];
+                const saved = getSavedQuiz(db.id, db.questions.length);
+                const sol = getCompletedSolution(db.id);
                 return `
                   <div class="group forge-acc-item emerald-rim surface-obsidian rounded-2xl border border-emerald-400/25">
                     <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
                       ${renderUiIconBadge(STUDIO_ASSETS.doctorBank, "sm", "#10b981")}
                       <div class="min-w-0 flex-1">
-                        <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(sub.doctorBank.title)}</h3>
+                        <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(db.title)}</h3>
+                        ${db.subtitle ? `<p class="mt-0.5 text-[11px] font-medium text-slate-400 leading-snug line-clamp-1">${escapeHtml(db.subtitle)}</p>` : ""}
                         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span class="forge-mini-tag is-emerald tabular-nums">${sub.doctorBank.questions.length} MCQs</span>
+                          <span class="forge-mini-tag is-emerald tabular-nums">${db.questions.length} MCQs</span>
                           ${att ? `<span class="forge-mini-tag is-emerald tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic uim-check-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg><span>${att.bestPct}%</span></span>` : ""}
                           ${saved ? `<span class="forge-mini-tag is-gold tabular-nums inline-flex items-center gap-1"><svg class="uim-micro-ic" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88M112 96v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0"/></g></svg><span>Q${saved.currentIndex + 1}</span></span>` : ""}
                         </div>
@@ -2422,33 +2437,33 @@
                       <div class="forge-acc-inner">
                         <div class="forge-acc-content border-t border-white/[0.07] px-3.5 pb-3.5 pt-3">
                           <div class="mnu-lec-dock">
-                            <button id="startDoctorBankBtn" type="button" class="mnu-lec-primary-cta mnu-cta-emerald mnu-glint-sweep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                            <button type="button" data-dr-bank-id="${escapeHtml(db.id)}" class="start-doctor-bank-btn mnu-lec-primary-cta mnu-cta-emerald mnu-glint-sweep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
                               <span class="mnu-lec-cta-icon" aria-hidden="true"><svg class="h-[20px] w-[20px] shrink-0" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M128 32a96 96 0 1 0 96 96a96 96 0 0 0-96-96m-20 136V88l64 40Z" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m48.24-94.78l-64-40A8 8 0 0 0 100 88v80a8 8 0 0 0 12.24 6.78l64-40a8 8 0 0 0 0-13.56M116 153.57v-51.14L156.91 128Z"/></g></svg></span>
-                              <span>${saved ? `Continue (Q${saved.currentIndex + 1})` : `MCQs (${sub.doctorBank.questions.length})`}</span>
+                              <span>${saved ? `Continue (Q${saved.currentIndex + 1})` : `MCQs (${db.questions.length})`}</span>
                             </button>
                             <div class="mnu-lec-tiles">
-                              ${sub.doctorBank.pdfUrl ? `
-                                <button type="button" data-pdf-url="${escapeHtml(sub.doctorBank.pdfUrl)}" data-pdf-title="${escapeHtml(`${sub.name} — ${sub.doctorBank.title}`)}" title="Read Doctor Bank PDF inside platform" class="view-pdf-btn mnu-tile-btn mnu-tile-slides focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/75">
+                              ${db.pdfUrl ? `
+                                <button type="button" data-pdf-url="${escapeHtml(db.pdfUrl)}" data-pdf-title="${escapeHtml(`${sub.name} — ${db.title}`)}" title="Read Doctor Bank PDF inside platform" class="view-pdf-btn mnu-tile-btn mnu-tile-slides focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/75">
                                   <span class="mnu-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M4 10.5V2.75H20V10.5C20 13.5641 20 15.0962 18.9958 16.0481C17.9916 17 16.3753 17 13.1429 17H10.8571C7.62465 17 6.00841 17 5.00421 16.0481C4 15.0962 4 13.5641 4 10.5Z" opacity=".48"/><path fill="currentColor" d="M12.75 17V20.5361L14.3359 21.3291C14.7061 21.5144 14.8558 21.9646 14.6709 22.335C14.4857 22.7054 14.0355 22.8559 13.665 22.6709L12 21.8389L10.3359 22.6709C9.96545 22.8561 9.51434 22.7054 9.3291 22.335C9.14421 21.9646 9.29471 21.5143 9.66504 21.3291L11.25 20.5361V17H12.75Z"/><path fill="currentColor" d="M22 1.25C22.4142 1.25 22.75 1.58579 22.75 2C22.75 2.41421 22.4142 2.75 22 2.75H2C1.58579 2.75 1.25 2.41421 1.25 2C1.25 1.58579 1.58579 1.25 2 1.25H22Z"/></svg></span>
                                   <span class="mnu-tile-lbl">PDF</span>
                                 </button>
-                                <button type="button" data-pdf-url="${escapeHtml(sub.doctorBank.pdfUrl)}" data-pdf-name="${escapeHtml(sub.doctorBank.pdfName || sub.doctorBank.pdfUrl.split("/").pop() || "doctor-bank.pdf")}" title="Download Doctor Bank PDF" aria-label="Download Doctor Bank PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                                <button type="button" data-pdf-url="${escapeHtml(db.pdfUrl)}" data-pdf-name="${escapeHtml(db.pdfName || db.pdfUrl.split("/").pop() || "doctor-bank.pdf")}" title="Download Doctor Bank PDF" aria-label="Download Doctor Bank PDF" class="download-pdf-btn mnu-tile-btn mnu-tile-pdf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
                                   <span class="mnu-tile-ic" aria-hidden="true"><svg class="pro-dl-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" opacity=".36" d="M4.5 15.25C4.5 14.56 5.06 14 5.75 14H18.25C18.94 14 19.5 14.56 19.5 15.25V17.5C19.5 19.43 17.93 21 16 21H8C6.07 21 4.5 19.43 4.5 17.5V15.25Z"/><g class="dl-arrow-g"><path fill="currentColor" d="M12 3C12.55 3 13 3.45 13 4V11.59L15.29 9.3C15.68 8.91 16.31 8.91 16.7 9.3C17.09 9.69 17.09 10.32 16.7 10.71L12.71 14.7C12.32 15.09 11.69 15.09 11.3 14.7L7.3 10.71C6.91 10.32 6.91 9.69 7.3 9.3C7.69 8.91 8.32 8.91 8.71 9.3L11 11.59V4C11 3.45 11.45 3 12 3Z"/></g></svg></span>
                                   <span class="mnu-tile-lbl">Save</span>
                                 </button>
                               ` : ""}
-                              <button id="printDoctorBankPdfBtn" type="button" title="Download Solved Doctor Bank MCQs as PDF" class="mnu-tile-btn mnu-tile-solved focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                              <button type="button" data-dr-bank-id="${escapeHtml(db.id)}" title="Download Solved Doctor Bank MCQs as PDF" class="print-doctor-bank-pdf-btn mnu-tile-btn mnu-tile-solved focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
                                 <span class="mnu-tile-ic" aria-hidden="true"><svg class="pro-dl-svg" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M208 88h-56V32Z" opacity=".2"/><path d="m213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66M160 51.31L188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48zm-42.34-61.66a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L120 164.69V120a8 8 0 0 1 16 0v44.69l10.34-10.35a8 8 0 0 1 11.32 0"/></g></svg></span>
                                 <span class="mnu-tile-lbl">Solved</span>
                               </button>
                               ${saved ? `
-                                <button id="restartDoctorBankBtn" type="button" title="Restart Doctor Bank" class="mnu-tile-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
+                                <button type="button" data-dr-bank-id="${escapeHtml(db.id)}" title="Restart Doctor Bank" class="restart-doctor-bank-btn mnu-tile-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/75">
                                   <span class="mnu-tile-ic" aria-hidden="true"><svg class="h-[19px] w-[19px]" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M216 128a88 88 0 1 1-88-88a88 88 0 0 1 88 88" opacity=".2"/><path d="M224 48v48a8 8 0 0 1-8 8h-48a8 8 0 0 1 0-16h28.69l-14.63-14.63a79.56 79.56 0 0 0-56.13-23.43h-.45a79.52 79.52 0 0 0-55.89 22.77a8 8 0 0 1-11.18-11.44a96 96 0 0 1 135 .79L208 76.69V48a8 8 0 0 1 16 0m-37.59 135.29a80 80 0 0 1-112.47-.66L59.31 168H88a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v48a8 8 0 0 0 16 0v-28.69l14.63 14.63A95.43 95.43 0 0 0 130 222.06h.53a95.36 95.36 0 0 0 67.07-27.33a8 8 0 0 0-11.18-11.44Z"/></g></svg></span>
                                   <span class="mnu-tile-lbl">Restart</span>
                                 </button>
                               ` : ""}
                               ${sol ? `
-                                <button type="button" data-review-key="${escapeHtml(sub.doctorBank.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn mnu-tile-btn mnu-tile-review focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/75">
+                                <button type="button" data-review-key="${escapeHtml(db.id)}" data-review-sub="${escapeHtml(sub.id)}" class="review-solution-btn mnu-tile-btn mnu-tile-review focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/75">
                                   <span class="mnu-tile-ic" aria-hidden="true"><svg class="h-[19px] w-[19px]" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M128 56c-80 0-112 72-112 72s32 72 112 72s112-72 112-72s-32-72-112-72m0 112a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M247.31 124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57 61.26 162.88 48 128 48S61.43 61.26 36.34 86.35C17.51 105.18 9 124 8.69 124.76a8 8 0 0 0 0 6.5c.35.79 8.82 19.57 27.65 38.4C61.43 194.74 93.12 208 128 208s66.57-13.26 91.66-38.34c18.83-18.83 27.3-37.61 27.65-38.4a8 8 0 0 0 0-6.5M128 192c-30.78 0-57.67-11.19-79.93-33.25A133.5 133.5 0 0 1 25 128a133.3 133.3 0 0 1 23.07-30.75C70.33 75.19 97.22 64 128 64s57.67 11.19 79.93 33.25A133.5 133.5 0 0 1 231.05 128c-7.21 13.46-38.62 64-103.05 64m0-112a48 48 0 1 0 48 48a48.05 48.05 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32"/></g></svg></span>
                                   <span class="mnu-tile-lbl">Review</span>
                                 </button>
@@ -2460,7 +2475,7 @@
                     </div>
                   </div>
                 `;
-              })() : ""}
+              }).join("")}
 
               ${sub.finalExam ? (() => {
                 const att = progress.attempts[sub.finalExam.id];
@@ -2509,14 +2524,14 @@
                 `;
               })() : ""}
 
-              ${sub.doctorBank && sub.doctorBank.giveName && sub.doctorBank.giveName.length > 0 ? `
+              ${(() => { const gnBank = getGiveNameBank(sub); return gnBank ? `
                   <div class="group forge-acc-item gold-rim surface-obsidian rounded-2xl border border-amber-400/28">
                     <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
                       ${renderUiIconBadge("notes", "sm", "#f59e0b")}
                       <div class="min-w-0 flex-1">
-                        <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(sub.doctorBank.writtenLabel || "Written & Complete")}</h3>
+                        <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(gnBank.writtenLabel || "Written & Complete")}</h3>
                         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span class="forge-mini-tag is-gold tabular-nums">${sub.doctorBank.giveName.length} Qs</span>
+                          <span class="forge-mini-tag is-gold tabular-nums">${gnBank.giveName.length} Qs</span>
                         </div>
                       </div>
                       <span class="forge-acc-chev shrink-0" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
@@ -2540,7 +2555,7 @@
                       </div>
                     </div>
                   </div>
-                ` : ""}
+                ` : ""; })()}
 
               <!-- My Mistakes Card -->
               <div class="group forge-acc-item rose-rim surface-obsidian rounded-2xl border border-rose-400/25">
@@ -3749,17 +3764,18 @@
 
   function renderGiveName() {
     const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-    if (!sub || !sub.doctorBank || !sub.doctorBank.giveName) return renderSubject();
-    const all = sub.doctorBank.giveName;
+    const gnBank = getGiveNameBank(sub);
+    if (!sub || !gnBank || !gnBank.giveName) return renderSubject();
+    const all = gnBank.giveName;
     const topics = ["all", ...Array.from(new Set(all.map((g) => g.topic)))];
     const activeTopic = state.giveNameTopic || "all";
     const query = normalizeSearchText(state.giveNameSearch);
     const list = activeTopic === "all" ? all : all.filter((g) => g.topic === activeTopic);
     const masteredCnt = all.filter((g) => !!state.giveNameMastered[g.id]).length;
 
-    const gnEyebrow = sub.doctorBank.writtenEyebrow || "Dr. Soha Lotfy • Give Name Bank";
-    const gnHeading = sub.doctorBank.writtenTitle || "Official “Give Name” Questions";
-    const gnLabel = sub.doctorBank.writtenLabel || "Give Name";
+    const gnEyebrow = gnBank.writtenEyebrow || "Dr. Soha Lotfy • Give Name Bank";
+    const gnHeading = gnBank.writtenTitle || "Official “Give Name” Questions";
+    const gnLabel = gnBank.writtenLabel || "Give Name";
 
     return `
       <div class="${viewWrapCls()} mx-auto max-w-4xl">
@@ -3768,7 +3784,7 @@
             ${IC.left}<span>Back to ${escapeHtml(sub.name)}</span>
           </button>
           <button id="switchToDrMcqBtn" type="button" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-400/45 bg-emerald-500/18 px-4 py-1.5 text-xs font-bold text-emerald-100 hover:bg-emerald-500/28 sm:text-sm">
-            <span>Switch to Official MCQs (${sub.doctorBank.questions.length})</span>${IC.right}
+            <span>Switch to Official MCQs (${gnBank.questions.length})</span>${IC.right}
           </button>
         </div>
 
@@ -4286,12 +4302,13 @@
             returnSubjectId: sub.id,
             resumeIfSaved: true
           });
-        } else if (sub.doctorBank && sub.doctorBank.id === key) {
+        } else if (getDoctorBanks(sub).some((db) => db.id === key)) {
+          const db = getDoctorBanks(sub).find((d) => d.id === key);
           startQuizSession({
-            title: `${sub.name} — ${sub.doctorBank.title}`,
-            subtitle: sub.doctorBank.subtitle,
-            quizKey: sub.doctorBank.id,
-            rawQuestions: sub.doctorBank.questions,
+            title: `${sub.name} — ${db.title}`,
+            subtitle: db.subtitle,
+            quizKey: db.id,
+            rawQuestions: db.questions,
             returnView: "subject",
             returnSubjectId: sub.id,
             resumeIfSaved: true
@@ -4338,10 +4355,11 @@
           rawQs = sub.finalExam.questions;
           title = `${sub.name} — ${sub.finalExam.title}`;
           subtitle = sub.finalExam.subtitle || "";
-        } else if (sub.doctorBank && sub.doctorBank.id === key) {
-          rawQs = sub.doctorBank.questions;
-          title = `${sub.name} — ${sub.doctorBank.title}`;
-          subtitle = sub.doctorBank.subtitle || "";
+        } else if (getDoctorBanks(sub).some((db) => db.id === key)) {
+          const db = getDoctorBanks(sub).find((d) => d.id === key);
+          rawQs = db.questions;
+          title = `${sub.name} — ${db.title}`;
+          subtitle = db.subtitle || "";
         }
 
         if (!rawQs || !rawQs.length) {
@@ -4524,12 +4542,14 @@
         url: l.pdfUrl,
         filename: cleanPdfFilename(l.pdfName || l.pdfUrl, `Lecture-${String(l.number || idx + 1).padStart(2, "0")}.pdf`)
       }));
-      if (sub.doctorBank && sub.doctorBank.pdfUrl) {
-        items.push({
-          url: sub.doctorBank.pdfUrl,
-          filename: cleanPdfFilename(sub.doctorBank.pdfName || sub.doctorBank.pdfUrl, "Doctor-Bank.pdf")
-        });
-      }
+      getDoctorBanks(sub).forEach((db) => {
+        if (db.pdfUrl && !items.some((p) => p.url === db.pdfUrl)) {
+          items.push({
+            url: db.pdfUrl,
+            filename: cleanPdfFilename(db.pdfName || db.pdfUrl, "Doctor-Bank.pdf")
+          });
+        }
+      });
       window.MNU_FX.downloadAllPdfsZip(sub.name, items, e.currentTarget, showToast);
     });
 
@@ -4758,13 +4778,21 @@
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (sub && sub.finalExam) launchFeaturedBank(sub, sub.finalExam, true);
     });
-    document.getElementById("startDoctorBankBtn")?.addEventListener("click", () => {
-      const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-      if (sub && sub.doctorBank) launchFeaturedBank(sub, sub.doctorBank, true);
+    document.querySelectorAll(".start-doctor-bank-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
+        const dbId = btn.getAttribute("data-dr-bank-id");
+        const db = getDoctorBanks(sub).find((d) => d.id === dbId) || getDoctorBanks(sub)[0];
+        if (sub && db) launchFeaturedBank(sub, db, true);
+      });
     });
-    document.getElementById("restartDoctorBankBtn")?.addEventListener("click", () => {
-      const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-      if (sub && sub.doctorBank) launchFeaturedBank(sub, sub.doctorBank, false);
+    document.querySelectorAll(".restart-doctor-bank-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
+        const dbId = btn.getAttribute("data-dr-bank-id");
+        const db = getDoctorBanks(sub).find((d) => d.id === dbId) || getDoctorBanks(sub)[0];
+        if (sub && db) launchFeaturedBank(sub, db, false);
+      });
     });
 
     // Give Name Bank events
@@ -4785,7 +4813,8 @@
     });
     document.getElementById("switchToDrMcqBtn")?.addEventListener("click", () => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-      if (sub && sub.doctorBank) launchFeaturedBank(sub, sub.doctorBank, true);
+      const db = getGiveNameBank(sub) || getDoctorBanks(sub)[0];
+      if (sub && db) launchFeaturedBank(sub, db, true);
     });
 
     const gnSearchInput = document.getElementById("gnSearchInput");
@@ -4829,9 +4858,10 @@
 
         const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
         const badge = document.getElementById("gnMasteredBadge");
-        if (badge && sub && sub.doctorBank && sub.doctorBank.giveName) {
-          const tot = sub.doctorBank.giveName.length;
-          const cnt = sub.doctorBank.giveName.filter((g) => !!state.giveNameMastered[g.id]).length;
+        const gnBank = getGiveNameBank(sub);
+        if (badge && gnBank) {
+          const tot = gnBank.giveName.length;
+          const cnt = gnBank.giveName.filter((g) => !!state.giveNameMastered[g.id]).length;
           badge.textContent = `${cnt} / ${tot} Mastered`;
         }
       });
@@ -5143,24 +5173,29 @@
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
       if (sub && sub.finalExam) printExamQuestionsAsPdf(sub.name, sub.finalExam.title, sub.finalExam.subtitle, sub.finalExam.questions, null, null, null, null, e.currentTarget);
     });
-    document.getElementById("printDoctorBankPdfBtn")?.addEventListener("click", (e) => {
-      const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-      if (sub && sub.doctorBank) {
-        printExamQuestionsAsPdf(sub.name, sub.doctorBank.title, sub.doctorBank.subtitle, sub.doctorBank.questions, null, null, null, null, e.currentTarget);
-      }
+    document.querySelectorAll(".print-doctor-bank-pdf-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
+        const dbId = btn.getAttribute("data-dr-bank-id");
+        const db = getDoctorBanks(sub).find((d) => d.id === dbId) || getDoctorBanks(sub)[0];
+        if (sub && db) {
+          printExamQuestionsAsPdf(sub.name, db.title, db.subtitle, db.questions, null, null, null, null, e.currentTarget);
+        }
+      });
     });
     document.getElementById("printWrittenPdfBtn")?.addEventListener("click", (e) => {
       const sub = SUBJECTS.find((s) => s.id === state.selectedSubjectId);
-      if (sub && sub.doctorBank && sub.doctorBank.giveName && sub.doctorBank.giveName.length > 0) {
+      const gnBank = getGiveNameBank(sub);
+      if (sub && gnBank) {
         printExamQuestionsAsPdf(
           sub.name,
-          sub.doctorBank.writtenLabel || "Written & Complete Bank",
+          gnBank.writtenLabel || "Written & Complete Bank",
           "Official Written & Complete Questions",
           [],
           null,
           null,
-          sub.doctorBank.giveName,
-          sub.doctorBank.writtenLabel || "Written & Complete Questions",
+          gnBank.giveName,
+          gnBank.writtenLabel || "Written & Complete Questions",
           e.currentTarget
         );
       }
@@ -5636,33 +5671,35 @@
         });
       }
 
-      if (sub.doctorBank) {
-        if (Array.isArray(sub.doctorBank.questions)) {
+      getDoctorBanks(sub).forEach((db) => {
+        if (Array.isArray(db.questions)) {
           items.push({
             type: "exam",
             badge: "Doctor Bank",
-            title: sub.doctorBank.title,
-            subtitle: `${sub.name} • ${sub.doctorBank.subtitle || ""}`,
-            hay: normalizeSearchText(`${sub.name} ${sub.doctorBank.title} ${sub.doctorBank.subtitle || ""}`),
+            title: db.title,
+            subtitle: `${sub.name} • ${db.subtitle || ""}`,
+            hay: normalizeSearchText(`${sub.name} ${db.title} ${db.subtitle || ""}`),
             subjectId: sub.id,
-            sourceKind: "doctor"
+            sourceKind: "doctor",
+            doctorBankId: db.id
           });
-          sub.doctorBank.questions.forEach((q, qi) => {
+          db.questions.forEach((q, qi) => {
             items.push({
               type: "mcq",
               badge: `Dr Q${qi + 1}`,
               title: q.q,
-              subtitle: `${sub.doctorBank.title} • ${q.topic || sub.name}`,
+              subtitle: `${db.title} • ${q.topic || sub.name}`,
               hay: normalizeSearchText(`${q.q} ${q.topic || ""} ${(q.options || []).join(" ")} ${q.exp || ""}`),
               subjectId: sub.id,
               sourceKind: "doctor",
+              doctorBankId: db.id,
               questionIndex: qi
             });
           });
         }
-        if (Array.isArray(sub.doctorBank.giveName)) {
-          const gnBadge = sub.doctorBank.writtenLabel || "Give Name";
-          sub.doctorBank.giveName.forEach((g, gi) => {
+        if (Array.isArray(db.giveName)) {
+          const gnBadge = db.writtenLabel || "Give Name";
+          db.giveName.forEach((g, gi) => {
             items.push({
               type: "givename",
               badge: gnBadge,
@@ -5675,7 +5712,7 @@
             });
           });
         }
-      }
+      });
     }
     _searchIndexCache = items;
     _searchLoadedCount = loadedCnt;
@@ -5726,15 +5763,18 @@
               returnView: "subject",
               returnSubjectId: sub.id
             });
-          } else if (item.sourceKind === "doctor" && sub.doctorBank) {
-            startQuizSession({
-              title: `${sub.name} — ${sub.doctorBank.title}`,
-              subtitle: sub.doctorBank.subtitle,
-              quizKey: sub.doctorBank.id,
-              rawQuestions: sub.doctorBank.questions,
-              returnView: "subject",
-              returnSubjectId: sub.id
-            });
+          } else if (item.sourceKind === "doctor") {
+            const db = getDoctorBanks(sub).find((d) => d.id === item.doctorBankId) || getDoctorBanks(sub)[0];
+            if (db) {
+              startQuizSession({
+                title: `${sub.name} — ${db.title}`,
+                subtitle: db.subtitle,
+                quizKey: db.id,
+                rawQuestions: db.questions,
+                returnView: "subject",
+                returnSubjectId: sub.id
+              });
+            }
           } else if (item.lectureId) {
             launchLectureById(item.lectureId, true);
           }
@@ -5755,16 +5795,19 @@
               returnSubjectId: sub.id,
               startAtIndex: item.questionIndex
             });
-          } else if (item.sourceKind === "doctor" && sub.doctorBank) {
-            startQuizSession({
-              title: `${sub.name} — ${sub.doctorBank.title}`,
-              subtitle: sub.doctorBank.subtitle,
-              quizKey: sub.doctorBank.id,
-              rawQuestions: sub.doctorBank.questions,
-              returnView: "subject",
-              returnSubjectId: sub.id,
-              startAtIndex: item.questionIndex
-            });
+          } else if (item.sourceKind === "doctor") {
+            const db = getDoctorBanks(sub).find((d) => d.id === item.doctorBankId) || getDoctorBanks(sub)[0];
+            if (db) {
+              startQuizSession({
+                title: `${sub.name} — ${db.title}`,
+                subtitle: db.subtitle,
+                quizKey: db.id,
+                rawQuestions: db.questions,
+                returnView: "subject",
+                returnSubjectId: sub.id,
+                startAtIndex: item.questionIndex
+              });
+            }
           }
         }
       })
@@ -7065,7 +7108,7 @@
           state.view = "subject";
           render();
           ensureSubjectLoaded(sub).then(() => {
-            if (sub.doctorBank && sub.doctorBank.giveName) {
+            if (getGiveNameBank(sub)) {
               state.view = "givename";
               render();
             }

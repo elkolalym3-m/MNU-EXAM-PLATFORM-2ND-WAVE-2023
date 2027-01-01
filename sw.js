@@ -1,13 +1,13 @@
-const CACHE_NAME = 'mnu-pharmacy-v184';
+const CACHE_NAME = 'mnu-pharmacy-v186';
 const PDF_CACHE = 'mnu-pdfs-v5';
 
 // Ultra-slim instant-boot App Shell precache (crisp vector UI icons — zero raster icon overhead!)
 const CORE_PRECACHE = [
   './',
-  './manifest.json?v=184',
-  './styles.css?v=184',
-  './js/fx-engine.js?v=184',
-  './js/app.js?v=184',
+  './manifest.json?v=186',
+  './styles.css?v=186',
+  './js/fx-engine.js?v=186',
+  './js/app.js?v=186',
   './fonts/unbounded-latin.woff2',
   './fonts/onest-latin.woff2',
   './fonts/atkinson-400.woff2',
@@ -16,8 +16,8 @@ const CORE_PRECACHE = [
   './fonts/plex-arabic-500.woff2',
   './fonts/plex-arabic-600.woff2',
   './fonts/plex-arabic-700.woff2',
-  './favicon-32.png?v=184',
-  './assets/mnu-logo.webp?v=184'
+  './favicon-32.png?v=186',
+  './assets/mnu-logo.webp?v=186'
 ];
 
 self.addEventListener('install', (event) => {
