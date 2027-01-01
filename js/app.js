@@ -6,8 +6,8 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2027-01-01-v20.35";
-  const ASSET_VER = "191";
+  const APP_BUILD_ID = "2027-01-01-v20.36";
+  const ASSET_VER = "192";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
@@ -187,13 +187,14 @@
       description: "Diabetes mellitus & antidiabetic drugs, thyroid pharmacology, antimicrobial chemotherapy, anti-TB & antifungals, and cancer chemotherapy.",
       icon: "pharmacology-3",
       examCount: 8,
-      questionCount: 640,
+      questionCount: 693,
       lectureIds: [
         "phrm-lec-1", "phrm-lec-2", "phrm-lec-3", "phrm-lec-4",
         "phrm-lec-5", "phrm-lec-6", "phrm-lec-7", "phrm-lec-8"
       ],
       specialKeys: {
         "final-exam-pharmacology-3": { kind: "final", label: "Final Exam" },
+        "doctor-bank-pharma3-dr-marwa-revision": { kind: "doctor", label: "مراجعة د. مروة" },
         "doctor-bank-pharma3-dr-marwa": { kind: "doctor", label: "Dr. Marwa Bank" },
         "doctor-bank-pharma3-dr-merihan": { kind: "doctor", label: "Dr. Merihan Bank" }
       },
@@ -3419,12 +3420,12 @@
                 if (showFeedback) {
                   if (oi === q.ans) {
                     tileCls += " option-correct mnu-opt-pop-ok";
-                    badgeCls = "bg-emerald-500 text-black border border-emerald-400";
-                    badgeInner = `<svg class="mnu-draw-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 13l4 4L19 7"/></svg>`;
+                    badgeCls = "bg-emerald-500 text-white border border-emerald-300";
+                    badgeInner = `<svg class="mnu-draw-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 13l4 4L19 7"/></svg>`;
                   } else if (oi === userAns && oi !== q.ans) {
                     tileCls += " option-wrong mnu-opt-pop-bad";
-                    badgeCls = "bg-rose-500 text-white border border-rose-400";
-                    badgeInner = `<svg class="mnu-draw-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M6 6l12 12"/><path pathLength="1" d="M18 6L6 18"/></svg>`;
+                    badgeCls = "bg-rose-500 text-white border border-rose-300";
+                    badgeInner = `<svg class="mnu-draw-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M6 6l12 12"/><path pathLength="1" d="M18 6L6 18"/></svg>`;
                   }
                 } else if (oi === userAns) {
                   tileCls += " option-selected";
@@ -6604,8 +6605,12 @@
       icon.style.transform = "rotate(0deg)";
     };
 
+    // Always clear stuck PTR indicator on iOS bfcache / tab resume
+    window.addEventListener("pageshow", () => { loading = false; reset(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !tracking) { loading = false; reset(); } });
+
     document.addEventListener("touchstart", (e) => {
-      if (!loading && (state.view === "home" || state.view === "subject") && e.touches && e.touches.length === 1 && window.scrollY <= 0 && !(!!document.querySelector("dialog[open]") || !!(window.__mnuIsPdfOpen && window.__mnuIsPdfOpen()))) {
+      if (!loading && state.view !== "quiz" && e.touches && e.touches.length === 1 && window.scrollY <= 1 && !(!!document.querySelector("dialog[open]") || !!(window.__mnuIsPdfOpen && window.__mnuIsPdfOpen()))) {
         const tx = e.touches[0].clientX;
         // Leave 32px left/right edge zone free for native Android/iOS swipe-back gestures!
         if (tx <= 32 || tx >= (window.innerWidth || 400) - 32) return;
@@ -6618,18 +6623,18 @@
     }, { passive: true });
 
     document.addEventListener("touchmove", (e) => {
-      if (!tracking || loading || !e.touches || e.touches.length !== 1) return;
-      if (window.scrollY > 2) { reset(); return; }
+      if (!tracking || loading || state.view === "quiz" || !e.touches || e.touches.length !== 1) return;
+      if (window.scrollY > 1) { reset(); return; }
       const dy = e.touches[0].clientY - sy;
       const dx = Math.abs(e.touches[0].clientX - sx);
-      if (dy <= 28 || dx > 0.75 * dy) { if (pull > 0) reset(); return; }
-      pull = Math.min(110, 0.42 * (dy - 24));
-      const ratio = Math.min(1, pull / 92);
+      if (dy <= 24 || dx > 0.8 * dy) { if (pull > 0) reset(); return; }
+      pull = Math.min(104, 0.44 * (dy - 20));
+      const ratio = Math.min(1, pull / 76);
       el.classList.add("ptr-active");
-      el.style.opacity = String(Math.min(1, 1.1 * ratio));
-      el.style.transform = `translate3d(-50%, ${Math.round(pull - 52)}px, 0) scale(${(0.92 + 0.08 * ratio).toFixed(3)})`;
+      el.style.opacity = String(Math.min(1, 1.15 * ratio));
+      el.style.transform = `translate3d(-50%, ${Math.round(pull - 56)}px, 0) scale(${(0.92 + 0.08 * ratio).toFixed(3)})`;
       icon.style.transform = `rotate(${Math.round(270 * ratio)}deg)`;
-      const nextArmed = pull >= 92;
+      const nextArmed = pull >= 76;
       if (nextArmed !== armed) {
         armed = nextArmed;
         el.classList.toggle("ptr-armed", armed);
@@ -6648,7 +6653,16 @@
         el.style.transform = "translate3d(-50%, 16px, 0) scale(1)";
         txt.textContent = "Refreshing…";
         try { saveActiveQuizState(); } catch (e) {}
-        const reload = () => window.location.reload();
+        let reloaded = false;
+        const reload = () => {
+          if (reloaded) return;
+          reloaded = true;
+          loading = false;
+          reset();
+          window.location.reload();
+        };
+        // Safety cap so Refreshing... can NEVER get stuck on iOS/slow networks
+        setTimeout(reload, 1200);
         const purgeShell = ("caches" in window)
           ? caches.keys().then((ks) => Promise.all(ks.filter((k) => !k.startsWith("mnu-pdfs-")).map((k) => caches.delete(k)))).catch(() => {})
           : Promise.resolve();
@@ -7288,8 +7302,9 @@
       "./pdfs/pharmacology-3/lec-07-antitb-antifungals.pdf",
       "./pdfs/pharmacology-3/lec-04-cephalosporins-beta-lactams-polymyxins.pdf",
       "./pdfs/pharmacology-3/lec-06-tetracyclines-quinolones-antifolates-uti.pdf",
+      "./pdfs/pharmacology-3/dr-marwa-revision.pdf",
       "./pdfs/pharmacology-3/dr-marwa-doctor-bank.pdf",
-        "./pdfs/pharmacology-3/dr-merihan-doctor-bank.pdf",
+      "./pdfs/pharmacology-3/dr-merihan-doctor-bank.pdf",
       "./pdfs/pharmacology-3/lec-01-insulin-antidiabetic.pdf"
     ];
     const run = async () => {
