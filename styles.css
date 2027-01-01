@@ -8106,3 +8106,118 @@ html.perf-lite .mnu-lec-primary-cta::after {
   animation: none !important;
   display: none !important;
 }
+
+/* ==========================================================================
+   MNU v20.31 — Sleek Compact Lecture Dock & Liquid Glass Tiles
+   ========================================================================== */
+.forge-acc-content {
+  padding: 10px 12px 12px !important;
+}
+
+.mnu-lec-dock {
+  gap: 7px !important;
+}
+
+.mnu-lec-primary-cta {
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  gap: 7px !important;
+  font-size: 12.5px !important;
+}
+
+.mnu-lec-primary-cta .mnu-lec-cta-icon svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+.mnu-lec-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)) !important;
+  gap: 6px !important;
+}
+
+.mnu-tile-btn {
+  min-height: 50px !important;
+  padding: 6px 4px !important;
+  gap: 4px !important;
+  border-radius: 14px !important;
+}
+
+.mnu-tile-ic {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+}
+
+.mnu-tile-ic svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.mnu-tile-lbl {
+  font-size: 10.5px !important;
+  line-height: 1.05 !important;
+}
+
+.mnu-lec-dock:has(.mnu-lec-tiles > :only-child) {
+  gap: 6px !important;
+}
+
+.mnu-lec-dock:has(.mnu-lec-tiles > :only-child) .mnu-lec-primary-cta,
+.mnu-lec-dock:has(.mnu-lec-tiles > :only-child) .mnu-tile-btn {
+  min-height: 40px !important;
+}
+
+.mnu-lec-dock:has(.mnu-lec-tiles > :only-child) .mnu-tile-btn {
+  padding: 0 12px !important;
+  gap: 6px !important;
+}
+
+.mnu-lec-dock:has(.mnu-lec-tiles > :only-child) .mnu-tile-ic {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 7px !important;
+}
+
+.mnu-lec-dock:has(.mnu-lec-tiles > :only-child) .mnu-tile-ic svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.mnu-lec-dock:has(.mnu-lec-tiles > :only-child) .mnu-tile-lbl {
+  font-size: 11px !important;
+}
+
+/* ==========================================================================
+   MNU v20.32 — Zero Green on All UI Icons, Tiles & Doctor Bank Badges
+   ========================================================================== */
+.mnu-tile-pdf    { --tile-c: #f43f5e !important; }
+.mnu-tile-review { --tile-c: #6366f1 !important; }
+.mnu-tile-review .mnu-tile-ic { color: #6366f1 !important; }
+
+.lec-card-item.tone-emerald { --topic-c: #6366f1 !important; }
+
+/* Doctor Bank card rim, tags & CTA: Royal Sapphire instead of Emerald Green */
+.emerald-rim {
+  border-color: rgba(59, 130, 246, 0.28) !important;
+}
+.forge-mini-tag.is-emerald {
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, 0.34) !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+}
+html[data-theme="light"] .forge-mini-tag.is-emerald {
+  color: #1d4ed8 !important;
+  border-color: rgba(37, 99, 235, 0.28) !important;
+  background: rgba(59, 130, 246, 0.10) !important;
+}
+.mnu-lec-primary-cta.mnu-cta-emerald {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #1d4ed8 100%) !important;
+  border-color: rgba(147, 197, 253, 0.42) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 24px -10px rgba(37, 99, 235, 0.55) !important;
+}
+html[data-theme="light"] .lec-extra-badge {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+}

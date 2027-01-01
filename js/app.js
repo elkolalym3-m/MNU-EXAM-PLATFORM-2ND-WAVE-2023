@@ -6,14 +6,14 @@
   "use strict";
 
   const APP_RELEASE = null;
-  const APP_BUILD_ID = "2027-01-01-v20.30";
-  const ASSET_VER = "186";
+  const APP_BUILD_ID = "2027-01-01-v20.32";
+  const ASSET_VER = "188";
   const SUBJECT_ACCENTS = {
     "clinical-pharmacy-practice": "#f43f5e",
     "medical-microbiology": "#06b6d4",
     "pharmacology-3": "#8b5cf6",
     "medicinal-chemistry-1": "#6366f1",
-    "phytotherapy": "#10b981",
+    "phytotherapy": "#6366f1",
     "food-analysis": "#f59e0b",
     "advanced-drug-delivery": "#d946ef"
   };
@@ -66,7 +66,7 @@
     ...SUBJECT_ACCENTS,
     schedule: "#d4af37",
     finalExam: "#d4af37",
-    doctorBank: "#10b981",
+    doctorBank: "#3b82f6",
     mistakes: "#f43f5e"
   };
 
@@ -2421,7 +2421,7 @@
                 return `
                   <div class="group forge-acc-item emerald-rim surface-obsidian rounded-2xl border border-emerald-400/25">
                     <div class="forge-acc-head flex items-center gap-3 px-3.5 py-3 cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
-                      ${renderUiIconBadge(STUDIO_ASSETS.doctorBank, "sm", "#10b981")}
+                      ${renderUiIconBadge(STUDIO_ASSETS.doctorBank, "sm", "#3b82f6")}
                       <div class="min-w-0 flex-1">
                         <h3 class="text-sm font-extrabold text-white leading-snug sm:text-[15px]">${escapeHtml(db.title)}</h3>
                         ${db.subtitle ? `<p class="mt-0.5 text-[11px] font-medium text-slate-400 leading-snug line-clamp-1">${escapeHtml(db.subtitle)}</p>` : ""}
@@ -3645,7 +3645,7 @@
                   <span class="mnu-res-tile-ic" aria-hidden="true"><svg class="pro-dl-svg" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M208 88h-56V32Z" opacity=".2"/><path d="m213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66M160 51.31L188.69 80H160ZM200 216H56V40h88v48a8 8 0 0 0 8 8h48zm-42.34-61.66a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L120 164.69V120a8 8 0 0 1 16 0v44.69l10.34-10.35a8 8 0 0 1 11.32 0"/></g></svg></span>
                   <span>Save PDF</span>
                 </button>
-                <button id="shareResultBtn" type="button" style="--rt-c:#10b981" class="mnu-res-tile">
+                <button id="shareResultBtn" type="button" style="--rt-c:#38bdf8" class="mnu-res-tile">
                   <span class="mnu-res-tile-ic" aria-hidden="true"><svg class="uim-ic-pop" viewBox="0 0 256 256" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M208 200a32 32 0 1 1-32-32a32 32 0 0 1 32 32M176 88a32 32 0 1 0-32-32a32 32 0 0 0 32 32" opacity=".2"/><path d="M176 160a39.9 39.9 0 0 0-28.62 12.09l-46.1-29.63a39.8 39.8 0 0 0 0-28.92l46.1-29.63a40 40 0 1 0-8.66-13.45l-46.1 29.63a40 40 0 1 0 0 55.82l46.1 29.63A40 40 0 1 0 176 160m0-128a24 24 0 1 1-24 24a24 24 0 0 1 24-24M64 152a24 24 0 1 1 24-24a24 24 0 0 1-24 24m112 72a24 24 0 1 1 24-24a24 24 0 0 1-24 24"/></g></svg></span>
                   <span>Share</span>
                 </button>
